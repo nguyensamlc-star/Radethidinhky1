@@ -2228,6 +2228,230 @@
       });
     }
 
+    function getActiveMatrixSchema() {
+      const tpls = getSubjectTemplates(state.activeSubjectId);
+      const customLabels = (tpls.matrix && tpls.matrix.labels) || {};
+      return {
+        stt: customLabels.stt || "Stt",
+        topic: customLabels.topic || "Chủ đề",
+        lesson: customLabels.lesson || "Đơn vị kiến thức/kĩ năng",
+        evalHeader: customLabels.evalHeader || "Mức độ đánh giá",
+        specReq: customLabels.specReq || "Mức độ kiến thức, kĩ năng cần kiểm tra, đánh giá",
+        mcq: customLabels.mcq || "TNKQ nhiều LC",
+        tf: customLabels.tf || "TNKQ đúng - sai",
+        tl: customLabels.tl || "TL",
+        total: customLabels.total || "Tổng",
+        pct: customLabels.pct || "Tỷ lệ % điểm",
+        lvl1: customLabels.lvl1 || "Biết",
+        lvl2: customLabels.lvl2 || "Hiểu",
+        lvl3: customLabels.lvl3 || "Vận dụng"
+      };
+    }
+
+    function htmlTableToGrid(tbl) {
+      const grid = [];
+      Array.from(tbl.querySelectorAll("tr")).forEach((tr, rIdx) => {
+        if (!grid[rIdx]) grid[rIdx] = [];
+        let cIdx = 0;
+        Array.from(tr.children).forEach(cell => {
+          while (grid[rIdx][cIdx] !== undefined) cIdx++;
+          const rs = Math.max(1, parseInt(cell.getAttribute("rowspan") || "1", 10));
+          const cs = Math.max(1, parseInt(cell.getAttribute("colspan") || "1", 10));
+          const txt = cell.innerHTML
+            .replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<\/p>\s*<p[^>]*>/gi, "\n")
+            .replace(/<[^>]+>/g, "")
+            .replace(/&nbsp;/g, " ")
+            .replace(/&amp;/g, "&")
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">")
+            .replace(/[ \t]+/g, " ")
+            .replace(/\n\s+/g, "\n")
+            .trim();
+          for (let r = 0; r < rs; r++) {
+            if (!grid[rIdx + r]) grid[rIdx + r] = [];
+            for (let c = 0; c < cs; c++) {
+              grid[rIdx + r][cIdx + c] = { text: (r === 0 && c === 0) ? txt : "", isOrigin: (r === 0 && c === 0), rs, cs };
+            }
+          }
+          cIdx += cs;
+        });
+      });
+      return grid;
+    }
+
+    function parseMatrixAndSpecFromDocxHtml(html, tplType) {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      const fullText = div.textContent || "";
+      const tables = Array.from(div.querySelectorAll("table"));
+
+      const metaFound = {};
+      const titleM = fullText.match(/MA\s*TRẬN\s*ĐỀ\s*([^\n\r]+)/i);
+      if (titleM) metaFound.examTitle = titleM[1].trim().toUpperCase();
+      const durM = fullText.match(/THỜI\s*GIAN\s*LÀM\s*BÀI\s*[:\-]?\s*(\d+)/i);
+      if (durM) metaFound.duration = parseInt(durM[1], 10);
+      const gradeM = fullText.match(/(?:LỚP|HỌC|MÔN\s*[:\-]?\s*[^\n\r]{1,20}?)\s*(10|11|12)\b/i);
+      if (gradeM) metaFound.grade = gradeM[1];
+
+      // 1. Extract specs map from any specification table present in the file
+      const specMap = {};
+      const specTable = tables.find(t => /Mức độ kiến thức|Yêu cầu cần đạt/i.test(t.textContent || "")) || (tplType === "spec" ? tables[0] : null);
+      if (specTable) {
+        const sGrid = htmlTableToGrid(specTable);
+        sGrid.forEach(row => {
+          const texts = row.map(c => (c ? c.text : ""));
+          const lIdx = texts.findIndex(t => /^(Bài|Unit|Chủ đề|Chương)\s*\d+/i.test(t));
+          if (lIdx >= 0 && texts[lIdx + 1] && texts[lIdx + 1].length > 8) {
+            const keyNum = (texts[lIdx].match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
+            const cleanKey = keyNum ? `bai_${keyNum}` : texts[lIdx].toLowerCase().trim();
+            specMap[cleanKey] = texts[lIdx + 1].trim();
+            specMap[texts[lIdx].toLowerCase().trim()] = texts[lIdx + 1].trim();
+          }
+        });
+      }
+
+      if (tplType === "spec") {
+        return { metaFound, specMap, rows: [], labels: null, scoreSplit: null };
+      }
+
+      // 2. Parse Matrix table (table 0 or the one containing "Mức độ đánh giá" / "TNKQ")
+      const matrixTable = tables.find(t => /Mức độ đánh giá|Tỷ lệ %|Tỉ lệ %/i.test(t.textContent || "")) || tables[0];
+      if (!matrixTable) return { metaFound, specMap, rows: [], labels: null, scoreSplit: null };
+
+      const grid = htmlTableToGrid(matrixTable);
+      const tableText = matrixTable.textContent || "";
+      const hasEssay = /\bTL\b|Tự\s*luận/i.test(tableText);
+
+      // Extract exact header labels from first 3 rows
+      const labels = {
+        stt: "Stt", topic: "Chủ đề", lesson: "Đơn vị kiến thức/kĩ năng",
+        evalHeader: "Mức độ đánh giá", specReq: "Mức độ kiến thức, kĩ năng cần kiểm tra, đánh giá",
+        mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL",
+        total: "Tổng", pct: "Tỷ lệ % điểm",
+        lvl1: "Biết", lvl2: "Hiểu", lvl3: "Vận dụng"
+      };
+      const hdrSlice = grid.slice(0, Math.min(4, grid.length));
+      hdrSlice.forEach(row => {
+        row.forEach(cell => {
+          const txt = (cell?.text || "").trim();
+          if (!txt) return;
+          if (/^Stt$|^TT$/i.test(txt)) labels.stt = txt;
+          else if (/^Chủ đề|^Chương/i.test(txt)) labels.topic = txt;
+          else if (/Đơn vị kiến thức|Nội dung/i.test(txt)) labels.lesson = txt;
+          else if (/Mức độ đánh giá/i.test(txt)) labels.evalHeader = txt;
+          else if (/nhiều\s*(LC|lựa chọn)/i.test(txt)) labels.mcq = txt;
+          else if (/đúng\s*[-–]\s*sai/i.test(txt)) labels.tf = txt;
+          else if (/^TL$|Tự\s*luận/i.test(txt)) labels.tl = txt;
+          else if (/^Tổng$/i.test(txt)) labels.total = txt;
+          else if (/T[ỷỉ]\s*lệ\s*%/i.test(txt)) labels.pct = txt;
+          else if (/^(Biết|Nhận biết)$/i.test(txt)) labels.lvl1 = txt;
+          else if (/^(Hiểu|Thông hiểu)$/i.test(txt)) labels.lvl2 = txt;
+          else if (/^(Vận dụng|VD)$/i.test(txt)) labels.lvl3 = txt;
+        });
+      });
+
+      // Locate column indices of the level row (Biết | Hiểu | Vận dụng ...)
+      let levelRowIdx = -1;
+      for (let r = 0; r < Math.min(5, grid.length); r++) {
+        const cnt = grid[r].filter(c => /^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD)$/i.test((c?.text || "").trim())).length;
+        if (cnt >= 6) { levelRowIdx = r; break; }
+      }
+
+      // Map exact column positions for MCQ (NB,TH,VD), TF (NB,TH,VD), TL (NB,TH,VD)
+      let colMap = null;
+      if (levelRowIdx >= 0) {
+        const lvlCols = [];
+        grid[levelRowIdx].forEach((c, ci) => {
+          const t = (c?.text || "").trim();
+          if (/^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD)$/i.test(t)) lvlCols.push(ci);
+        });
+        if (hasEssay && lvlCols.length >= 9) {
+          colMap = {
+            mcq_nb: lvlCols[0], mcq_th: lvlCols[1], mcq_vd: lvlCols[2],
+            tf_nb: lvlCols[3], tf_th: lvlCols[4], tf_vd: lvlCols[5],
+            tl_nb: lvlCols[6], tl_th: lvlCols[7], tl_vd: lvlCols[8]
+          };
+        } else if (!hasEssay && lvlCols.length >= 6) {
+          colMap = {
+            mcq_nb: lvlCols[0], mcq_th: lvlCols[1], mcq_vd: lvlCols[2],
+            tf_nb: lvlCols[3], tf_th: lvlCols[4], tf_vd: lvlCols[5],
+            tl_nb: -1, tl_th: -1, tl_vd: -1
+          };
+        }
+      }
+
+      const toInt = (val) => {
+        const m = String(val || "").trim().match(/^(\d+)$/);
+        return m ? parseInt(m[1], 10) : 0;
+      };
+
+      const rowsOut = [];
+      let lastTopic = `Chủ đề môn ${getSubjectById(state.activeSubjectId).name}`;
+      let scoreSplit = null;
+
+      for (let r = Math.max(0, levelRowIdx + 1); r < grid.length; r++) {
+        const row = grid[r];
+        const texts = row.map(c => (c ? c.text : ""));
+        const joined = texts.join(" ").trim();
+        if (!joined) continue;
+
+        // Detect bottom summary row with part percentages (e.g., 30 | 40 | 30)
+        if (/^(Tổng|T[ỉỷ]\s*lệ)/i.test(joined)) continue;
+        const lessonColIdx = texts.findIndex(t => /^(Bài|Unit|Chủ đề|Chương)\s*\d+/i.test(t));
+        if (lessonColIdx === -1) {
+          // Might be the very last merged row: 30 | 40 | 30 | 40 | 30 | 30
+          const nums = texts.filter(t => /^\d+(?:[.,]\d+)?$/.test(t.trim())).map(x => parseFloat(x.replace(",", ".")));
+          if (hasEssay && nums.length >= 3 && Math.abs((nums[0] + nums[1] + nums[2]) - 100) <= 1.5) {
+            scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), +(nums[2] / 10).toFixed(2)];
+          } else if (!hasEssay && nums.length >= 2 && Math.abs((nums[0] + nums[1]) - 100) <= 1.5) {
+            scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), 0];
+          }
+          continue;
+        }
+
+        const rawLesson = texts[lessonColIdx].trim();
+        if (lessonColIdx >= 1 && texts[lessonColIdx - 1] && !/^\d+$/.test(texts[lessonColIdx - 1].trim())) {
+          lastTopic = texts[lessonColIdx - 1].trim();
+        }
+
+        const keyNum = (rawLesson.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
+        const customSpec = (keyNum && specMap[`bai_${keyNum}`]) || specMap[rawLesson.toLowerCase()] || "";
+
+        let mcq_nb = 0, mcq_th = 0, mcq_vd = 0, tf_nb = 0, tf_th = 0, tf_vd = 0, tl_nb = 0, tl_th = 0, tl_vd = 0;
+        if (colMap) {
+          // Handle Word's weird merged empty cells inside data rows: read origin cell or nearest valid
+          const getVal = (ci) => (ci >= 0 && row[ci]) ? toInt(row[ci].text) : 0;
+          mcq_nb = getVal(colMap.mcq_nb);
+          mcq_th = getVal(colMap.mcq_th);
+          mcq_vd = getVal(colMap.mcq_vd);
+          tf_nb = getVal(colMap.tf_nb);
+          tf_th = getVal(colMap.tf_th);
+          tf_vd = getVal(colMap.tf_vd);
+          tl_nb = getVal(colMap.tl_nb);
+          tl_th = getVal(colMap.tl_th);
+          tl_vd = getVal(colMap.tl_vd);
+        } else {
+          const after = texts.slice(lessonColIdx + 1);
+          mcq_nb = toInt(after[0]); mcq_th = toInt(after[1]); mcq_vd = toInt(after[2]);
+          tf_nb = toInt(after[3]); tf_th = toInt(after[4]); tf_vd = toInt(after[5]);
+          if (hasEssay) { tl_nb = toInt(after[6]); tl_th = toInt(after[7]); tl_vd = toInt(after[8]); }
+        }
+
+        rowsOut.push({
+          grade: metaFound.grade || periodicState.grade,
+          topic: lastTopic,
+          lesson: rawLesson,
+          customSpec,
+          mcq_nb, mcq_th, mcq_vd,
+          tf_nb, tf_th, tf_vd,
+          tl_nb, tl_th, tl_vd
+        });
+      }
+
+      return { metaFound, specMap, rows: rowsOut, labels, hasEssay, scoreSplit };
+    }
+
     async function handleSubjectTemplateUpload(event, tplType) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2242,18 +2466,57 @@
           type: tplType,
           subjectId: state.activeSubjectId,
           name: file.name,
-          rawText: plainText.slice(0, 12000),
+          rawText: plainText.slice(0, 14000),
           uploadedAt: new Date().toLocaleDateString("vi-VN")
         };
 
-        // If matrix template, try auto-extracting rows into builder!
-        if (tplType === "matrix") {
-          const parsedRows = extractRowsFromUploadedMatrixHtml(resHtml.value);
-          if (parsedRows.length > 0) {
-            tplObj.rows = parsedRows;
-            periodicState.rows = JSON.parse(JSON.stringify(parsedRows));
-            renderPeriodicLessonPicker();
-            renderPeriodicMatrixBuilder();
+        if (tplType === "matrix" || tplType === "spec") {
+          const parsed = parseMatrixAndSpecFromDocxHtml(resHtml.value, tplType);
+          if (tplType === "matrix") {
+            tplObj.labels = parsed.labels;
+            tplObj.hasEssay = parsed.hasEssay;
+            tplObj.specMap = parsed.specMap;
+            if (parsed.metaFound.grade && ["10", "11", "12"].includes(parsed.metaFound.grade)) {
+              periodicState.grade = parsed.metaFound.grade;
+              document.getElementById("perGradeSelect").value = parsed.metaFound.grade;
+              document.getElementById("perGradeBadgeLabel").textContent = `Lớp ${parsed.metaFound.grade}`;
+            }
+            if (parsed.metaFound.examTitle) document.getElementById("perExamTitleInput").value = parsed.metaFound.examTitle;
+            if (parsed.metaFound.duration) document.getElementById("perDuration").value = parsed.metaFound.duration;
+            if (parsed.scoreSplit) {
+              periodicState.part1Pts = parsed.scoreSplit[0];
+              periodicState.part2Pts = parsed.scoreSplit[1];
+              periodicState.part3Pts = parsed.scoreSplit[2];
+              syncPartScoreInputsUI();
+            } else if (parsed.hasEssay === false) {
+              periodicState.part1Pts = 6; periodicState.part2Pts = 4; periodicState.part3Pts = 0;
+              syncPartScoreInputsUI();
+            }
+            if (parsed.rows.length > 0) {
+              tplObj.rows = parsed.rows;
+              periodicState.rows = JSON.parse(JSON.stringify(parsed.rows));
+              renderPeriodicLessonPicker();
+              renderPeriodicMatrixBuilder();
+            }
+            // If uploaded file also contained Bảng đặc tả, auto-save into spec template too!
+            if (Object.keys(parsed.specMap || {}).length > 0) {
+              tpls.spec = {
+                type: "spec",
+                subjectId: state.activeSubjectId,
+                name: `${file.name} (trích Bảng đặc tả)`,
+                specMap: parsed.specMap,
+                rawText: plainText.slice(0, 14000),
+                uploadedAt: tplObj.uploadedAt
+              };
+            }
+          } else if (tplType === "spec") {
+            tplObj.specMap = parsed.specMap || {};
+            // Merge specMap into current periodicState.rows
+            periodicState.rows.forEach(r => {
+              const keyNum = (r.lesson.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
+              const found = (keyNum && tplObj.specMap[`bai_${keyNum}`]) || tplObj.specMap[r.lesson.toLowerCase()];
+              if (found) r.customSpec = found;
+            });
           }
         }
 
@@ -2262,49 +2525,19 @@
         updateSubjectTemplateBadgesUI();
 
         if (state.firebaseConnected && state.firebaseDbUrl) {
-          fbRestPut(`templates/${encodeURIComponent(state.activeSubjectId)}/${tplType}`, tplObj).catch(() => {});
+          fbRestPut(`templates/${encodeURIComponent(state.activeSubjectId)}`, tpls).catch(() => {});
         }
 
         const labelMap = { matrix: "Mẫu Ma trận", spec: "Mẫu Bảng đặc tả", minutes: "Mẫu Biên bản" };
-        alert(`Đã tải lên ${labelMap[tplType]} "${file.name}" cho môn ${getSubjectById(state.activeSubjectId).name}! Hệ thống & Gemini AI sẽ áp dụng mẫu này khi sinh hồ sơ.`);
+        const extraMsg = (tplType === "matrix" && tplObj.rows && tplObj.rows.length > 0)
+          ? `\n• Đã đọc chính xác ${tplObj.rows.length} bài học & khung tiêu đề cột từ file mẫu!\n• Hệ thống sẽ xuất file Ma trận & Bảng đặc tả GIỐNG HỆT cấu trúc mẫu bạn vừa tải lên.`
+          : "";
+        alert(`Đã tải lên ${labelMap[tplType]} "${file.name}" cho môn ${getSubjectById(state.activeSubjectId).name}!${extraMsg}`);
       } catch (e) {
         alert("Lỗi đọc file Word (.docx): " + e.message);
       } finally {
         event.target.value = "";
       }
-    }
-
-    function extractRowsFromUploadedMatrixHtml(html) {
-      const div = document.createElement("div");
-      div.innerHTML = html;
-      const tables = Array.from(div.querySelectorAll("table"));
-      if (tables.length === 0) return [];
-      const rowsOut = [];
-      let lastTopic = `Chủ đề môn ${getSubjectById(state.activeSubjectId).name}`;
-
-      Array.from(tables[0].querySelectorAll("tr")).forEach(tr => {
-        const cells = Array.from(tr.children).map(c => c.textContent.replace(/\s+/g, " ").trim());
-        const joined = cells.join(" ");
-        if (/^(Tổng|Tỉ lệ|Tỷ lệ|STT|TT|Mức độ)/i.test(joined)) return;
-        const lessonIdx = cells.findIndex(c => /^(Bài|Unit|Chủ đề|Chương)\s*\d+/i.test(c));
-        if (lessonIdx === -1) return;
-        if (lessonIdx > 0 && cells[lessonIdx - 1] && !/^\d+$/.test(cells[lessonIdx - 1])) {
-          lastTopic = cells[lessonIdx - 1];
-        }
-        const after = cells.slice(lessonIdx + 1).map(x => {
-          const m = x.match(/^(\d+)$/);
-          return m ? parseInt(m[1], 10) : 0;
-        });
-        rowsOut.push({
-          grade: periodicState.grade,
-          topic: lastTopic,
-          lesson: cells[lessonIdx],
-          mcq_nb: after[0] || 0, mcq_th: after[1] || 0, mcq_vd: after[2] || 0,
-          tf_nb: after[3] || 0, tf_th: after[4] || 0, tf_vd: after[5] || 0,
-          tl_nb: after[6] || 0, tl_th: after[7] || 0, tl_vd: after[8] || 0
-        });
-      });
-      return rowsOut;
     }
 
     function clearSubjectTemplate(tplType) {
@@ -2523,31 +2756,79 @@
       const toPct = (v) => Math.round((v / denom) * 1000) / 10;
 
       const enrichedRows = periodicState.rows.map(r => {
-        const tot_nb = Number(r.mcq_nb || 0) + Number(r.tf_nb || 0) + Number(r.tl_nb || 0);
-        const tot_th = Number(r.mcq_th || 0) + Number(r.tf_th || 0) + Number(r.tl_th || 0);
-        const tot_vd = Number(r.mcq_vd || 0) + Number(r.tf_vd || 0) + Number(r.tl_vd || 0);
+        const r_mcq_nb = Number(r.mcq_nb || 0), r_mcq_th = Number(r.mcq_th || 0), r_mcq_vd = Number(r.mcq_vd || 0);
+        const r_tf_nb = Number(r.tf_nb || 0), r_tf_th = Number(r.tf_th || 0), r_tf_vd = Number(r.tf_vd || 0);
+        const r_tl_nb = hasEssay ? Number(r.tl_nb || 0) : 0;
+        const r_tl_th = hasEssay ? Number(r.tl_th || 0) : 0;
+        const r_tl_vd = hasEssay ? Number(r.tl_vd || 0) : 0;
+
+        const tot_nb = r_mcq_nb + r_tf_nb + r_tl_nb;
+        const tot_th = r_mcq_th + r_tf_th + r_tl_th;
+        const tot_vd = r_mcq_vd + r_tf_vd + r_tl_vd;
         const pts = +(
-          (Number(r.mcq_nb || 0) + Number(r.mcq_th || 0) + Number(r.mcq_vd || 0)) * ptsPerMcq +
-          (Number(r.tf_nb || 0) + Number(r.tf_th || 0) + Number(r.tf_vd || 0)) * ptsPerTf +
-          (Number(r.tl_nb || 0) + Number(r.tl_th || 0) + Number(r.tl_vd || 0)) * ptsPerTl
+          (r_mcq_nb + r_mcq_th + r_mcq_vd) * ptsPerMcq +
+          (r_tf_nb + r_tf_th + r_tf_vd) * ptsPerTf +
+          (r_tl_nb + r_tl_th + r_tl_vd) * ptsPerTl
         ).toFixed(2);
-        return { ...r, tot_nb, tot_th, tot_vd, pts, rowPct: toPct(pts) };
+        return {
+          ...r,
+          mcq_nb: r_mcq_nb, mcq_th: r_mcq_th, mcq_vd: r_mcq_vd,
+          tf_nb: r_tf_nb, tf_th: r_tf_th, tf_vd: r_tf_vd,
+          tl_nb: r_tl_nb, tl_th: r_tl_th, tl_vd: r_tl_vd,
+          tot_nb, tot_th, tot_vd, pts, rowPct: toPct(pts)
+        };
       });
 
-      const pct_nb = toPct(mcq_nb * ptsPerMcq + tf_nb * ptsPerTf + tl_nb * ptsPerTl);
-      const pct_th = toPct(mcq_th * ptsPerMcq + tf_th * ptsPerTf + tl_th * ptsPerTl);
-      const pct_vd = toPct(mcq_vd * ptsPerMcq + tf_vd * ptsPerTf + tl_vd * ptsPerTl);
+      // Group consecutive rows with the same topic for Stt & Chủ đề rowSpan merging
+      const topicGroups = [];
+      enrichedRows.forEach((row, idx) => {
+        const lastGrp = topicGroups[topicGroups.length - 1];
+        if (lastGrp && lastGrp.topic === row.topic) {
+          lastGrp.count++;
+          lastGrp.rowIndices.push(idx);
+        } else {
+          topicGroups.push({
+            stt: topicGroups.length + 1,
+            topic: row.topic,
+            startIdx: idx,
+            count: 1,
+            rowIndices: [idx]
+          });
+        }
+      });
+
+      const pct_mcq_nb = toPct(mcq_nb * ptsPerMcq);
+      const pct_mcq_th = toPct(mcq_th * ptsPerMcq);
+      const pct_mcq_vd = toPct(mcq_vd * ptsPerMcq);
+      const pct_mcq_total = toPct(mcq_total > 0 ? part1Pts : 0);
+
+      const pct_tf_nb = toPct(tf_nb * ptsPerTf);
+      const pct_tf_th = toPct(tf_th * ptsPerTf);
+      const pct_tf_vd = toPct(tf_vd * ptsPerTf);
+      const pct_tf_total = toPct(tf_total > 0 ? part2Pts : 0);
+
+      const pct_tl_nb = toPct(tl_nb * ptsPerTl);
+      const pct_tl_th = toPct(tl_th * ptsPerTl);
+      const pct_tl_vd = toPct(tl_vd * ptsPerTl);
+      const pct_tl_total = toPct(tl_total > 0 ? part3Pts : 0);
+
+      const pct_nb = +(pct_mcq_nb + pct_tf_nb + pct_tl_nb).toFixed(1);
+      const pct_th = +(pct_mcq_th + pct_tf_th + pct_tl_th).toFixed(1);
+      const pct_vd = +(pct_mcq_vd + pct_tf_vd + pct_tl_vd).toFixed(1);
 
       return {
         hasEssay, part1Pts, part2Pts, part3Pts, scalePts,
         ptsPerMcq, ptsPerTf, ptsPerTl,
-        enrichedRows,
+        enrichedRows, topicGroups,
         mcq_nb, mcq_th, mcq_vd, mcq_total,
         tf_nb, tf_th, tf_vd, tf_total, tf_big_questions: Math.ceil(tf_total / 4),
         tl_nb, tl_th, tl_vd, tl_total,
         tot_nb: mcq_nb + tf_nb + tl_nb,
         tot_th: mcq_th + tf_th + tl_th,
         tot_vd: mcq_vd + tf_vd + tl_vd,
+        pct_mcq_nb, pct_mcq_th, pct_mcq_vd, pct_mcq_total,
+        pct_tf_nb, pct_tf_th, pct_tf_vd, pct_tf_total,
+        pct_tl_nb, pct_tl_th, pct_tl_vd, pct_tl_total,
         pct_nb, pct_th, pct_vd,
         grand_pts: +((mcq_total > 0 ? part1Pts : 0) + (tf_total > 0 ? part2Pts : 0) + (tl_total > 0 ? part3Pts : 0)).toFixed(2)
       };
@@ -2733,7 +3014,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         const specMap = {};
         (r1.parsed?.specs || []).forEach(s => { if (s.lesson) specMap[s.lesson] = s.requirements; });
         totals.enrichedRows.forEach(row => {
-          row.specText = specMap[row.lesson] || `- Nhận biết, thông hiểu và vận dụng kiến thức trọng tâm của ${row.lesson} (Môn ${meta.subjectName} lớp ${meta.grade}).`;
+          row.specText = row.customSpec || specMap[row.lesson] || `- Nhận biết, thông hiểu và vận dụng kiến thức trọng tâm của ${row.lesson} (Môn ${meta.subjectName} lớp ${meta.grade}).`;
         });
 
         periodicState.generatedPackage = {
@@ -2775,7 +3056,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       const meta = getPeriodicMeta();
 
       t.enrichedRows.forEach(row => {
-        row.specText = `- Biết và hiểu kiến thức cơ bản của ${row.lesson}.\n- Vận dụng kiến thức ${row.lesson} vào giải quyết bài tập thực tiễn môn ${meta.subjectName}.`;
+        row.specText = row.customSpec || `- Biết và hiểu kiến thức cơ bản của ${row.lesson}.\n- Vận dụng kiến thức ${row.lesson} vào giải quyết bài tập thực tiễn môn ${meta.subjectName}.`;
       });
 
       const makeMockExam = (num) => {
@@ -2850,84 +3131,206 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         `${pkg.meta.examTitle} • Môn ${pkg.meta.subjectName} Lớp ${pkg.meta.grade} (${pkg.meta.duration} phút)`;
 
       const t = pkg.totals;
-      const fmt = (v) => String(+(v || 0).toFixed(2)).replace(".", ",");
+      const lb = getActiveMatrixSchema();
+      const hasTL = t.hasEssay;
+      const fmtNum = (v) => (v && Number(v) !== 0) ? String(+(Number(v).toFixed(2))) : "";
+      const fmtPts = (v) => String(+(Number(v || 0).toFixed(2)));
+      const fmtPct = (v) => (v && Number(v) !== 0) ? String(+(Number(v).toFixed(1))) : "";
 
-      // 1. Matrix HTML
+      // Build map startIdx -> topicGroup
+      const grpStartMap = {};
+      (t.topicGroups || []).forEach(g => { grpStartMap[g.startIdx] = g; });
+
+      // 1. MATRIX HTML (16 columns with TL / 13 columns without TL — EXACT MATCH TO UPLOADED TEMPLATE)
       document.getElementById("perPrevPane-matrix").innerHTML = `
-        <div class="text-center mb-3">
-          <div class="font-extrabold text-sm uppercase">MA TRẬN ĐỀ ${escapeHtml(pkg.meta.examTitle)} – MÔN ${escapeHtml(pkg.meta.subjectName.toUpperCase())} LỚP ${pkg.meta.grade}</div>
-          <div class="text-xs text-slate-600">Năm học: ${escapeHtml(pkg.meta.schoolYear)} • Thời gian làm bài: ${pkg.meta.duration} phút</div>
+        <div class="text-center mb-3 font-serif">
+          <div class="font-extrabold text-sm uppercase">MA TRẬN ĐỀ ${escapeHtml(pkg.meta.examTitle)}</div>
+          <div class="font-bold text-xs uppercase mt-0.5">MÔN: ${escapeHtml(pkg.meta.subjectName.toUpperCase())} ${pkg.meta.grade} – THỜI GIAN LÀM BÀI: ${pkg.meta.duration} PHÚT</div>
         </div>
-        <table class="w-full border-collapse border border-slate-400 text-xs text-center">
+        <table class="w-full border-collapse border border-slate-700 text-[11px] text-center font-serif">
           <thead>
             <tr class="bg-slate-100 font-bold">
-              <th rowspan="2" class="border border-slate-400 p-1.5">TT</th>
-              <th rowspan="2" class="border border-slate-400 p-1.5 text-left">Chương / Chủ đề</th>
-              <th rowspan="2" class="border border-slate-400 p-1.5 text-left">Nội dung / Đơn vị kiến thức</th>
-              <th colspan="3" class="border border-slate-400 p-1">TN nhiều LC</th>
-              <th colspan="3" class="border border-slate-400 p-1">TN Đúng/Sai (ý)</th>
-              <th colspan="3" class="border border-slate-400 p-1">Tự luận</th>
-              <th rowspan="2" class="border border-slate-400 p-1.5">Tổng điểm</th>
-              <th rowspan="2" class="border border-slate-400 p-1.5">Tỉ lệ %</th>
+              <th rowspan="3" class="border border-slate-700 p-1.5 w-8">${escapeHtml(lb.stt)}</th>
+              <th rowspan="3" class="border border-slate-700 p-1.5 w-36">${escapeHtml(lb.topic)}</th>
+              <th rowspan="3" class="border border-slate-700 p-1.5 min-w-[150px]">${escapeHtml(lb.lesson)}</th>
+              <th colspan="${hasTL ? 9 : 6}" class="border border-slate-700 p-1">${escapeHtml(lb.evalHeader)}</th>
+              <th colspan="3" rowspan="2" class="border border-slate-700 p-1">${escapeHtml(lb.total)}</th>
+              <th rowspan="3" class="border border-slate-700 p-1.5 w-20">${escapeHtml(lb.pct)}</th>
             </tr>
-            <tr class="bg-slate-50 font-bold text-[11px]">
-              <th class="border border-slate-400 p-1">NB</th><th class="border border-slate-400 p-1">TH</th><th class="border border-slate-400 p-1">VD</th>
-              <th class="border border-slate-400 p-1">NB</th><th class="border border-slate-400 p-1">TH</th><th class="border border-slate-400 p-1">VD</th>
-              <th class="border border-slate-400 p-1">NB</th><th class="border border-slate-400 p-1">TH</th><th class="border border-slate-400 p-1">VD</th>
+            <tr class="bg-slate-100 font-bold">
+              <th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.mcq)}</th>
+              <th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.tf)}</th>
+              ${hasTL ? `<th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.tl)}</th>` : ""}
+            </tr>
+            <tr class="bg-slate-50 font-bold">
+              <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
+              <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
+              ${hasTL ? `<th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>` : ""}
+              <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
             </tr>
           </thead>
           <tbody>
-            ${t.enrichedRows.map((r, i) => `
-              <tr>
-                <td class="border border-slate-400 p-1.5">${i + 1}</td>
-                <td class="border border-slate-400 p-1.5 text-left">${escapeHtml(r.topic)}</td>
-                <td class="border border-slate-400 p-1.5 text-left font-semibold">${escapeHtml(r.lesson)}</td>
-                <td class="border border-slate-400 p-1">${r.mcq_nb || ""}</td><td class="border border-slate-400 p-1">${r.mcq_th || ""}</td><td class="border border-slate-400 p-1">${r.mcq_vd || ""}</td>
-                <td class="border border-slate-400 p-1">${r.tf_nb || ""}</td><td class="border border-slate-400 p-1">${r.tf_th || ""}</td><td class="border border-slate-400 p-1">${r.tf_vd || ""}</td>
-                <td class="border border-slate-400 p-1">${r.tl_nb || ""}</td><td class="border border-slate-400 p-1">${r.tl_th || ""}</td><td class="border border-slate-400 p-1">${r.tl_vd || ""}</td>
-                <td class="border border-slate-400 p-1.5 font-bold">${fmt(r.pts)}</td>
-                <td class="border border-slate-400 p-1.5 font-bold">${r.rowPct}%</td>
-              </tr>
-            `).join("")}
+            ${t.enrichedRows.map((r, i) => {
+              const g = grpStartMap[i];
+              return `
+                <tr>
+                  ${g ? `<td rowspan="${g.count}" class="border border-slate-700 p-1.5 font-bold align-middle">${g.stt}</td>` : ""}
+                  ${g ? `<td rowspan="${g.count}" class="border border-slate-700 p-1.5 text-left align-middle">${escapeHtml(g.topic)}</td>` : ""}
+                  <td class="border border-slate-700 p-1.5 text-left">${escapeHtml(r.lesson)}</td>
+                  <td class="border border-slate-700 p-1">${fmtNum(r.mcq_nb)}</td>
+                  <td class="border border-slate-700 p-1">${fmtNum(r.mcq_th)}</td>
+                  <td class="border border-slate-700 p-1">${fmtNum(r.mcq_vd)}</td>
+                  <td class="border border-slate-700 p-1">${fmtNum(r.tf_nb)}</td>
+                  <td class="border border-slate-700 p-1">${fmtNum(r.tf_th)}</td>
+                  <td class="border border-slate-700 p-1">${fmtNum(r.tf_vd)}</td>
+                  ${hasTL ? `
+                    <td class="border border-slate-700 p-1">${fmtNum(r.tl_nb)}</td>
+                    <td class="border border-slate-700 p-1">${fmtNum(r.tl_th)}</td>
+                    <td class="border border-slate-700 p-1">${fmtNum(r.tl_vd)}</td>
+                  ` : ""}
+                  <td class="border border-slate-700 p-1 font-semibold">${fmtNum(r.tot_nb)}</td>
+                  <td class="border border-slate-700 p-1 font-semibold">${fmtNum(r.tot_th)}</td>
+                  <td class="border border-slate-700 p-1 font-semibold">${fmtNum(r.tot_vd)}</td>
+                  <td class="border border-slate-700 p-1 leading-tight">
+                    <div>${fmtPts(r.pts)} điểm</div>
+                    <div class="font-bold">${r.rowPct}%</div>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+            <!-- Row Tổng -->
+            <tr class="bg-slate-50 font-bold">
+              <td colspan="3" class="border border-slate-700 p-1.5 text-center">Tổng</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.mcq_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.mcq_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.mcq_vd)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.tf_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.tf_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.tf_vd)}</td>
+              ${hasTL ? `
+                <td class="border border-slate-700 p-1">${fmtNum(t.tl_nb)}</td>
+                <td class="border border-slate-700 p-1">${fmtNum(t.tl_th)}</td>
+                <td class="border border-slate-700 p-1">${fmtNum(t.tl_vd)}</td>
+              ` : ""}
+              <td class="border border-slate-700 p-1">${fmtNum(t.tot_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.tot_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.tot_vd)}</td>
+              <td class="border border-slate-700 p-1"></td>
+            </tr>
+            <!-- Row Tỉ lệ % -->
+            <tr class="bg-slate-50 font-bold">
+              <td colspan="3" class="border border-slate-700 p-1.5 text-center">Tỉ lệ %</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_vd)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_vd)}</td>
+              ${hasTL ? `
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_nb)}</td>
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_th)}</td>
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_vd)}</td>
+              ` : ""}
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_vd)}</td>
+              <td class="border border-slate-700 p-1">100</td>
+            </tr>
+            <!-- Row Tổng tỉ lệ % theo từng phần -->
             <tr class="bg-slate-100 font-extrabold">
-              <td colspan="3" class="border border-slate-400 p-1.5 text-right">Tổng cộng</td>
-              <td class="border border-slate-400 p-1">${t.mcq_nb}</td><td class="border border-slate-400 p-1">${t.mcq_th}</td><td class="border border-slate-400 p-1">${t.mcq_vd}</td>
-              <td class="border border-slate-400 p-1">${t.tf_nb}</td><td class="border border-slate-400 p-1">${t.tf_th}</td><td class="border border-slate-400 p-1">${t.tf_vd}</td>
-              <td class="border border-slate-400 p-1">${t.tl_nb}</td><td class="border border-slate-400 p-1">${t.tl_th}</td><td class="border border-slate-400 p-1">${t.tl_vd}</td>
-              <td class="border border-slate-400 p-1.5">${fmt(t.grand_pts)}</td>
-              <td class="border border-slate-400 p-1.5">100%</td>
+              <td colspan="3" class="border border-slate-700 p-1.5"></td>
+              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_total) || "0"}</td>
+              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tf_total) || "0"}</td>
+              ${hasTL ? `<td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tl_total) || "0"}</td>` : ""}
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_nb) || "0"}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_th) || "0"}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_vd) || "0"}</td>
+              <td class="border border-slate-700 p-1"></td>
             </tr>
           </tbody>
         </table>
       `;
 
-      // 2. Spec HTML
+      // 2. SPECIFICATION HTML (13 columns with TL / 10 columns without TL — EXACT MATCH TO UPLOADED TEMPLATE)
       document.getElementById("perPrevPane-spec").innerHTML = `
-        <div class="text-center mb-3">
-          <div class="font-extrabold text-sm uppercase">BẢNG ĐẶC TẢ ĐỀ ${escapeHtml(pkg.meta.examTitle)} – MÔN ${escapeHtml(pkg.meta.subjectName.toUpperCase())} LỚP ${pkg.meta.grade}</div>
+        <div class="text-center mb-3 font-serif">
+          <div class="font-extrabold text-sm uppercase">BẢNG ĐẶC TẢ ĐỀ ${escapeHtml(pkg.meta.examTitle)}</div>
+          <div class="font-bold text-xs uppercase mt-0.5">MÔN: ${escapeHtml(pkg.meta.subjectName.toUpperCase())} ${pkg.meta.grade} – THỜI GIAN LÀM BÀI: ${pkg.meta.duration} PHÚT</div>
         </div>
-        <table class="w-full border-collapse border border-slate-400 text-xs">
+        <table class="w-full border-collapse border border-slate-700 text-[11px] font-serif">
           <thead>
             <tr class="bg-slate-100 font-bold text-center">
-              <th class="border border-slate-400 p-1.5 w-10">TT</th>
-              <th class="border border-slate-400 p-1.5 text-left w-48">Đơn vị kiến thức</th>
-              <th class="border border-slate-400 p-1.5 text-left">Yêu cầu cần đạt (Mức độ đánh giá)</th>
-              <th class="border border-slate-400 p-1.5 w-28">Số câu TN LC</th>
-              <th class="border border-slate-400 p-1.5 w-28">Số ý Đ/S</th>
-              <th class="border border-slate-400 p-1.5 w-28">Số câu TL</th>
+              <th rowspan="2" class="border border-slate-700 p-1.5 w-8">${escapeHtml(lb.stt)}</th>
+              <th rowspan="2" class="border border-slate-700 p-1.5 w-32">${escapeHtml(lb.topic)}</th>
+              <th rowspan="2" class="border border-slate-700 p-1.5 w-40">${escapeHtml(lb.lesson)}</th>
+              <th rowspan="2" class="border border-slate-700 p-1.5 min-w-[220px]">${escapeHtml(lb.specReq)}</th>
+              <th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.mcq)}</th>
+              <th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.tf)}</th>
+              ${hasTL ? `<th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.tl)}</th>` : ""}
+            </tr>
+            <tr class="bg-slate-50 font-bold text-center">
+              <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
+              <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
+              ${hasTL ? `<th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>` : ""}
             </tr>
           </thead>
           <tbody>
-            ${t.enrichedRows.map((r, i) => `
-              <tr>
-                <td class="border border-slate-400 p-1.5 text-center">${i + 1}</td>
-                <td class="border border-slate-400 p-1.5 font-bold">${escapeHtml(r.lesson)}</td>
-                <td class="border border-slate-400 p-1.5 whitespace-pre-line">${escapeHtml(r.specText || "")}</td>
-                <td class="border border-slate-400 p-1.5 text-center">NB:${r.mcq_nb} • TH:${r.mcq_th} • VD:${r.mcq_vd}</td>
-                <td class="border border-slate-400 p-1.5 text-center">NB:${r.tf_nb} • TH:${r.tf_th} • VD:${r.tf_vd}</td>
-                <td class="border border-slate-400 p-1.5 text-center">NB:${r.tl_nb} • TH:${r.tl_th} • VD:${r.tl_vd}</td>
-              </tr>
-            `).join("")}
+            ${t.enrichedRows.map((r, i) => {
+              const g = grpStartMap[i];
+              return `
+                <tr>
+                  ${g ? `<td rowspan="${g.count}" class="border border-slate-700 p-1.5 text-center font-bold align-middle">${g.stt}</td>` : ""}
+                  ${g ? `<td rowspan="${g.count}" class="border border-slate-700 p-1.5 text-left align-middle">${escapeHtml(g.topic)}</td>` : ""}
+                  <td class="border border-slate-700 p-1.5 text-left font-semibold">${escapeHtml(r.lesson)}</td>
+                  <td class="border border-slate-700 p-1.5 text-left whitespace-pre-line">${escapeHtml(r.specText || "")}</td>
+                  <td class="border border-slate-700 p-1 text-center">${fmtNum(r.mcq_nb)}</td>
+                  <td class="border border-slate-700 p-1 text-center">${fmtNum(r.mcq_th)}</td>
+                  <td class="border border-slate-700 p-1 text-center">${fmtNum(r.mcq_vd)}</td>
+                  <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tf_nb)}</td>
+                  <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tf_th)}</td>
+                  <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tf_vd)}</td>
+                  ${hasTL ? `
+                    <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tl_nb)}</td>
+                    <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tl_th)}</td>
+                    <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tl_vd)}</td>
+                  ` : ""}
+                </tr>
+              `;
+            }).join("")}
+            <tr class="bg-slate-50 font-bold text-center">
+              <td colspan="4" class="border border-slate-700 p-1.5">Tổng</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.mcq_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.mcq_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.mcq_vd)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.tf_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.tf_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtNum(t.tf_vd)}</td>
+              ${hasTL ? `
+                <td class="border border-slate-700 p-1">${fmtNum(t.tl_nb)}</td>
+                <td class="border border-slate-700 p-1">${fmtNum(t.tl_th)}</td>
+                <td class="border border-slate-700 p-1">${fmtNum(t.tl_vd)}</td>
+              ` : ""}
+            </tr>
+            <tr class="bg-slate-50 font-bold text-center">
+              <td colspan="4" class="border border-slate-700 p-1.5">Tỷ lệ %</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_vd)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_nb)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_th)}</td>
+              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_vd)}</td>
+              ${hasTL ? `
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_nb)}</td>
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_th)}</td>
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_vd)}</td>
+              ` : ""}
+            </tr>
+            <tr class="bg-slate-100 font-extrabold text-center">
+              <td colspan="4" class="border border-slate-700 p-1.5"></td>
+              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_total) || "0"}</td>
+              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tf_total) || "0"}</td>
+              ${hasTL ? `<td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tl_total) || "0"}</td>` : ""}
+            </tr>
           </tbody>
         </table>
       `;
@@ -3108,78 +3511,219 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
     async function downloadPeriodicMatrixSpecDocx() {
       const pkg = periodicState.generatedPackage;
       if (!pkg) return;
-      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, PageBreak } = window.docx;
+      const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, VerticalAlign, PageBreak, PageOrientation
+      } = window.docx;
+
       const t = pkg.totals;
-      const fmt = (v) => String(+(v || 0).toFixed(2)).replace(".", ",");
-      const cell = (txt, bold = false, align = AlignmentType.CENTER, fill = null) => new TableCell({
-        shading: fill ? { fill } : undefined,
-        children: [new Paragraph({ alignment: align, spacing: { before: 30, after: 30 }, children: [new TextRun({ text: String(txt), bold, size: 19 })] })]
+      const lb = getActiveMatrixSchema();
+      const hasTL = t.hasEssay;
+      const fmtNum = (v) => (v && Number(v) !== 0) ? String(+(Number(v).toFixed(2))) : "";
+      const fmtPts = (v) => String(+(Number(v || 0).toFixed(2)));
+      const fmtPct = (v) => (v && Number(v) !== 0) ? String(+(Number(v).toFixed(1))) : "";
+
+      const makeCell = (txt, opts = {}) => {
+        const lines = String(txt ?? "").split(/\r?\n/);
+        const cfg = {
+          verticalAlign: VerticalAlign.CENTER,
+          margins: { top: 50, bottom: 50, left: 60, right: 60 },
+          children: lines.map(ln => new Paragraph({
+            alignment: opts.align || AlignmentType.CENTER,
+            spacing: { before: 15, after: 15 },
+            children: [new TextRun({ text: ln, bold: !!opts.bold, font: "Times New Roman", size: opts.size || 20 })]
+          }))
+        };
+        if (opts.rowSpan && opts.rowSpan > 1) cfg.rowSpan = opts.rowSpan;
+        if (opts.columnSpan && opts.columnSpan > 1) cfg.columnSpan = opts.columnSpan;
+        if (opts.fill) cfg.shading = { fill: opts.fill };
+        if (opts.widthPct) cfg.width = { size: opts.widthPct, type: WidthType.PERCENTAGE };
+        return new TableCell(cfg);
+      };
+
+      const grpStartMap = {};
+      (t.topicGroups || []).forEach(g => { grpStartMap[g.startIdx] = g; });
+
+      // ==================== 1. BẢNG MA TRẬN (16 CỘT / 13 CỘT) ====================
+      const matrixHeaderRow1 = new TableRow({
+        tableHeader: true,
+        children: [
+          makeCell(lb.stt, { bold: true, rowSpan: 3, fill: "F1F5F9" }),
+          makeCell(lb.topic, { bold: true, rowSpan: 3, fill: "F1F5F9" }),
+          makeCell(lb.lesson, { bold: true, rowSpan: 3, fill: "F1F5F9" }),
+          makeCell(lb.evalHeader, { bold: true, columnSpan: hasTL ? 9 : 6, fill: "F1F5F9" }),
+          makeCell(lb.total, { bold: true, columnSpan: 3, rowSpan: 2, fill: "F1F5F9" }),
+          makeCell(lb.pct, { bold: true, rowSpan: 3, fill: "F1F5F9" })
+        ]
       });
 
-      const matrixRows = [
-        new TableRow({
-          children: [
-            cell("TT", true, AlignmentType.CENTER, "E2E8F0"),
-            cell("Chủ đề / Bài học", true, AlignmentType.LEFT, "E2E8F0"),
-            cell("TN LC (NB/TH/VD)", true, AlignmentType.CENTER, "E2E8F0"),
-            cell("Đ/S ý (NB/TH/VD)", true, AlignmentType.CENTER, "E2E8F0"),
-            cell("TL (NB/TH/VD)", true, AlignmentType.CENTER, "E2E8F0"),
-            cell("Điểm", true, AlignmentType.CENTER, "E2E8F0"),
-            cell("Tỉ lệ %", true, AlignmentType.CENTER, "E2E8F0")
-          ]
-        }),
-        ...t.enrichedRows.map((r, i) => new TableRow({
-          children: [
-            cell(i + 1),
-            cell(`${r.lesson} (${r.topic})`, false, AlignmentType.LEFT),
-            cell(`${r.mcq_nb} / ${r.mcq_th} / ${r.mcq_vd}`),
-            cell(`${r.tf_nb} / ${r.tf_th} / ${r.tf_vd}`),
-            cell(`${r.tl_nb} / ${r.tl_th} / ${r.tl_vd}`),
-            cell(fmt(r.pts), true),
-            cell(`${r.rowPct}%`, true)
-          ]
-        })),
-        new TableRow({
-          children: [
-            cell("", true, AlignmentType.CENTER, "F1F5F9"),
-            cell("TỔNG CỘNG", true, AlignmentType.RIGHT, "F1F5F9"),
-            cell(`${t.mcq_nb}/${t.mcq_th}/${t.mcq_vd} (${t.mcq_total})`, true, AlignmentType.CENTER, "F1F5F9"),
-            cell(`${t.tf_nb}/${t.tf_th}/${t.tf_vd} (${t.tf_total})`, true, AlignmentType.CENTER, "F1F5F9"),
-            cell(`${t.tl_nb}/${t.tl_th}/${t.tl_vd} (${t.tl_total})`, true, AlignmentType.CENTER, "F1F5F9"),
-            cell(fmt(t.grand_pts), true, AlignmentType.CENTER, "F1F5F9"),
-            cell("100%", true, AlignmentType.CENTER, "F1F5F9")
-          ]
-        })
+      const matrixHeaderRow2 = new TableRow({
+        tableHeader: true,
+        children: [
+          makeCell(lb.mcq, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          makeCell(lb.tf, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          ...(hasTL ? [makeCell(lb.tl, { bold: true, columnSpan: 3, fill: "F1F5F9" })] : [])
+        ]
+      });
+
+      const lvlTriplet = () => [
+        makeCell(lb.lvl1, { bold: true, fill: "F8FAFC", size: 19 }),
+        makeCell(lb.lvl2, { bold: true, fill: "F8FAFC", size: 19 }),
+        makeCell(lb.lvl3, { bold: true, fill: "F8FAFC", size: 19 })
       ];
 
-      const specRows = [
-        new TableRow({
-          children: [
-            cell("TT", true, AlignmentType.CENTER, "E2E8F0"),
-            cell("Đơn vị kiến thức", true, AlignmentType.LEFT, "E2E8F0"),
-            cell("Yêu cầu cần đạt", true, AlignmentType.LEFT, "E2E8F0"),
-            cell("Phân bổ câu hỏi", true, AlignmentType.CENTER, "E2E8F0")
-          ]
-        }),
-        ...t.enrichedRows.map((r, i) => new TableRow({
-          children: [
-            cell(i + 1),
-            cell(r.lesson, true, AlignmentType.LEFT),
-            cell(r.specText || "", false, AlignmentType.LEFT),
-            cell(`TN LC: ${r.mcq_nb + r.mcq_th + r.mcq_vd} | Đ/S: ${r.tf_nb + r.tf_th + r.tf_vd}ý | TL: ${r.tl_nb + r.tl_th + r.tl_vd}`)
-          ]
-        }))
-      ];
+      const matrixHeaderRow3 = new TableRow({
+        tableHeader: true,
+        children: [
+          ...lvlTriplet(),
+          ...lvlTriplet(),
+          ...(hasTL ? lvlTriplet() : []),
+          ...lvlTriplet()
+        ]
+      });
+
+      const matrixDataRows = t.enrichedRows.map((r, i) => {
+        const g = grpStartMap[i];
+        const cells = [];
+        if (g) {
+          cells.push(makeCell(g.stt, { bold: true, rowSpan: g.count }));
+          cells.push(makeCell(g.topic, { align: AlignmentType.LEFT, rowSpan: g.count }));
+        }
+        cells.push(makeCell(r.lesson, { align: AlignmentType.LEFT }));
+        cells.push(makeCell(fmtNum(r.mcq_nb)), makeCell(fmtNum(r.mcq_th)), makeCell(fmtNum(r.mcq_vd)));
+        cells.push(makeCell(fmtNum(r.tf_nb)), makeCell(fmtNum(r.tf_th)), makeCell(fmtNum(r.tf_vd)));
+        if (hasTL) {
+          cells.push(makeCell(fmtNum(r.tl_nb)), makeCell(fmtNum(r.tl_th)), makeCell(fmtNum(r.tl_vd)));
+        }
+        cells.push(makeCell(fmtNum(r.tot_nb), { bold: true }), makeCell(fmtNum(r.tot_th), { bold: true }), makeCell(fmtNum(r.tot_vd), { bold: true }));
+        cells.push(makeCell(`${fmtPts(r.pts)} điểm\n${r.rowPct}%`, { bold: false }));
+        return new TableRow({ children: cells });
+      });
+
+      const matrixFooterRow1 = new TableRow({
+        children: [
+          makeCell("Tổng", { bold: true, columnSpan: 3, fill: "F8FAFC" }),
+          makeCell(fmtNum(t.mcq_nb), { bold: true }), makeCell(fmtNum(t.mcq_th), { bold: true }), makeCell(fmtNum(t.mcq_vd), { bold: true }),
+          makeCell(fmtNum(t.tf_nb), { bold: true }), makeCell(fmtNum(t.tf_th), { bold: true }), makeCell(fmtNum(t.tf_vd), { bold: true }),
+          ...(hasTL ? [makeCell(fmtNum(t.tl_nb), { bold: true }), makeCell(fmtNum(t.tl_th), { bold: true }), makeCell(fmtNum(t.tl_vd), { bold: true })] : []),
+          makeCell(fmtNum(t.tot_nb), { bold: true }), makeCell(fmtNum(t.tot_th), { bold: true }), makeCell(fmtNum(t.tot_vd), { bold: true }),
+          makeCell("")
+        ]
+      });
+
+      const matrixFooterRow2 = new TableRow({
+        children: [
+          makeCell("Tỉ lệ %", { bold: true, columnSpan: 3, fill: "F8FAFC" }),
+          makeCell(fmtPct(t.pct_mcq_nb), { bold: true }), makeCell(fmtPct(t.pct_mcq_th), { bold: true }), makeCell(fmtPct(t.pct_mcq_vd), { bold: true }),
+          makeCell(fmtPct(t.pct_tf_nb), { bold: true }), makeCell(fmtPct(t.pct_tf_th), { bold: true }), makeCell(fmtPct(t.pct_tf_vd), { bold: true }),
+          ...(hasTL ? [makeCell(fmtPct(t.pct_tl_nb), { bold: true }), makeCell(fmtPct(t.pct_tl_th), { bold: true }), makeCell(fmtPct(t.pct_tl_vd), { bold: true })] : []),
+          makeCell(fmtPct(t.pct_nb), { bold: true }), makeCell(fmtPct(t.pct_th), { bold: true }), makeCell(fmtPct(t.pct_vd), { bold: true }),
+          makeCell("100", { bold: true })
+        ]
+      });
+
+      const matrixFooterRow3 = new TableRow({
+        children: [
+          makeCell("", { columnSpan: 3, fill: "F1F5F9" }),
+          makeCell(fmtPct(t.pct_mcq_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          makeCell(fmtPct(t.pct_tf_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          ...(hasTL ? [makeCell(fmtPct(t.pct_tl_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" })] : []),
+          makeCell(fmtPct(t.pct_nb) || "0", { bold: true, fill: "F1F5F9" }),
+          makeCell(fmtPct(t.pct_th) || "0", { bold: true, fill: "F1F5F9" }),
+          makeCell(fmtPct(t.pct_vd) || "0", { bold: true, fill: "F1F5F9" }),
+          makeCell("", { fill: "F1F5F9" })
+        ]
+      });
+
+      // ==================== 2. BẢNG ĐẶC TẢ (13 CỘT / 10 CỘT) ====================
+      const specHeaderRow1 = new TableRow({
+        tableHeader: true,
+        children: [
+          makeCell(lb.stt, { bold: true, rowSpan: 2, fill: "F1F5F9" }),
+          makeCell(lb.topic, { bold: true, rowSpan: 2, fill: "F1F5F9" }),
+          makeCell(lb.lesson, { bold: true, rowSpan: 2, fill: "F1F5F9" }),
+          makeCell(lb.specReq, { bold: true, rowSpan: 2, fill: "F1F5F9" }),
+          makeCell(lb.mcq, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          makeCell(lb.tf, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          ...(hasTL ? [makeCell(lb.tl, { bold: true, columnSpan: 3, fill: "F1F5F9" })] : [])
+        ]
+      });
+
+      const specHeaderRow2 = new TableRow({
+        tableHeader: true,
+        children: [
+          ...lvlTriplet(),
+          ...lvlTriplet(),
+          ...(hasTL ? lvlTriplet() : [])
+        ]
+      });
+
+      const specDataRows = t.enrichedRows.map((r, i) => {
+        const g = grpStartMap[i];
+        const cells = [];
+        if (g) {
+          cells.push(makeCell(g.stt, { bold: true, rowSpan: g.count }));
+          cells.push(makeCell(g.topic, { align: AlignmentType.LEFT, rowSpan: g.count }));
+        }
+        cells.push(makeCell(r.lesson, { align: AlignmentType.LEFT }));
+        cells.push(makeCell(r.specText || "", { align: AlignmentType.LEFT, size: 19 }));
+        cells.push(makeCell(fmtNum(r.mcq_nb)), makeCell(fmtNum(r.mcq_th)), makeCell(fmtNum(r.mcq_vd)));
+        cells.push(makeCell(fmtNum(r.tf_nb)), makeCell(fmtNum(r.tf_th)), makeCell(fmtNum(r.tf_vd)));
+        if (hasTL) {
+          cells.push(makeCell(fmtNum(r.tl_nb)), makeCell(fmtNum(r.tl_th)), makeCell(fmtNum(r.tl_vd)));
+        }
+        return new TableRow({ children: cells });
+      });
+
+      const specFooterRow1 = new TableRow({
+        children: [
+          makeCell("Tổng", { bold: true, columnSpan: 4, fill: "F8FAFC" }),
+          makeCell(fmtNum(t.mcq_nb), { bold: true }), makeCell(fmtNum(t.mcq_th), { bold: true }), makeCell(fmtNum(t.mcq_vd), { bold: true }),
+          makeCell(fmtNum(t.tf_nb), { bold: true }), makeCell(fmtNum(t.tf_th), { bold: true }), makeCell(fmtNum(t.tf_vd), { bold: true }),
+          ...(hasTL ? [makeCell(fmtNum(t.tl_nb), { bold: true }), makeCell(fmtNum(t.tl_th), { bold: true }), makeCell(fmtNum(t.tl_vd), { bold: true })] : [])
+        ]
+      });
+
+      const specFooterRow2 = new TableRow({
+        children: [
+          makeCell("Tỷ lệ %", { bold: true, columnSpan: 4, fill: "F8FAFC" }),
+          makeCell(fmtPct(t.pct_mcq_nb), { bold: true }), makeCell(fmtPct(t.pct_mcq_th), { bold: true }), makeCell(fmtPct(t.pct_mcq_vd), { bold: true }),
+          makeCell(fmtPct(t.pct_tf_nb), { bold: true }), makeCell(fmtPct(t.pct_tf_th), { bold: true }), makeCell(fmtPct(t.pct_tf_vd), { bold: true }),
+          ...(hasTL ? [makeCell(fmtPct(t.pct_tl_nb), { bold: true }), makeCell(fmtPct(t.pct_tl_th), { bold: true }), makeCell(fmtPct(t.pct_tl_vd), { bold: true })] : [])
+        ]
+      });
+
+      const specFooterRow3 = new TableRow({
+        children: [
+          makeCell("", { columnSpan: 4, fill: "F1F5F9" }),
+          makeCell(fmtPct(t.pct_mcq_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          makeCell(fmtPct(t.pct_tf_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          ...(hasTL ? [makeCell(fmtPct(t.pct_tl_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" })] : [])
+        ]
+      });
 
       const doc = new Document({
         sections: [{
+          properties: {
+            page: {
+              size: { orientation: PageOrientation.LANDSCAPE },
+              margin: { top: 720, right: 720, bottom: 720, left: 720 }
+            }
+          },
           children: [
-            new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `MA TRẬN ĐỀ ${pkg.meta.examTitle} – MÔN ${pkg.meta.subjectName.toUpperCase()} LỚP ${pkg.meta.grade}`, bold: true, size: 24 })] }),
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: `Năm học: ${pkg.meta.schoolYear} • Thời gian: ${pkg.meta.duration} phút`, italics: true, size: 21 })] }),
-            new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: matrixRows }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: [new TextRun({ text: `MA TRẬN ĐỀ ${pkg.meta.examTitle}`, bold: true, font: "Times New Roman", size: 26 })] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: `MÔN: ${pkg.meta.subjectName.toUpperCase()} ${pkg.meta.grade} – THỜI GIAN LÀM BÀI: ${pkg.meta.duration} PHÚT`, bold: true, font: "Times New Roman", size: 23 })] }),
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              rows: [matrixHeaderRow1, matrixHeaderRow2, matrixHeaderRow3, ...matrixDataRows, matrixFooterRow1, matrixFooterRow2, matrixFooterRow3]
+            }),
             new Paragraph({ children: [new PageBreak()] }),
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: `BẢNG ĐẶC TẢ ĐỀ ${pkg.meta.examTitle} – MÔN ${pkg.meta.subjectName.toUpperCase()} LỚP ${pkg.meta.grade}`, bold: true, size: 24 })] }),
-            new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: specRows })
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: [new TextRun({ text: `BẢNG ĐẶC TẢ ĐỀ ${pkg.meta.examTitle}`, bold: true, font: "Times New Roman", size: 26 })] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: `MÔN: ${pkg.meta.subjectName.toUpperCase()} ${pkg.meta.grade} – THỜI GIAN LÀM BÀI: ${pkg.meta.duration} PHÚT`, bold: true, font: "Times New Roman", size: 23 })] }),
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              rows: [specHeaderRow1, specHeaderRow2, ...specDataRows, specFooterRow1, specFooterRow2, specFooterRow3]
+            })
           ]
         }]
       });
