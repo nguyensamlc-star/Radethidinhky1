@@ -3507,13 +3507,169 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       alert(`Đã đẩy Đề gốc ${originNum} sang Phòng Thi Thử Online (Mã đề ${newExam.code}) và lưu vào Kho Đề!`);
     }
 
+    // =========================================================================
+    // CÁC HÀM ĐỊNH DẠNG WORD CHUẨN NGHỊ ĐỊNH 30/2020/NĐ-CP & IN ĐỀ TIẾT KIỆM GIẤY
+    // =========================================================================
+    const DOCX_FONT = "Times New Roman";
+
+    function formatVietnameseFormalDate(rawDate) {
+      const s = String(rawDate || "").trim();
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) {
+        return `ngày ${m[1].padStart(2, "0")} tháng ${m[2].padStart(2, "0")} năm ${m[3]}`;
+      }
+      if (/ngày\s+\d+/i.test(s)) return s;
+      const now = new Date();
+      return `ngày ${String(now.getDate()).padStart(2, "0")} tháng ${String(now.getMonth() + 1).padStart(2, "0")} năm ${now.getFullYear()}`;
+    }
+
+    function getNoBorders(BorderStyle) {
+      const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+      return { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
+    }
+
+    function getThinBlackBorders(BorderStyle) {
+      const thin = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
+      return { top: thin, bottom: thin, left: thin, right: thin, insideHorizontal: thin, insideVertical: thin };
+    }
+
+    function cleanDocxText(str) {
+      return String(str ?? "").replace(/```[a-zA-Z0-9+#-]*\n?/g, "").replace(/```/g, "").replace(/`/g, "").trim();
+    }
+
+    // Xếp phương án A, B, C, D thông minh (4 cột / 2 cột / 1 cột) bằng bảng không viền thẳng hàng tăm tắp, tiết kiệm giấy tối đa
+    function pushSmartOptionsToDocx(children, options, correctIdx, underlineCorrectLetter, sizeHalfPt = 22) {
+      const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, UnderlineType } = window.docx;
+      const letters = ["A", "B", "C", "D"];
+      const opts = (options || []).slice(0, 4).map(o => cleanDocxText(o));
+      while (opts.length < 4) opts.push("");
+
+      const hasNewline = opts.some(o => o.includes("\n"));
+      const maxLen = Math.max(...opts.map(o => o.length));
+
+      const makeOptRuns = (oi) => {
+        const isOk = underlineCorrectLetter && (oi === correctIdx);
+        return [
+          new TextRun({
+            text: `${letters[oi]}.`,
+            bold: true,
+            underline: isOk ? { type: UnderlineType.SINGLE } : undefined,
+            font: DOCX_FONT,
+            size: sizeHalfPt
+          }),
+          new TextRun({ text: ` ${opts[oi]}`, font: DOCX_FONT, size: sizeHalfPt })
+        ];
+      };
+
+      const noBorders = getNoBorders(BorderStyle);
+      const cellMargins = { top: 15, bottom: 15, left: 40, right: 60 };
+
+      if (!hasNewline && maxLen <= 18) {
+        // 4 đáp án trên 1 dòng (siêu tiết kiệm giấy)
+        children.push(new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: noBorders,
+          rows: [new TableRow({
+            cantSplit: true,
+            children: [0, 1, 2, 3].map(oi => new TableCell({
+              width: { size: 25, type: WidthType.PERCENTAGE },
+              margins: cellMargins,
+              children: [new Paragraph({ spacing: { before: 10, after: 15, line: 240 }, children: makeOptRuns(oi) })]
+            }))
+          })]
+        }));
+      } else if (!hasNewline && maxLen <= 44) {
+        // 2 đáp án trên 1 dòng (2 hàng A-B, C-D)
+        children.push(new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: noBorders,
+          rows: [
+            new TableRow({
+              cantSplit: true,
+              children: [0, 1].map(oi => new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                margins: cellMargins,
+                children: [new Paragraph({ spacing: { before: 10, after: 15, line: 240 }, children: makeOptRuns(oi) })]
+              }))
+            }),
+            new TableRow({
+              cantSplit: true,
+              children: [2, 3].map(oi => new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                margins: cellMargins,
+                children: [new Paragraph({ spacing: { before: 10, after: 15, line: 240 }, children: makeOptRuns(oi) })]
+              }))
+            })
+          ]
+        }));
+      } else {
+        // 1 đáp án trên 1 dòng, căn đều 2 bên gọn đẹp
+        [0, 1, 2, 3].forEach(oi => {
+          children.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { before: 10, after: 20, line: 240 },
+            indent: { left: 220 },
+            children: makeOptRuns(oi)
+          }));
+        });
+      }
+    }
+
+    // Khung đầu đề thi chuẩn Bộ GD&ĐT (có đóng khung MÃ ĐỀ sắc nét, tiết kiệm chiều cao)
+    function buildFormalExamHeaderTable(deptName, schoolName, examHeader, subjectName, duration, examCode, extraLeftNote = "ĐỀ CHÍNH THỨC") {
+      const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle } = window.docx;
+      const noBorders = getNoBorders(BorderStyle);
+      const boxBorder = { style: BorderStyle.SINGLE, size: 6, color: "000000" };
+      return new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: noBorders,
+        rows: [new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 44, type: WidthType.PERCENTAGE },
+              margins: { top: 20, bottom: 20, left: 20, right: 60 },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: (deptName || "SỞ GD&ĐT LÀO CAI").toUpperCase(), font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: (schoolName || "TRƯỜNG THPT SỐ 2 BẢO THẮNG").toUpperCase(), bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: extraLeftNote, bold: true, font: DOCX_FONT, size: 21 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "──────────────", font: DOCX_FONT, size: 18 })] })
+              ]
+            }),
+            new TableCell({
+              width: { size: 56, type: WidthType.PERCENTAGE },
+              margins: { top: 20, bottom: 20, left: 60, right: 20 },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: (examHeader || "KỲ THI KIỂM TRA ĐỊNH KÌ").toUpperCase(), bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: `Môn: ${(subjectName || "").toUpperCase()}`, bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 35 }, children: [new TextRun({ text: `Thời gian làm bài: ${duration || 45} phút, không kể thời gian phát đề`, italics: true, font: DOCX_FONT, size: 20 })] }),
+                new Table({
+                  width: { size: 42, type: WidthType.PERCENTAGE },
+                  alignment: AlignmentType.CENTER,
+                  borders: { top: boxBorder, bottom: boxBorder, left: boxBorder, right: boxBorder, insideHorizontal: boxBorder, insideVertical: boxBorder },
+                  rows: [new TableRow({
+                    children: [new TableCell({
+                      margins: { top: 25, bottom: 25, left: 80, right: 80 },
+                      children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `MÃ ĐỀ: ${examCode}`, bold: true, font: DOCX_FONT, size: 22 })] })]
+                    })]
+                  })]
+                })
+              ]
+            })
+          ]
+        })]
+      });
+    }
+
     // EXPORT 4 WORD FILES FROM CARD 1
+    // 1. MA TRẬN & BẢNG ĐẶC TẢ CHUẨN THỂ THỨC NĐ 30/2020/NĐ-CP (KHỔ A4 NGANG, TIMES NEW ROMAN, KẺ VIỀN SẮC NÉT)
     async function downloadPeriodicMatrixSpecDocx() {
       const pkg = periodicState.generatedPackage;
       if (!pkg) return;
       const {
         Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-        WidthType, AlignmentType, VerticalAlign, PageBreak, PageOrientation
+        WidthType, AlignmentType, VerticalAlign, PageBreak, PageOrientation,
+        BorderStyle, Footer, PageNumber
       } = window.docx;
 
       const t = pkg.totals;
@@ -3522,16 +3678,18 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       const fmtNum = (v) => (v && Number(v) !== 0) ? String(+(Number(v).toFixed(2))) : "";
       const fmtPts = (v) => String(+(Number(v || 0).toFixed(2)));
       const fmtPct = (v) => (v && Number(v) !== 0) ? String(+(Number(v).toFixed(1))) : "";
+      const thinBorders = getThinBlackBorders(BorderStyle);
+      const noBorders = getNoBorders(BorderStyle);
 
       const makeCell = (txt, opts = {}) => {
         const lines = String(txt ?? "").split(/\r?\n/);
         const cfg = {
           verticalAlign: VerticalAlign.CENTER,
-          margins: { top: 50, bottom: 50, left: 60, right: 60 },
+          margins: { top: 55, bottom: 55, left: 65, right: 65 },
           children: lines.map(ln => new Paragraph({
             alignment: opts.align || AlignmentType.CENTER,
-            spacing: { before: 15, after: 15 },
-            children: [new TextRun({ text: ln, bold: !!opts.bold, font: "Times New Roman", size: opts.size || 20 })]
+            spacing: { before: 15, after: 15, line: 240 },
+            children: [new TextRun({ text: ln, bold: !!opts.bold, italics: !!opts.italics, font: DOCX_FONT, size: opts.size || 20 })]
           }))
         };
         if (opts.rowSpan && opts.rowSpan > 1) cfg.rowSpan = opts.rowSpan;
@@ -3544,9 +3702,36 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       const grpStartMap = {};
       (t.topicGroups || []).forEach(g => { grpStartMap[g.startIdx] = g; });
 
+      // Phần đầu hành chính chuẩn NĐ 30/2020 cho Ma trận / Đặc tả
+      const buildAdminTopRow = () => new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: noBorders,
+        rows: [new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 42, type: WidthType.PERCENTAGE },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: pkg.meta.schoolName, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: pkg.meta.teamName, bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "────────────", font: DOCX_FONT, size: 18 })] })
+              ]
+            }),
+            new TableCell({
+              width: { size: 58, type: WidthType.PERCENTAGE },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: "Độc lập – Tự do – Hạnh phúc", bold: true, font: DOCX_FONT, size: 23 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "──────────────────", font: DOCX_FONT, size: 18 })] })
+              ]
+            })
+          ]
+        })]
+      });
+
       // ==================== 1. BẢNG MA TRẬN (16 CỘT / 13 CỘT) ====================
       const matrixHeaderRow1 = new TableRow({
-        tableHeader: true,
+        tableHeader: true, cantSplit: true,
         children: [
           makeCell(lb.stt, { bold: true, rowSpan: 3, fill: "F1F5F9" }),
           makeCell(lb.topic, { bold: true, rowSpan: 3, fill: "F1F5F9" }),
@@ -3558,7 +3743,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       });
 
       const matrixHeaderRow2 = new TableRow({
-        tableHeader: true,
+        tableHeader: true, cantSplit: true,
         children: [
           makeCell(lb.mcq, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
           makeCell(lb.tf, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
@@ -3573,13 +3758,8 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       ];
 
       const matrixHeaderRow3 = new TableRow({
-        tableHeader: true,
-        children: [
-          ...lvlTriplet(),
-          ...lvlTriplet(),
-          ...(hasTL ? lvlTriplet() : []),
-          ...lvlTriplet()
-        ]
+        tableHeader: true, cantSplit: true,
+        children: [...lvlTriplet(), ...lvlTriplet(), ...(hasTL ? lvlTriplet() : []), ...lvlTriplet()]
       });
 
       const matrixDataRows = t.enrichedRows.map((r, i) => {
@@ -3592,15 +3772,14 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         cells.push(makeCell(r.lesson, { align: AlignmentType.LEFT }));
         cells.push(makeCell(fmtNum(r.mcq_nb)), makeCell(fmtNum(r.mcq_th)), makeCell(fmtNum(r.mcq_vd)));
         cells.push(makeCell(fmtNum(r.tf_nb)), makeCell(fmtNum(r.tf_th)), makeCell(fmtNum(r.tf_vd)));
-        if (hasTL) {
-          cells.push(makeCell(fmtNum(r.tl_nb)), makeCell(fmtNum(r.tl_th)), makeCell(fmtNum(r.tl_vd)));
-        }
+        if (hasTL) cells.push(makeCell(fmtNum(r.tl_nb)), makeCell(fmtNum(r.tl_th)), makeCell(fmtNum(r.tl_vd)));
         cells.push(makeCell(fmtNum(r.tot_nb), { bold: true }), makeCell(fmtNum(r.tot_th), { bold: true }), makeCell(fmtNum(r.tot_vd), { bold: true }));
-        cells.push(makeCell(`${fmtPts(r.pts)} điểm\n${r.rowPct}%`, { bold: false }));
-        return new TableRow({ children: cells });
+        cells.push(makeCell(`${fmtPts(r.pts)} điểm\n${r.rowPct}%`));
+        return new TableRow({ cantSplit: true, children: cells });
       });
 
       const matrixFooterRow1 = new TableRow({
+        cantSplit: true,
         children: [
           makeCell("Tổng", { bold: true, columnSpan: 3, fill: "F8FAFC" }),
           makeCell(fmtNum(t.mcq_nb), { bold: true }), makeCell(fmtNum(t.mcq_th), { bold: true }), makeCell(fmtNum(t.mcq_vd), { bold: true }),
@@ -3612,6 +3791,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       });
 
       const matrixFooterRow2 = new TableRow({
+        cantSplit: true,
         children: [
           makeCell("Tỉ lệ %", { bold: true, columnSpan: 3, fill: "F8FAFC" }),
           makeCell(fmtPct(t.pct_mcq_nb), { bold: true }), makeCell(fmtPct(t.pct_mcq_th), { bold: true }), makeCell(fmtPct(t.pct_mcq_vd), { bold: true }),
@@ -3623,6 +3803,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       });
 
       const matrixFooterRow3 = new TableRow({
+        cantSplit: true,
         children: [
           makeCell("", { columnSpan: 3, fill: "F1F5F9" }),
           makeCell(fmtPct(t.pct_mcq_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
@@ -3637,7 +3818,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
 
       // ==================== 2. BẢNG ĐẶC TẢ (13 CỘT / 10 CỘT) ====================
       const specHeaderRow1 = new TableRow({
-        tableHeader: true,
+        tableHeader: true, cantSplit: true,
         children: [
           makeCell(lb.stt, { bold: true, rowSpan: 2, fill: "F1F5F9" }),
           makeCell(lb.topic, { bold: true, rowSpan: 2, fill: "F1F5F9" }),
@@ -3650,12 +3831,8 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       });
 
       const specHeaderRow2 = new TableRow({
-        tableHeader: true,
-        children: [
-          ...lvlTriplet(),
-          ...lvlTriplet(),
-          ...(hasTL ? lvlTriplet() : [])
-        ]
+        tableHeader: true, cantSplit: true,
+        children: [...lvlTriplet(), ...lvlTriplet(), ...(hasTL ? lvlTriplet() : [])]
       });
 
       const specDataRows = t.enrichedRows.map((r, i) => {
@@ -3669,13 +3846,12 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         cells.push(makeCell(r.specText || "", { align: AlignmentType.LEFT, size: 19 }));
         cells.push(makeCell(fmtNum(r.mcq_nb)), makeCell(fmtNum(r.mcq_th)), makeCell(fmtNum(r.mcq_vd)));
         cells.push(makeCell(fmtNum(r.tf_nb)), makeCell(fmtNum(r.tf_th)), makeCell(fmtNum(r.tf_vd)));
-        if (hasTL) {
-          cells.push(makeCell(fmtNum(r.tl_nb)), makeCell(fmtNum(r.tl_th)), makeCell(fmtNum(r.tl_vd)));
-        }
-        return new TableRow({ children: cells });
+        if (hasTL) cells.push(makeCell(fmtNum(r.tl_nb)), makeCell(fmtNum(r.tl_th)), makeCell(fmtNum(r.tl_vd)));
+        return new TableRow({ cantSplit: true, children: cells });
       });
 
       const specFooterRow1 = new TableRow({
+        cantSplit: true,
         children: [
           makeCell("Tổng", { bold: true, columnSpan: 4, fill: "F8FAFC" }),
           makeCell(fmtNum(t.mcq_nb), { bold: true }), makeCell(fmtNum(t.mcq_th), { bold: true }), makeCell(fmtNum(t.mcq_vd), { bold: true }),
@@ -3685,6 +3861,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       });
 
       const specFooterRow2 = new TableRow({
+        cantSplit: true,
         children: [
           makeCell("Tỷ lệ %", { bold: true, columnSpan: 4, fill: "F8FAFC" }),
           makeCell(fmtPct(t.pct_mcq_nb), { bold: true }), makeCell(fmtPct(t.pct_mcq_th), { bold: true }), makeCell(fmtPct(t.pct_mcq_vd), { bold: true }),
@@ -3694,6 +3871,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       });
 
       const specFooterRow3 = new TableRow({
+        cantSplit: true,
         children: [
           makeCell("", { columnSpan: 4, fill: "F1F5F9" }),
           makeCell(fmtPct(t.pct_mcq_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
@@ -3702,72 +3880,197 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         ]
       });
 
+      // Khối chữ ký xác nhận chuẩn NĐ 30/2020/NĐ-CP ở cuối Bảng đặc tả
+      const signTable = new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: noBorders,
+        rows: [new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 220, after: 30 }, children: [new TextRun({ text: "TỔ TRƯỞNG CHUYÊN MÔN", bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 600 }, children: [new TextRun({ text: "(Ký, ghi rõ họ tên)", italics: true, font: DOCX_FONT, size: 20 })] })
+              ]
+            }),
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 220, after: 30 }, children: [new TextRun({ text: "NGƯỜI LẬP MA TRẬN & ĐẶC TẢ", bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 500 }, children: [new TextRun({ text: "(Ký, ghi rõ họ tên)", italics: true, font: DOCX_FONT, size: 20 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: pkg.meta.authorName || "", bold: true, font: DOCX_FONT, size: 22 })] })
+              ]
+            })
+          ]
+        })]
+      });
+
       const doc = new Document({
         sections: [{
           properties: {
             page: {
               size: { orientation: PageOrientation.LANDSCAPE },
-              margin: { top: 720, right: 720, bottom: 720, left: 720 }
+              // Lề chuẩn NĐ 30/2020/NĐ-CP cho trang ngang A4: Trên 20mm, Dưới 20mm, Trái 25mm, Phải 15mm
+              margin: { top: 1134, right: 851, bottom: 1134, left: 1417 }
             }
           },
+          footers: {
+            default: new Footer({
+              children: [new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [
+                  new TextRun({ text: "Trang ", font: DOCX_FONT, size: 20 }),
+                  new TextRun({ children: [PageNumber.CURRENT], font: DOCX_FONT, size: 20 }),
+                  new TextRun({ text: " / ", font: DOCX_FONT, size: 20 }),
+                  new TextRun({ children: [PageNumber.TOTAL_PAGES], font: DOCX_FONT, size: 20 })
+                ]
+              })]
+            })
+          },
           children: [
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: [new TextRun({ text: `MA TRẬN ĐỀ ${pkg.meta.examTitle}`, bold: true, font: "Times New Roman", size: 26 })] }),
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: `MÔN: ${pkg.meta.subjectName.toUpperCase()} ${pkg.meta.grade} – THỜI GIAN LÀM BÀI: ${pkg.meta.duration} PHÚT`, bold: true, font: "Times New Roman", size: 23 })] }),
+            buildAdminTopRow(),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 140, after: 40 }, children: [new TextRun({ text: `MA TRẬN ĐỀ ${pkg.meta.examTitle}`, bold: true, font: DOCX_FONT, size: 26 })] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: `MÔN: ${pkg.meta.subjectName.toUpperCase()} ${pkg.meta.grade} – NĂM HỌC ${pkg.meta.schoolYear} – THỜI GIAN LÀM BÀI: ${pkg.meta.duration} PHÚT`, bold: true, font: DOCX_FONT, size: 23 })] }),
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: thinBorders,
               rows: [matrixHeaderRow1, matrixHeaderRow2, matrixHeaderRow3, ...matrixDataRows, matrixFooterRow1, matrixFooterRow2, matrixFooterRow3]
             }),
             new Paragraph({ children: [new PageBreak()] }),
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: [new TextRun({ text: `BẢNG ĐẶC TẢ ĐỀ ${pkg.meta.examTitle}`, bold: true, font: "Times New Roman", size: 26 })] }),
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: `MÔN: ${pkg.meta.subjectName.toUpperCase()} ${pkg.meta.grade} – THỜI GIAN LÀM BÀI: ${pkg.meta.duration} PHÚT`, bold: true, font: "Times New Roman", size: 23 })] }),
+            buildAdminTopRow(),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 140, after: 40 }, children: [new TextRun({ text: `BẢNG ĐẶC TẢ ĐỀ ${pkg.meta.examTitle}`, bold: true, font: DOCX_FONT, size: 26 })] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: `MÔN: ${pkg.meta.subjectName.toUpperCase()} ${pkg.meta.grade} – NĂM HỌC ${pkg.meta.schoolYear} – THỜI GIAN LÀM BÀI: ${pkg.meta.duration} PHÚT`, bold: true, font: DOCX_FONT, size: 23 })] }),
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: thinBorders,
               rows: [specHeaderRow1, specHeaderRow2, ...specDataRows, specFooterRow1, specFooterRow2, specFooterRow3]
-            })
+            }),
+            signTable
           ]
         }]
       });
       saveAs(await Packer.toBlob(doc), `MaTran_DacTa_${pkg.meta.subjectId}_Lop${pkg.meta.grade}.docx`);
     }
 
+    // 2. BIÊN BẢN CHUẨN THỂ THỨC NGHỊ ĐỊNH 30/2020/NĐ-CP (A4 DỌC, LỀ 20-20-30-15MM, TIMES NEW ROMAN 13PT)
     async function exportMinutesObjectToDocx(minObj) {
-      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle } = window.docx;
+      const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, BorderStyle, Footer, PageNumber
+      } = window.docx;
+      const noBorders = getNoBorders(BorderStyle);
       const lines = (minObj.content || "").split(/\r?\n/);
+      const formalDate = formatVietnameseFormalDate(minObj.minutesDate);
+
+      const contentParas = lines.map(rawLine => {
+        const ln = rawLine.trim();
+        if (!ln) return new Paragraph({ spacing: { after: 40 }, children: [] });
+        const isRomanHeading = /^[IVX]+\.\s+/i.test(ln);
+        const isNumHeading = /^\d+\.\s+/.test(ln);
+        return new Paragraph({
+          alignment: AlignmentType.JUSTIFIED,
+          spacing: { before: isRomanHeading ? 120 : 40, after: 60, line: 288 }, // Giãn dòng 1.2 chuẩn NĐ 30
+          indent: isRomanHeading ? undefined : { firstLine: 567 }, // Thụt đầu dòng 1.0 cm
+          children: [new TextRun({
+            text: ln,
+            bold: isRomanHeading || isNumHeading,
+            font: DOCX_FONT,
+            size: 26 // 13pt chuẩn NĐ 30/2020/NĐ-CP
+          })]
+        });
+      });
+
       const doc = new Document({
         sections: [{
+          properties: {
+            page: {
+              // Lề chuẩn tuyệt đối Nghị định 30/2020/NĐ-CP: Trên 20mm (1134), Dưới 20mm (1134), Trái 30mm (1701), Phải 15mm (851)
+              margin: { top: 1134, right: 851, bottom: 1134, left: 1701 }
+            }
+          },
+          footers: {
+            default: new Footer({
+              children: [new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [
+                  new TextRun({ text: "Trang ", font: DOCX_FONT, size: 22 }),
+                  new TextRun({ children: [PageNumber.CURRENT], font: DOCX_FONT, size: 22 })
+                ]
+              })]
+            })
+          },
           children: [
+            // Quốc hiệu & Tiêu ngữ chuẩn NĐ 30/2020/NĐ-CP
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
-              borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE } },
+              borders: noBorders,
               rows: [new TableRow({
+                cantSplit: true,
                 children: [
-                  new TableCell({ width: { size: 45, type: WidthType.PERCENTAGE }, children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: minObj.schoolName || "TRƯỜNG THPT", size: 21 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: minObj.teamName || "TỔ CHUYÊN MÔN", bold: true, size: 21 })] })
-                  ]}),
-                  new TableCell({ width: { size: 55, type: WidthType.PERCENTAGE }, children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", bold: true, size: 21 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Độc lập – Tự do – Hạnh phúc", bold: true, size: 21 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Ngày ${minObj.minutesDate || ""}`, italics: true, size: 20 })] })
-                  ]})
+                  new TableCell({
+                    width: { size: 44, type: WidthType.PERCENTAGE },
+                    children: [
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: (minObj.schoolName || "TRƯỜNG THPT SỐ 2 BẢO THẮNG").toUpperCase(), font: DOCX_FONT, size: 24 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: (minObj.teamName || "TỔ CHUYÊN MÔN").toUpperCase(), bold: true, font: DOCX_FONT, size: 24 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "───────────", font: DOCX_FONT, size: 20 })] })
+                    ]
+                  }),
+                  new TableCell({
+                    width: { size: 56, type: WidthType.PERCENTAGE },
+                    children: [
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", bold: true, font: DOCX_FONT, size: 24 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: "Độc lập – Tự do – Hạnh phúc", bold: true, font: DOCX_FONT, size: 26 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 80 }, children: [new TextRun({ text: "─────────────────", font: DOCX_FONT, size: 20 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Bảo Thắng, ${formalDate}`, italics: true, font: DOCX_FONT, size: 24 })] })
+                    ]
+                  })
                 ]
               })]
             }),
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 180, after: 120 }, children: [new TextRun({ text: `BIÊN BẢN PHẢN BIỆN ĐỀ ${minObj.examTitle} – MÔN ${(minObj.subjectName || "").toUpperCase()} LỚP ${minObj.grade}`, bold: true, size: 24 })] }),
-            ...lines.map(ln => new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: ln, size: 22 })] })),
+            // Tên loại văn bản & trích yếu (14pt, in hoa đậm, căn giữa)
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { before: 240, after: 40 },
+              children: [new TextRun({ text: "BIÊN BẢN PHẢN BIỆN ĐỀ KIỂM TRA", bold: true, font: DOCX_FONT, size: 28 })]
+            }),
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { after: 180 },
+              children: [new TextRun({ text: `${(minObj.examTitle || "").toUpperCase()} – MÔN ${(minObj.subjectName || "").toUpperCase()} LỚP ${minObj.grade}`, bold: true, font: DOCX_FONT, size: 26 })]
+            }),
+            ...contentParas,
+            // Khối chữ ký 3 cột chuẩn thể thức hành chính
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
-              borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE } },
+              borders: noBorders,
               rows: [new TableRow({
+                cantSplit: true,
                 children: [
-                  new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: "NGƯỜI RA ĐỀ", bold: true, size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 400 }, children: [new TextRun({ text: minObj.authorName || "", size: 22 })] })
-                  ]}),
-                  new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: "NGƯỜI PHẢN BIỆN", bold: true, size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 400 }, children: [new TextRun({ text: minObj.reviewerName || "", size: 22 })] })
-                  ]})
+                  new TableCell({
+                    width: { size: 33, type: WidthType.PERCENTAGE },
+                    children: [
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 20 }, children: [new TextRun({ text: "NGƯỜI RA ĐỀ", bold: true, font: DOCX_FONT, size: 24 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 650 }, children: [new TextRun({ text: "(Ký, ghi rõ họ tên)", italics: true, font: DOCX_FONT, size: 22 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: minObj.authorName || "", bold: true, font: DOCX_FONT, size: 24 })] })
+                    ]
+                  }),
+                  new TableCell({
+                    width: { size: 33, type: WidthType.PERCENTAGE },
+                    children: [
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 20 }, children: [new TextRun({ text: "NGƯỜI PHẢN BIỆN", bold: true, font: DOCX_FONT, size: 24 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 650 }, children: [new TextRun({ text: "(Ký, ghi rõ họ tên)", italics: true, font: DOCX_FONT, size: 22 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: minObj.reviewerName || "", bold: true, font: DOCX_FONT, size: 24 })] })
+                    ]
+                  }),
+                  new TableCell({
+                    width: { size: 34, type: WidthType.PERCENTAGE },
+                    children: [
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 20 }, children: [new TextRun({ text: "TỔ TRƯỞNG DUYỆT", bold: true, font: DOCX_FONT, size: 24 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 650 }, children: [new TextRun({ text: "(Ký, ghi rõ họ tên)", italics: true, font: DOCX_FONT, size: 22 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", bold: true, font: DOCX_FONT, size: 24 })] })
+                    ]
+                  })
                 ]
               })]
             })
@@ -3786,58 +4089,148 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       });
     }
 
+    // 3. ĐỀ GỐC 1 & ĐỀ GỐC 2: TRÌNH BÀY ĐẸP, SIÊU TIẾT KIỆM GIẤY, GẠCH CHÂN CHỮ CÁI ĐẦU CHUẨN AZOTA
     async function downloadPeriodicOriginDocx(originNum) {
       const pkg = periodicState.generatedPackage;
       if (!pkg) return;
       const ex = originNum === 1 ? pkg.exam1 : pkg.exam2;
-      const { Document, Packer, Paragraph, TextRun, AlignmentType, UnderlineType } = window.docx;
-      const letters = ["A", "B", "C", "D"];
+      const { Document, Packer, Paragraph, TextRun, AlignmentType, UnderlineType, Footer, PageNumber } = window.docx;
       const subs = ["a", "b", "c", "d"];
+      const deptName = document.getElementById("exportDeptName")?.value || "SỞ GD&ĐT LÀO CAI";
+
       const children = [
-        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: pkg.meta.schoolName, bold: true, size: 22 })] }),
-        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: ex.title, bold: true, size: 24 })] }),
-        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: `Thời gian làm bài: ${pkg.meta.duration} phút • Năm học: ${pkg.meta.schoolYear}`, italics: true, size: 21 })] })
+        buildFormalExamHeaderTable(deptName, pkg.meta.schoolName, `${pkg.meta.examTitle} (${pkg.meta.schoolYear})`, `${pkg.meta.subjectName} ${pkg.meta.grade}`, pkg.meta.duration, `ĐỀ GỐC ${originNum}`, `ĐỀ GỐC SỐ ${originNum}`),
+        new Paragraph({
+          spacing: { before: 80, after: 80 },
+          children: [new TextRun({ text: "Họ và tên thí sinh: ..................................................................... Lớp: ................... Số báo danh: ...................", bold: true, font: DOCX_FONT, size: 22 })]
+        })
       ];
 
       if (ex.part1.length > 0) {
-        children.push(new Paragraph({ spacing: { before: 100, after: 60 }, children: [new TextRun({ text: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", bold: true, size: 22 })] }));
+        children.push(new Paragraph({
+          spacing: { before: 60, after: 40, line: 240 },
+          children: [
+            new TextRun({ text: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. ", bold: true, font: DOCX_FONT, size: 22 }),
+            new TextRun({ text: `Thí sinh trả lời từ câu 1 đến câu ${ex.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, italics: true, font: DOCX_FONT, size: 21 })
+          ]
+        }));
         ex.part1.forEach((q, idx) => {
-          children.push(new Paragraph({ spacing: { before: 80, after: 30 }, children: [new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 22 }), new TextRun({ text: q.q, size: 22 })] }));
-          (q.options || []).forEach((opt, oi) => {
-            const ok = oi === q.ans;
-            children.push(new Paragraph({ spacing: { after: 20 }, children: [
-              new TextRun({ text: `${letters[oi]}.`, bold: ok, underline: ok ? { type: UnderlineType.SINGLE } : undefined, size: 22 }),
-              new TextRun({ text: ` ${opt}`, size: 22 })
-            ]}));
-          });
+          children.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { before: 55, after: 20, line: 240 },
+            children: [
+              new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: cleanDocxText(q.q), font: DOCX_FONT, size: 22 })
+            ]
+          }));
+          pushSmartOptionsToDocx(children, q.options, q.ans, true, 22);
         });
       }
 
       if (ex.part2.length > 0) {
-        children.push(new Paragraph({ spacing: { before: 140, after: 60 }, children: [new TextRun({ text: "PHẦN II. Câu trắc nghiệm đúng sai", bold: true, size: 22 })] }));
+        children.push(new Paragraph({
+          spacing: { before: 100, after: 40, line: 240 },
+          children: [
+            new TextRun({ text: "PHẦN II. Câu trắc nghiệm đúng sai. ", bold: true, font: DOCX_FONT, size: 22 }),
+            new TextRun({ text: `Thí sinh trả lời từ câu 1 đến câu ${ex.part2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`, italics: true, font: DOCX_FONT, size: 21 })
+          ]
+        }));
         ex.part2.forEach((q, idx) => {
-          children.push(new Paragraph({ spacing: { before: 80, after: 30 }, children: [new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 22 }), new TextRun({ text: q.stem, size: 22 })] }));
+          children.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { before: 55, after: 20, line: 240 },
+            children: [
+              new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: cleanDocxText(q.stem), font: DOCX_FONT, size: 22 })
+            ]
+          }));
           (q.items || []).forEach((it, si) => {
-            children.push(new Paragraph({ spacing: { after: 20 }, children: [
-              new TextRun({ text: `${subs[si]})`, bold: it.ans, underline: it.ans ? { type: UnderlineType.SINGLE } : undefined, size: 22 }),
-              new TextRun({ text: ` ${it.text}`, size: 22 })
-            ]}));
+            children.push(new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { before: 10, after: 18, line: 240 },
+              indent: { left: 220 },
+              children: [
+                new TextRun({
+                  text: `${subs[si]})`,
+                  bold: true,
+                  underline: it.ans ? { type: UnderlineType.SINGLE } : undefined,
+                  font: DOCX_FONT,
+                  size: 22
+                }),
+                new TextRun({ text: ` ${cleanDocxText(it.text)}`, font: DOCX_FONT, size: 22 })
+              ]
+            }));
           });
         });
       }
 
       if (ex.part3.length > 0) {
-        children.push(new Paragraph({ spacing: { before: 140, after: 60 }, children: [new TextRun({ text: "PHẦN III. Tự luận / Trả lời ngắn", bold: true, size: 22 })] }));
+        children.push(new Paragraph({
+          spacing: { before: 100, after: 40, line: 240 },
+          children: [new TextRun({ text: "PHẦN III. Tự luận / Trả lời ngắn", bold: true, font: DOCX_FONT, size: 22 })]
+        }));
         ex.part3.forEach((q, idx) => {
-          children.push(new Paragraph({ spacing: { before: 80, after: 30 }, children: [new TextRun({ text: `Câu ${idx + 1} (${q.points || 1} điểm). `, bold: true, size: 22 }), new TextRun({ text: q.q, size: 22 })] }));
+          children.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { before: 55, after: 25, line: 240 },
+            children: [
+              new TextRun({ text: `Câu ${idx + 1} (${q.points || 1} điểm). `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: cleanDocxText(q.q), font: DOCX_FONT, size: 22 })
+            ]
+          }));
         });
-        children.push(new Paragraph({ spacing: { before: 160, after: 60 }, children: [new TextRun({ text: "HƯỚNG DẪN CHẤM PHẦN TỰ LUẬN", bold: true, size: 22 })] }));
+        children.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 120, after: 80 },
+          children: [new TextRun({ text: "---------------- HẾT ----------------", bold: true, font: DOCX_FONT, size: 22 })]
+        }));
+        children.push(new Paragraph({
+          spacing: { before: 100, after: 40 },
+          children: [new TextRun({ text: "HƯỚNG DẪN CHẤM & BIỂU ĐIỂM PHẦN TỰ LUẬN", bold: true, font: DOCX_FONT, size: 22 })]
+        }));
         ex.part3.forEach((q, idx) => {
-          children.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: `Câu ${idx + 1}: `, bold: true, size: 21 }), new TextRun({ text: q.answer || "", size: 21 })] }));
+          children.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { after: 30, line: 240 },
+            children: [
+              new TextRun({ text: `Câu ${idx + 1} (${q.points || 1}đ): `, bold: true, font: DOCX_FONT, size: 21 }),
+              new TextRun({ text: cleanDocxText(q.answer || ""), font: DOCX_FONT, size: 21 })
+            ]
+          }));
         });
+      } else {
+        children.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 120, after: 40 },
+          children: [new TextRun({ text: "---------------- HẾT ----------------", bold: true, font: DOCX_FONT, size: 22 })]
+        }));
       }
 
-      const doc = new Document({ sections: [{ children }] });
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              // Lề siêu tiết kiệm giấy 1.2cm (680 twips) đều 4 cạnh, khổ A4 dọc
+              margin: { top: 680, right: 680, bottom: 680, left: 680 }
+            }
+          },
+          footers: {
+            default: new Footer({
+              children: [new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                children: [
+                  new TextRun({ text: `Trang `, italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ children: [PageNumber.CURRENT], italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ text: ` / `, italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ children: [PageNumber.TOTAL_PAGES], italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ text: ` – Đề gốc ${originNum}`, italics: true, font: DOCX_FONT, size: 19 })
+                ]
+              })]
+            })
+          },
+          children
+        }]
+      });
       saveAs(await Packer.toBlob(doc), `DeGoc${originNum}_${pkg.meta.subjectId}_Lop${pkg.meta.grade}.docx`);
     }
 
@@ -4764,7 +5157,11 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
     }
 
     async function exportToWord(templateType, shouldShuffle = false, customFileName = null) {
-      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, UnderlineType, PageBreak } = window.docx;
+      const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, BorderStyle, UnderlineType, PageBreak, Footer, PageNumber
+      } = window.docx;
+
       const exam = shouldShuffle ? createShuffledExam(state.currentExam) : state.currentExam;
       const subj = getSubjectById(exam.subjectId || state.activeSubjectId);
       const deptName = document.getElementById("exportDeptName")?.value || "SỞ GD&ĐT LÀO CAI";
@@ -4772,90 +5169,188 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       const examHeader = document.getElementById("exportExamHeader")?.value || "KỲ THI KIỂM TRA ĐỊNH KÌ";
       const letters = ["A", "B", "C", "D"];
       const subs = ["a", "b", "c", "d"];
+      const thinBorders = getThinBlackBorders(BorderStyle);
       const children = [];
 
       if (templateType === "BO_GD") {
-        children.push(new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE } },
-          rows: [new TableRow({
-            children: [
-              new TableCell({ width: { size: 45, type: WidthType.PERCENTAGE }, children: [
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: deptName.toUpperCase(), size: 22 })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: schoolName.toUpperCase(), bold: true, size: 22 })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ĐỀ CHÍNH THỨC", bold: true, size: 21 })] })
-              ]}),
-              new TableCell({ width: { size: 55, type: WidthType.PERCENTAGE }, children: [
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: examHeader.toUpperCase(), bold: true, size: 22 })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Môn thi: ${subj.name.toUpperCase()}`, bold: true, size: 22 })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Thời gian: ${exam.duration || 45} phút • MÃ ĐỀ: ${exam.code}`, bold: true, size: 21 })] })
-              ]})
-            ]
-          })]
+        // ==================== MẪU CHUẨN BỘ GD&ĐT (SIÊU TIẾT KIỆM GIẤY) ====================
+        children.push(buildFormalExamHeaderTable(deptName, schoolName, examHeader, subj.name, exam.duration || 45, exam.code, "ĐỀ CHÍNH THỨC"));
+        children.push(new Paragraph({
+          spacing: { before: 80, after: 80 },
+          children: [new TextRun({ text: "Họ và tên thí sinh: ..................................................................... Lớp: ................... Số báo danh: ...................", bold: true, font: DOCX_FONT, size: 22 })]
         }));
-        children.push(new Paragraph({ spacing: { before: 120, after: 100 }, children: [new TextRun({ text: "Họ và tên thí sinh: ..................................................................... Lớp: ..................", bold: true, size: 22 })] }));
 
         if ((exam.part1 || []).length > 0) {
-          children.push(new Paragraph({ spacing: { before: 80, after: 50 }, children: [new TextRun({ text: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", bold: true, size: 22 })] }));
+          children.push(new Paragraph({
+            spacing: { before: 60, after: 40, line: 240 },
+            children: [
+              new TextRun({ text: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. ", bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: `Thí sinh trả lời từ câu 1 đến câu ${exam.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, italics: true, font: DOCX_FONT, size: 21 })
+            ]
+          }));
           exam.part1.forEach((q, idx) => {
-            children.push(new Paragraph({ spacing: { before: 70, after: 25 }, children: [new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 22 }), new TextRun({ text: q.q, size: 22 })] }));
-            (q.options || []).forEach((o, oi) => {
-              children.push(new Paragraph({ spacing: { after: 20 }, children: [new TextRun({ text: `${letters[oi]}. ${o}`, size: 22 })] }));
-            });
+            children.push(new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { before: 55, after: 20, line: 240 },
+              children: [
+                new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
+                new TextRun({ text: cleanDocxText(q.q), font: DOCX_FONT, size: 22 })
+              ]
+            }));
+            pushSmartOptionsToDocx(children, q.options, q.ans, false, 22);
           });
         }
+
         if ((exam.part2 || []).length > 0) {
-          children.push(new Paragraph({ spacing: { before: 120, after: 50 }, children: [new TextRun({ text: "PHẦN II. Câu trắc nghiệm đúng sai", bold: true, size: 22 })] }));
+          children.push(new Paragraph({
+            spacing: { before: 100, after: 40, line: 240 },
+            children: [
+              new TextRun({ text: "PHẦN II. Câu trắc nghiệm đúng sai. ", bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: `Thí sinh trả lời từ câu 1 đến câu ${exam.part2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`, italics: true, font: DOCX_FONT, size: 21 })
+            ]
+          }));
           exam.part2.forEach((q, idx) => {
-            children.push(new Paragraph({ spacing: { before: 70, after: 25 }, children: [new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 22 }), new TextRun({ text: q.stem, size: 22 })] }));
+            children.push(new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { before: 55, after: 20, line: 240 },
+              children: [
+                new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
+                new TextRun({ text: cleanDocxText(q.stem), font: DOCX_FONT, size: 22 })
+              ]
+            }));
             (q.items || []).forEach((it, si) => {
-              children.push(new Paragraph({ spacing: { after: 20 }, children: [new TextRun({ text: `${subs[si]}) ${it.text}`, size: 22 })] }));
+              children.push(new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                spacing: { before: 10, after: 18, line: 240 },
+                indent: { left: 220 },
+                children: [
+                  new TextRun({ text: `${subs[si]}) `, bold: true, font: DOCX_FONT, size: 22 }),
+                  new TextRun({ text: cleanDocxText(it.text), font: DOCX_FONT, size: 22 })
+                ]
+              }));
             });
           });
         }
 
-        // Bảng đáp án tiết kiệm giấy
+        children.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 120, after: 40 },
+          children: [new TextRun({ text: "---------------- HẾT ----------------", bold: true, font: DOCX_FONT, size: 22 })]
+        }));
+
+        // ==================== TRANG ĐÁP ÁN SIÊU TIẾT KIỆM GIẤY ====================
         children.push(new Paragraph({ children: [new PageBreak()] }));
-        children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 80 }, children: [new TextRun({ text: `ĐÁP ÁN MÔN ${subj.name.toUpperCase()} – MÃ ĐỀ ${exam.code}`, bold: true, size: 22 })] }));
+        children.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 80 },
+          children: [new TextRun({ text: `ĐÁP ÁN & HƯỚNG DẪN CHẤM – MÔN ${subj.name.toUpperCase()} – MÃ ĐỀ ${exam.code}`, bold: true, font: DOCX_FONT, size: 23 })]
+        }));
+
         if ((exam.part1 || []).length > 0) {
+          children.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: "I. ĐÁP ÁN PHẦN I", bold: true, font: DOCX_FONT, size: 21 })] }));
           const rows = [];
           for (let st = 0; st < exam.part1.length; st += 12) {
             const hC = [], aC = [];
             for (let c = 0; c < 12; c++) {
               const qi = st + c;
-              hC.push(new TableCell({ shading: { fill: "E2E8F0" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: qi < exam.part1.length ? `${qi + 1}` : "", bold: true, size: 19 })] })] }));
-              aC.push(new TableCell({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: qi < exam.part1.length ? letters[exam.part1[qi].ans] : "", bold: true, size: 19 })] })] }));
+              hC.push(new TableCell({ shading: { fill: "F1F5F9" }, margins: { top: 25, bottom: 25, left: 30, right: 30 }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: qi < exam.part1.length ? `${qi + 1}` : "", bold: true, font: DOCX_FONT, size: 20 })] })] }));
+              aC.push(new TableCell({ margins: { top: 25, bottom: 25, left: 30, right: 30 }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: qi < exam.part1.length ? letters[exam.part1[qi].ans] : "", bold: true, font: DOCX_FONT, size: 20 })] })] }));
             }
-            rows.push(new TableRow({ children: hC }), new TableRow({ children: aC }));
+            rows.push(new TableRow({ cantSplit: true, children: hC }), new TableRow({ cantSplit: true, children: aC }));
           }
-          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows }));
+          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: thinBorders, rows }));
+        }
+
+        if ((exam.part2 || []).length > 0) {
+          children.push(new Paragraph({ spacing: { before: 100, after: 40 }, children: [new TextRun({ text: "II. ĐÁP ÁN PHẦN II (Đúng 1 ý: 0,1đ | 2 ý: 0,25đ | 3 ý: 0,5đ | 4 ý: 1,0đ)", bold: true, font: DOCX_FONT, size: 21 })] }));
+          const p2H = new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({ shading: { fill: "F1F5F9" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Ý \\ Câu", bold: true, font: DOCX_FONT, size: 20 })] })] }),
+              ...exam.part2.map((_, idx) => new TableCell({ shading: { fill: "F1F5F9" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Câu ${idx + 1}`, bold: true, font: DOCX_FONT, size: 20 })] })] }))
+            ]
+          });
+          const p2Rows = [0, 1, 2, 3].map(si => new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${subs[si]})`, bold: true, font: DOCX_FONT, size: 20 })] })] }),
+              ...exam.part2.map(q => new TableCell({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: q.items[si]?.ans ? "Đúng" : "Sai", bold: !!q.items[si]?.ans, font: DOCX_FONT, size: 20 })] })] }))
+            ]
+          }));
+          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: thinBorders, rows: [p2H, ...p2Rows] }));
         }
       } else {
-        // AZOTA FORMAT (Gạch chân duy nhất chữ cái đầu A., a))
-        children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: `${exam.title.toUpperCase()} - MÃ ĐỀ ${exam.code}`, bold: true, size: 24 })] }));
+        // ==================== MẪU CHUẨN AZOTA (GẠCH CHÂN DUY NHẤT CHỮ CÁI ĐẦU) ====================
+        children.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 100 },
+          children: [new TextRun({ text: `${exam.title.toUpperCase()} – MÃ ĐỀ ${exam.code}`, bold: true, font: DOCX_FONT, size: 24 })]
+        }));
         (exam.part1 || []).forEach((q, idx) => {
-          children.push(new Paragraph({ spacing: { before: 70, after: 25 }, children: [new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 22 }), new TextRun({ text: q.q, size: 22 })] }));
-          (q.options || []).forEach((o, oi) => {
-            const ok = oi === q.ans;
-            children.push(new Paragraph({ spacing: { after: 20 }, children: [
-              new TextRun({ text: `${letters[oi]}.`, bold: ok, underline: ok ? { type: UnderlineType.SINGLE } : undefined, size: 22 }),
-              new TextRun({ text: ` ${o}`, size: 22 })
-            ]}));
-          });
+          children.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { before: 55, after: 20, line: 240 },
+            children: [
+              new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: cleanDocxText(q.q), font: DOCX_FONT, size: 22 })
+            ]
+          }));
+          pushSmartOptionsToDocx(children, q.options, q.ans, true, 22);
         });
         (exam.part2 || []).forEach((q, idx) => {
           const num = (exam.part1 || []).length + idx + 1;
-          children.push(new Paragraph({ spacing: { before: 80, after: 25 }, children: [new TextRun({ text: `Câu ${num}. `, bold: true, size: 22 }), new TextRun({ text: q.stem, size: 22 })] }));
+          children.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { before: 70, after: 20, line: 240 },
+            children: [
+              new TextRun({ text: `Câu ${num}. `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: cleanDocxText(q.stem), font: DOCX_FONT, size: 22 })
+            ]
+          }));
           (q.items || []).forEach((it, si) => {
-            children.push(new Paragraph({ spacing: { after: 20 }, children: [
-              new TextRun({ text: `${subs[si]})`, bold: it.ans, underline: it.ans ? { type: UnderlineType.SINGLE } : undefined, size: 22 }),
-              new TextRun({ text: ` ${it.text}`, size: 22 })
-            ]}));
+            children.push(new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { before: 10, after: 18, line: 240 },
+              indent: { left: 220 },
+              children: [
+                new TextRun({
+                  text: `${subs[si]})`,
+                  bold: true,
+                  underline: it.ans ? { type: UnderlineType.SINGLE } : undefined,
+                  font: DOCX_FONT,
+                  size: 22
+                }),
+                new TextRun({ text: ` ${cleanDocxText(it.text)}`, font: DOCX_FONT, size: 22 })
+              ]
+            }));
           });
         });
       }
 
-      const doc = new Document({ sections: [{ properties: { page: { margin: { top: 720, right: 720, bottom: 720, left: 720 } } }, children }] });
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              margin: { top: 680, right: 680, bottom: 680, left: 680 } // Lề 1.2cm siêu tiết kiệm giấy
+            }
+          },
+          footers: {
+            default: new Footer({
+              children: [new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                children: [
+                  new TextRun({ text: "Trang ", italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ children: [PageNumber.CURRENT], italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ text: " / ", italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ children: [PageNumber.TOTAL_PAGES], italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ text: ` – Mã đề ${exam.code}`, italics: true, font: DOCX_FONT, size: 19 })
+                ]
+              })]
+            })
+          },
+          children
+        }]
+      });
       saveAs(await Packer.toBlob(doc), customFileName || `De_${subj.id}_${templateType}_Ma_${exam.code}.docx`);
     }
 
