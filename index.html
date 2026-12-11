@@ -322,8 +322,11 @@
           <button onclick="switchPeriodicSubTab('builder')" id="per-sub-btn-builder" class="sub-tab-active px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
             <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>1.1. Thiết Lập &amp; Sinh Hồ Sơ Đề Định Kỳ
           </button>
+          <button onclick="switchPeriodicSubTab('from_matrix')" id="per-sub-btn-from_matrix" class="sub-tab-inactive px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-import text-emerald-600"></i>1.2. Sinh Đề Từ Ma Trận &amp; Đặc Tả Có Sẵn
+          </button>
           <button onclick="switchPeriodicSubTab('minutes_bank')" id="per-sub-btn-minutes_bank" class="sub-tab-inactive px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
-            <i class="fa-solid fa-box-archive text-indigo-600"></i>1.2. Kho Lưu Biên Bản (<span id="countMinutesBankBadge">0</span>)
+            <i class="fa-solid fa-box-archive text-indigo-600"></i>1.3. Kho Lưu Biên Bản (<span id="countMinutesBankBadge">0</span>)
           </button>
         </div>
         <div class="text-xs text-slate-500 px-2">
@@ -655,7 +658,103 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW 1.2: KHO LƯU BIÊN BẢN (FIREBASE & LOCAL) -->
+      <!-- SUB-VIEW 1.2: SINH ĐỀ TRỰC TIẾP TỪ MA TRẬN & BẢNG ĐẶC TẢ CÓ SẴN -->
+      <div id="per-sub-from_matrix" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-md">SINH ĐỀ NHANH TỪ FILE CÓ SẴN • KHÔNG CẦN NHẬP LẠI MA TRẬN</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5 flex items-center gap-2">
+              <i class="fa-solid fa-file-import text-emerald-600"></i>Sinh Đề Thi Từ Ma Trận &amp; Bảng Đặc Tả Có Sẵn – Môn <span id="fmSubjectTitle" class="text-teal-700">Toán học</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Dành cho trường hợp Thầy/Cô <b>đã có sẵn file Ma trận &amp; Bảng đặc tả (.docx)</b> và chỉ cần AI đọc trực tiếp để sinh đề thi bám sát 100% số câu, mức độ nhận thức và yêu cầu cần đạt.
+            </p>
+          </div>
+          <button type="button" onclick="clearFromMatrixInputs()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-300 shrink-0">
+            <i class="fa-solid fa-eraser mr-1"></i>Làm sạch ô nhập
+          </button>
+        </div>
+
+        <!-- Upload 2 file có sẵn -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200">
+          <div class="bg-white rounded-xl p-4 border border-emerald-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-table-cells text-teal-600 mr-1.5"></i>1. Tải File Ma Trận (.docx) <span class="text-rose-600">*</span></div>
+              <span id="fmMatrixFileBadge" class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Chưa chọn file</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Hỗ trợ cả file chỉ có Ma trận hoặc file gộp chung Ma trận + Bảng đặc tả trong cùng 1 file Word.</p>
+            <label class="block cursor-pointer bg-teal-700 hover:bg-teal-600 text-white text-center font-bold text-xs py-2 px-3 rounded-xl transition shadow-sm">
+              <i class="fa-solid fa-file-arrow-up mr-1.5"></i>Chọn File Ma Trận (.docx)
+              <input type="file" accept=".docx" class="hidden" onchange="handleFromMatrixFileUpload(event, 'matrix')" />
+            </label>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-emerald-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-list-check text-blue-600 mr-1.5"></i>2. Tải File Bảng Đặc Tả (.docx) <span class="text-slate-400 font-normal">(nếu tách riêng)</span></div>
+              <span id="fmSpecFileBadge" class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Tùy chọn</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Nếu Bảng đặc tả nằm ở file Word riêng, hãy tải thêm vào đây để AI bám sát từng yêu cầu cần đạt.</p>
+            <label class="block cursor-pointer bg-blue-700 hover:bg-blue-600 text-white text-center font-bold text-xs py-2 px-3 rounded-xl transition shadow-sm">
+              <i class="fa-solid fa-file-arrow-up mr-1.5"></i>Chọn File Bảng Đặc Tả (.docx)
+              <input type="file" accept=".docx" class="hidden" onchange="handleFromMatrixFileUpload(event, 'spec')" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Thông tin nhanh đề cần sinh -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Khối lớp</label>
+            <select id="fmGradeSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+              <option value="12">Lớp 12 (GDPT 2018)</option>
+              <option value="11" selected>Lớp 11 (GDPT 2018)</option>
+              <option value="10">Lớp 10 (GDPT 2018)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số lượng đề cần sinh</label>
+            <select id="fmExamCountSelect" class="w-full border-2 border-emerald-600 rounded-xl px-3 py-2 text-xs font-extrabold text-emerald-950 bg-white">
+              <option value="1" selected>Chỉ sinh 1 Đề gốc (Nhanh, tiết kiệm quota)</option>
+              <option value="2">Sinh 2 Đề gốc (Đề gốc 1 &amp; 2 khác ngữ liệu)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tên kỳ kiểm tra</label>
+            <input type="text" id="fmExamTitleInput" value="KIỂM TRA GIỮA HỌC KÌ I" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold uppercase bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian (phút)</label>
+            <input type="number" id="fmDurationInput" value="45" min="15" max="180" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
+          </div>
+        </div>
+
+        <!-- Ô xem/dán trực tiếp nội dung Ma trận & Đặc tả -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-extrabold text-slate-800">
+              <i class="fa-solid fa-align-left text-teal-600 mr-1.5"></i>Nội dung Ma trận &amp; Bảng đặc tả đã trích xuất (hoặc dán trực tiếp từ Word/PDF vào đây):
+            </label>
+            <span id="fmCharCountLabel" class="text-[11px] font-mono text-slate-500">0 kí tự</span>
+          </div>
+          <textarea id="fmCombinedContent" rows="10" oninput="document.getElementById('fmCharCountLabel').textContent = this.value.length + ' kí tự'" placeholder="Tải file Word ở trên lên hoặc dán (Ctrl+V) toàn bộ bảng Ma trận và Bảng đặc tả vào đây..." class="w-full border-2 border-slate-300 rounded-xl p-3.5 text-xs font-mono leading-relaxed bg-slate-50 focus:bg-white focus:border-teal-600 outline-none"></textarea>
+          <input type="text" id="fmExtraNote" placeholder="Ghi chú thêm cho AI (VD: Bám sát SGK Kết nối tri thức / Dùng danh pháp mới / Không hỏi câu phụ thuộc hình vẽ...)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs bg-white focus:border-teal-600 outline-none" />
+        </div>
+
+        <!-- Nút sinh đề -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" id="btnGenFromMatrixAI" onclick="generateExamsFromUploadedMatrixAI()" class="flex-1 bg-gradient-to-r from-emerald-700 to-teal-600 hover:from-emerald-600 hover:to-teal-500 text-white font-extrabold text-sm py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>Sinh Đề Thi Từ Ma Trận &amp; Đặc Tả Có Sẵn (Gemini AI)
+          </button>
+        </div>
+
+        <div id="fmAiLogConsole" class="hidden bg-slate-900 text-emerald-300 font-mono text-xs p-3.5 rounded-xl border border-slate-700 space-y-1 max-h-48 overflow-y-auto"></div>
+
+        <!-- Kết quả đề đã sinh từ Ma trận có sẵn -->
+        <div id="fmOutputSection" class="hidden pt-4 border-t-2 border-slate-200 space-y-5"></div>
+      </div>
+
+      <!-- SUB-VIEW 1.3: KHO LƯU BIÊN BẢN (FIREBASE & LOCAL) -->
       <div id="per-sub-minutes_bank" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
@@ -1166,9 +1265,16 @@
           <p class="text-slate-600">Hệ thống tự động truy vấn API <code>ListModels</code> và tự động dò qua lần lượt các model Gemini khả dụng nếu model hiện tại gặp lỗi quá tải/giới hạn cho tới khi thành công.</p>
           <div class="flex gap-2">
             <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs bg-white outline-none focus:border-teal-600" />
+            <button type="button" onclick="const el=document.getElementById('inputGeminiKey'); el.type=(el.type==='password'?'text':'password');" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-2 rounded-xl" title="Hiện/Ẩn API Key">
+              <i class="fa-solid fa-eye"></i>
+            </button>
             <button onclick="testGeminiModels()" class="bg-teal-700 hover:bg-teal-600 text-white font-bold px-4 py-2 rounded-xl whitespace-nowrap">
               <i class="fa-solid fa-vial mr-1"></i>Dò Model
             </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+            <span>Lưu ý: Phải dùng <b>Gemini API Key</b> (tạo tại Google AI Studio), không dùng Firebase API Key và không đưa Key công khai lên GitHub.</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" class="text-teal-700 hover:underline font-bold"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Tạo Key tại Google AI Studio</a>
           </div>
           <div id="geminiTestResult" class="hidden font-mono text-[11px] bg-slate-900 text-emerald-300 p-2.5 rounded-lg"></div>
         </div>
@@ -1833,6 +1939,10 @@
       document.getElementById("heroMainTitle").textContent = `Không Gian Ra Đề Định Kỳ & Ôn Luyện AI – Môn ${subj.name}`;
 
       document.getElementById("perCurrentSubjectInline").textContent = subj.name;
+      const fmTitleEl = document.getElementById("fmSubjectTitle");
+      if (fmTitleEl) fmTitleEl.textContent = subj.name;
+      const fmDurEl = document.getElementById("fmDurationInput");
+      if (fmDurEl) fmDurEl.value = subj.defaultDuration || 45;
       document.getElementById("tplSubjectLabel").textContent = subj.name;
       document.getElementById("minutesBankSubjectTitle").textContent = subj.name;
       document.getElementById("quickGenSubjectName").textContent = subj.name;
@@ -1919,7 +2029,7 @@
 
     function switchPeriodicSubTab(subName) {
       state.activePeriodicSubTab = subName;
-      ["builder", "minutes_bank"].forEach(t => {
+      ["builder", "from_matrix", "minutes_bank"].forEach(t => {
         const el = document.getElementById("per-sub-" + t);
         const btn = document.getElementById("per-sub-btn-" + t);
         if (t === subName) {
@@ -1974,7 +2084,7 @@
     function closeSettingsModal() { document.getElementById("settingsModal").classList.add("hidden"); }
 
     async function saveSettings() {
-      state.geminiKey = document.getElementById("inputGeminiKey").value.trim();
+      state.geminiKey = sanitizeGeminiApiKey(document.getElementById("inputGeminiKey").value);
       safeSetStorage("ms_gemini_key", state.geminiKey);
       const fbRaw = document.getElementById("inputFirebaseConfig").value.trim();
       state.firebaseConfigRaw = fbRaw;
@@ -2111,21 +2221,41 @@
     // =========================================================================
     // 7. GEMINI AI AUTO-FALLBACK ENGINE (TỰ DÒ QUA CÁC MODEL CHO TỚI KHI HẾT LỖI)
     // =========================================================================
-    const DEPRECATED_MODELS_REGEX = /(gemini-1\.0|gemini-1\.5|embedding|imagen|veo|tts|audio|robotics|computer-use|deep-research|aqa)/i;
+    const DEPRECATED_MODELS_REGEX = /(gemini-1\.0|gemini-1\.5|gemini-2\.0|embedding|imagen|veo|tts|audio|robotics|computer-use|deep-research|aqa|gemma|learnlm|live|dialog|vision)/i;
     const STATIC_FALLBACK_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-3.0-flash",
+      "gemini-3-flash-preview",
       "gemini-2.5-flash",
       "gemini-2.5-flash-lite",
-      "gemini-2.5-pro",
-      "gemini-2.0-flash",
-      "gemini-2.0-flash-lite"
+      "gemini-2.5-pro"
     ];
 
+    function sanitizeGeminiApiKey(raw) {
+      return String(raw || "").replace(/[\s"'`\u200B-\u200D\uFEFF]+/g, "");
+    }
+
+    function isInvalidApiKeyError(msg) {
+      return /(API[_\s]*key[_\s]*not[_\s]*valid|API_KEY_INVALID|expired|leaked|invalid\s+api\s+key|permission_denied)/i.test(String(msg || ""));
+    }
+
     async function discoverAvailableGeminiModels(onLog) {
+      const cleanKey = sanitizeGeminiApiKey(state.geminiKey);
+      if (!cleanKey) {
+        throw new Error("Chưa nhập Google Gemini API Key! Bấm nút 'AI & Firebase' ở góc trên phải để nhập Key.");
+      }
       try {
         if (onLog) onLog("🔍 Đang truy vấn danh sách model Gemini khả dụng từ API (ListModels)...");
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.geminiKey)}`);
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(cleanKey)}`);
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        if (!resp.ok) {
+          const errMsg = data?.error?.message || `HTTP ${resp.status}`;
+          if (isInvalidApiKeyError(errMsg)) {
+            throw new Error(`API KEY KHÔNG HỢP LỆ HOẶC ĐÃ BỊ THU HỒI (${errMsg}). Vui lòng mở "AI & Firebase" và dán lại Gemini API Key mới tạo từ https://aistudio.google.com/apikey`);
+          }
+          throw new Error(errMsg);
+        }
         const rawModels = (data.models || [])
           .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent") && /gemini/i.test(m.name) && !DEPRECATED_MODELS_REGEX.test(m.name))
           .map(m => m.name.replace(/^models\//, ""));
@@ -2147,31 +2277,44 @@
         if (onLog) onLog(`📋 Danh sách ${sorted.length} model dự phòng: ${sorted.slice(0, 6).join(", ")}...`);
         return sorted;
       } catch (e) {
+        if (/API KEY KHÔNG HỢP LỆ/i.test(e.message || "")) throw e;
         if (onLog) onLog(`⚠️ Dùng danh sách model dự phòng mặc định (${e.message})...`);
         return STATIC_FALLBACK_MODELS;
       }
     }
 
     function extractAndParseJson(rawText) {
-      let cleaned = rawText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      let cleaned = String(rawText || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
       const m = cleaned.match(/\{[\s\S]*\}/);
       if (!m) throw new Error("Phản hồi AI không chứa JSON hợp lệ.");
-      try { return JSON.parse(m[0]); }
-      catch (e) { return JSON.parse(m[0].replace(/,\s*([}\]])/g, "$1")); }
+      let raw = m[0];
+      try { return JSON.parse(raw); } catch (e1) {}
+      try {
+        const fixed1 = raw.replace(/,\s*([}\]])/g, "$1").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+        return JSON.parse(fixed1);
+      } catch (e2) {
+        // Fallback: escape literal newlines inside JSON string values
+        const fixed2 = raw.replace(/,\s*([}\]])/g, "$1").replace(/"([^"\\]*(?:\\.[^"\\]*)*)"/g, (match) =>
+          match.replace(/\r?\n/g, "\\n")
+        );
+        return JSON.parse(fixed2);
+      }
     }
 
     async function callGeminiWithAutoFallback(promptText, onLog, expectJson = false) {
-      if (!state.geminiKey) {
+      const cleanKey = sanitizeGeminiApiKey(state.geminiKey);
+      if (!cleanKey) {
         throw new Error("Chưa nhập Google Gemini API Key! Bấm nút 'AI & Firebase' ở góc trên phải để nhập Key.");
       }
+      state.geminiKey = cleanKey;
       const models = await discoverAvailableGeminiModels(onLog);
       let lastErr = null;
       for (let i = 0; i < models.length; i++) {
         const model = models[i];
         if (onLog) onLog(`🔄 Thử model [${i + 1}/${models.length}]: ${model}...`);
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
-          const genCfg = { temperature: 0.72 };
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+          const genCfg = { temperature: 0.72, maxOutputTokens: 8192 };
           if (expectJson) genCfg.responseMimeType = "application/json";
 
           let resp = await fetch(url, {
@@ -2191,7 +2334,13 @@
             data = await resp.json();
           }
 
-          if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+          if (!resp.ok) {
+            const errMsg = data?.error?.message || `HTTP ${resp.status}`;
+            if (isInvalidApiKeyError(errMsg)) {
+              throw new Error(`API KEY KHÔNG HỢP LỆ HOẶC ĐÃ BỊ THU HỒI (${errMsg}). Vui lòng tạo Key mới tại https://aistudio.google.com/apikey và nhập lại vào mục "AI & Firebase".`);
+            }
+            throw new Error(errMsg);
+          }
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!text) throw new Error("Model trả về rỗng.");
 
@@ -2204,6 +2353,7 @@
           return { text, model };
         } catch (err) {
           lastErr = err;
+          if (/API KEY KHÔNG HỢP LỆ/i.test(err.message || "")) throw err;
           if (onLog) onLog(`⚠️ Model ${model} lỗi (${err.message}) → Dò sang model tiếp theo...`);
         }
       }
@@ -2211,15 +2361,16 @@
     }
 
     async function testGeminiModels() {
-      const key = document.getElementById("inputGeminiKey").value.trim();
+      const key = sanitizeGeminiApiKey(document.getElementById("inputGeminiKey").value);
       if (!key) { alert("Nhập API Key trước!"); return; }
       state.geminiKey = key;
+      document.getElementById("inputGeminiKey").value = key;
       const box = document.getElementById("geminiTestResult");
       box.classList.remove("hidden");
-      box.innerHTML = "Đang dò tìm model Gemini...";
+      box.innerHTML = "Đang kiểm tra API Key và dò tìm model Gemini...";
       try {
         const res = await callGeminiWithAutoFallback("Trả lời ngắn 1 câu: Xin chào quý thầy cô!", m => { box.innerHTML += `<br>${escapeHtml(m)}`; }, false);
-        box.innerHTML += `<br><span class="text-amber-300 font-bold">✅ Model '${res.model}' hoạt động tốt!</span>`;
+        box.innerHTML += `<br><span class="text-amber-300 font-bold">✅ API Key hợp lệ! Model '${res.model}' hoạt động tốt!</span>`;
       } catch (e) {
         box.innerHTML += `<br><span class="text-rose-400 font-bold">❌ ${escapeHtml(e.message)}</span>`;
       }
@@ -4777,6 +4928,311 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       await downloadPeriodicMinutesDocx();
       await downloadPeriodicOriginDocx(1);
       await downloadPeriodicOriginDocx(2);
+    }
+
+    // =========================================================================
+    // 9B. SINH ĐỀ TRỰC TIẾP TỪ MA TRẬN & BẢNG ĐẶC TẢ CÓ SẴN
+    // =========================================================================
+    let fromMatrixState = {
+      matrixText: "",
+      specText: "",
+      matrixFileName: "",
+      specFileName: "",
+      generatedExams: [],
+      meta: null
+    };
+
+    function htmlTablesToCleanText(html) {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      const parts = [];
+      Array.from(div.children).forEach(el => {
+        if (el.tagName === "TABLE") {
+          const grid = htmlTableToGrid(el);
+          const lines = grid.map(row => "| " + row.map(c => (c ? c.text.replace(/\n/g, " ") : "")).join(" | ") + " |");
+          parts.push(lines.join("\n"));
+        } else {
+          const t = (el.textContent || "").trim();
+          if (t) parts.push(t);
+        }
+      });
+      return parts.join("\n\n");
+    }
+
+    function refreshFromMatrixTextarea() {
+      const chunks = [];
+      if (fromMatrixState.matrixText) {
+        chunks.push(`=== NỘI DUNG FILE MA TRẬN (${fromMatrixState.matrixFileName || "Đã tải lên"}) ===\n` + fromMatrixState.matrixText);
+      }
+      if (fromMatrixState.specText) {
+        chunks.push(`=== NỘI DUNG FILE BẢNG ĐẶC TẢ (${fromMatrixState.specFileName || "Đã tải lên"}) ===\n` + fromMatrixState.specText);
+      }
+      const combined = chunks.join("\n\n");
+      const ta = document.getElementById("fmCombinedContent");
+      if (ta) {
+        ta.value = combined;
+        document.getElementById("fmCharCountLabel").textContent = combined.length + " kí tự";
+      }
+    }
+
+    async function handleFromMatrixFileUpload(event, kind) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const ab = await file.arrayBuffer();
+        const resHtml = await mammoth.convertToHtml({ arrayBuffer: ab });
+        const cleanStructured = htmlTablesToCleanText(resHtml.value);
+
+        // Tự nhận diện Khối lớp, Tên kỳ thi, Thời gian từ nội dung file
+        const durM = cleanStructured.match(/THỜI\s*GIAN\s*LÀM\s*BÀI\s*[:\-]?\s*(\d+)/i);
+        if (durM) document.getElementById("fmDurationInput").value = parseInt(durM[1], 10);
+        const gradeM = cleanStructured.match(/(?:LỚP|MÔN\s*[:\-]?\s*[^\n\r]{1,28}?)\s*(10|11|12)\b/i);
+        if (gradeM && ["10", "11", "12"].includes(gradeM[1])) document.getElementById("fmGradeSelect").value = gradeM[1];
+        const titleM = cleanStructured.match(/(?:MA\s*TRẬN|BẢNG\s*ĐẶC\s*TẢ)\s*(?:ĐỀ|BÀI)?\s*(KIỂM\s*TRA[^\n\r|]{3,50})/i);
+        if (titleM) document.getElementById("fmExamTitleInput").value = titleM[1].replace(/[-–]\s*(?:MÔN|NĂM HỌC).*$/i, "").trim().toUpperCase();
+
+        if (kind === "matrix") {
+          fromMatrixState.matrixText = cleanStructured;
+          fromMatrixState.matrixFileName = file.name;
+          const b = document.getElementById("fmMatrixFileBadge");
+          b.className = "text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full";
+          b.textContent = "✓ " + file.name;
+        } else {
+          fromMatrixState.specText = cleanStructured;
+          fromMatrixState.specFileName = file.name;
+          const b = document.getElementById("fmSpecFileBadge");
+          b.className = "text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full";
+          b.textContent = "✓ " + file.name;
+        }
+        refreshFromMatrixTextarea();
+      } catch (e) {
+        alert("Lỗi đọc file Word (.docx): " + e.message);
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function clearFromMatrixInputs() {
+      fromMatrixState = { matrixText: "", specText: "", matrixFileName: "", specFileName: "", generatedExams: [], meta: null };
+      document.getElementById("fmCombinedContent").value = "";
+      document.getElementById("fmCharCountLabel").textContent = "0 kí tự";
+      document.getElementById("fmMatrixFileBadge").textContent = "Chưa chọn file";
+      document.getElementById("fmMatrixFileBadge").className = "text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full";
+      document.getElementById("fmSpecFileBadge").textContent = "Tùy chọn";
+      document.getElementById("fmSpecFileBadge").className = "text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full";
+      document.getElementById("fmOutputSection").classList.add("hidden");
+    }
+
+    async function generateExamsFromUploadedMatrixAI() {
+      const content = (document.getElementById("fmCombinedContent").value || "").trim();
+      if (content.length < 40) {
+        alert("Vui lòng tải lên file Word Ma trận / Bảng đặc tả hoặc dán nội dung Ma trận vào ô văn bản trước khi sinh đề!");
+        return;
+      }
+      const subj = getSubjectById(state.activeSubjectId);
+      const grade = document.getElementById("fmGradeSelect").value || "11";
+      const examCount = parseInt(document.getElementById("fmExamCountSelect").value, 10) || 1;
+      const examTitle = (document.getElementById("fmExamTitleInput").value || "KIỂM TRA ĐỊNH KÌ").trim().toUpperCase();
+      const duration = parseInt(document.getElementById("fmDurationInput").value, 10) || 45;
+      const extraNote = (document.getElementById("fmExtraNote").value || "").trim();
+      const isEnglish = subj.id === "anh";
+      const isSinh = subj.id === "sinh";
+
+      const meta = {
+        subjectId: subj.id,
+        subjectName: subj.name,
+        grade,
+        examTitle,
+        duration,
+        schoolYear: (document.getElementById("perSchoolYear")?.value || "2026 - 2027").trim(),
+        schoolName: (document.getElementById("perSchoolNameInput")?.value || "TRƯỜNG THPT SỐ 2 BẢO THẮNG").trim().toUpperCase()
+      };
+
+      const buildPrompt = (num) => `Bạn là chuyên gia khảo thí môn ${subj.name} THPT (Chương trình GDPT 2018).
+Thầy/Cô ĐÃ CÓ SẴN Ma trận & Bảng đặc tả bên dưới. Nhiệm vụ của bạn là CHỈ SINH ĐỀ THI (ĐỀ GỐC SỐ ${num}) bám sát TUYỆT ĐỐI 100% số lượng câu hỏi, phân bố từng bài/chủ đề, mức độ Biết/Hiểu/Vận dụng và các Yêu cầu cần đạt có trong Ma trận & Bảng đặc tả dưới đây!
+${num === 2 ? "LƯU Ý QUAN TRỌNG: Đề gốc số 2 phải cùng cấu trúc và mức độ khó với Đề gốc số 1 nhưng câu hỏi, số liệu, tình huống, ngữ liệu PHẢI KHÁC HOÀN TOÀN." : ""}
+${isSinh ? "- Môn Sinh học: Bám sát SGK Sinh học lớp " + grade + " GDPT 2018, dùng danh pháp chuẩn mới (oxygen, nitrogen, glucose, ATP, NADPH...). Nếu ma trận có Phần Trắc nghiệm trả lời ngắn, đưa vào mảng partShort với đáp án là số ngắn gọn (VD: '234', '4', '1')." : ""}
+${isEnglish ? "- Môn Tiếng Anh: Toàn bộ câu hỏi và phương án viết bằng Tiếng Anh chuẩn khảo thí, nhóm theo trường 'section' và đặt đoạn văn đọc hiểu vào trường 'passage' của câu đầu nhóm." : ""}
+- TUYỆT ĐỐI KHÔNG ra câu hỏi tham chiếu hình vẽ không tồn tại ("Quan sát hình bên", "hình sau").
+- Trong mảng "options", CHỈ GHI nội dung phương án, KHÔNG ghi "A.", "B.", "C.", "D." ở đầu.
+- Trong "q" và "stem", KHÔNG ghi sẵn "Câu 1." hay "Question 1.". Trong "items" Phần II, KHÔNG ghi sẵn "a)", "b)", "c)", "d)".
+${extraNote ? "- Ghi chú bổ sung của giáo viên: " + extraNote : ""}
+
+===== MA TRẬN & BẢNG ĐẶC TẢ CỦA GIÁO VIÊN =====
+${content.slice(0, 16000)}
+================================================
+
+Trả về JSON hợp lệ theo đúng cấu trúc sau (phần nào trong ma trận không có thì trả về mảng rỗng []):
+{
+  "part1": [ { "section": "", "passage": "", "q": "Nội dung câu hỏi TN nhiều lựa chọn", "options": ["PA 1", "PA 2", "PA 3", "PA 4"], "ans": 0, "topic": "Tên bài/chủ đề", "level": "Nhận biết|Thông hiểu|Vận dụng", "explain": "Giải thích ngắn" } ],
+  "part2": [ { "id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống/thí nghiệm Đúng-Sai", "topic": "Tên bài/chủ đề", "items": [ {"text": "Ý 1", "ans": true, "explain": "..."}, {"text": "Ý 2", "ans": false, "explain": "..."}, {"text": "Ý 3", "ans": true, "explain": "..."}, {"text": "Ý 4", "ans": false, "explain": "..."} ] } ],
+  "partShort": [ { "q": "Nội dung câu hỏi TN trả lời ngắn (nếu ma trận có)", "answer": "Đáp án ngắn", "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "explain": "..." } ],
+  "part3": [ { "section": "", "q": "Nội dung câu Tự luận (nếu ma trận có)", "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "points": 1, "answer": "Hướng dẫn chấm & thang điểm chi tiết" } ],
+  "listeningScript": ""
+}
+CHỈ TRẢ VỀ JSON HỢP LỆ.`;
+
+      const logBox = document.getElementById("fmAiLogConsole");
+      const btn = document.getElementById("btnGenFromMatrixAI");
+      logBox.classList.remove("hidden");
+      logBox.innerHTML = `<div class="text-amber-300 font-bold">🚀 Đang đọc Ma trận &amp; Đặc tả có sẵn để sinh ${examCount} đề môn ${escapeHtml(subj.name)} Lớp ${grade}...</div>`;
+      btn.disabled = true; btn.classList.add("opacity-60");
+      const log = (m) => { logBox.innerHTML += `<div>${escapeHtml(m)}</div>`; logBox.scrollTop = logBox.scrollHeight; };
+
+      try {
+        const exams = [];
+        for (let n = 1; n <= examCount; n++) {
+          log(`📝 Đang sinh Đề gốc ${n}/${examCount} từ Ma trận có sẵn...`);
+          const r = await callGeminiWithAutoFallback(buildPrompt(n), log, true);
+          exams.push(normalizeExamQuestions({
+            code: `GOC${n}`,
+            title: `${examTitle} MÔN ${subj.name.toUpperCase()} LỚP ${grade} – ĐỀ GỐC ${n}`,
+            listeningScript: r.parsed?.listeningScript || "",
+            part1: Array.isArray(r.parsed?.part1) ? r.parsed.part1 : [],
+            part2: Array.isArray(r.parsed?.part2) ? r.parsed.part2 : [],
+            partShort: Array.isArray(r.parsed?.partShort) ? r.parsed.partShort : [],
+            part3: Array.isArray(r.parsed?.part3) ? r.parsed.part3 : []
+          }));
+        }
+        fromMatrixState.generatedExams = exams;
+        fromMatrixState.meta = meta;
+        log(`🎉 HOÀN TẤT! Đã sinh thành công ${exams.length} đề thi bám sát Ma trận & Đặc tả có sẵn.`);
+        renderFromMatrixOutput();
+      } catch (e) {
+        log(`❌ LỖI: ${e.message}`);
+      } finally {
+        btn.disabled = false; btn.classList.remove("opacity-60");
+      }
+    }
+
+    function renderFromMatrixOutput() {
+      const box = document.getElementById("fmOutputSection");
+      if (!box || !fromMatrixState.generatedExams.length) return;
+      box.classList.remove("hidden");
+      const letters = ["A", "B", "C", "D"];
+      const subs = ["a", "b", "c", "d"];
+      const isEng = fromMatrixState.meta.subjectId === "anh";
+      const qWord = isEng ? "Question" : "Câu";
+
+      box.innerHTML = fromMatrixState.generatedExams.map((ex, eIdx) => {
+        const num = eIdx + 1;
+        return `
+          <div class="border-2 border-emerald-500/60 rounded-2xl p-5 bg-slate-50/50 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div>
+                <span class="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Đề sinh từ Ma trận có sẵn</span>
+                <h4 class="font-extrabold text-teal-900 text-sm uppercase mt-1">${escapeHtml(ex.title)}</h4>
+                <div class="text-[11px] text-slate-500">Phần I: <b>${ex.part1.length} câu</b> • Phần II Đ/S: <b>${ex.part2.length} câu</b>${ex.partShort.length ? ` • Trả lời ngắn: <b>${ex.partShort.length} câu</b>` : ""}${ex.part3.length ? ` • Tự luận: <b>${ex.part3.length} câu</b>` : ""}</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="pushFromMatrixExamToPractice(${eIdx})" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                  <i class="fa-solid fa-share-from-square mr-1"></i>Đẩy sang Phòng Thi
+                </button>
+                <button type="button" onclick="downloadFromMatrixExamDocx(${eIdx})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                  <i class="fa-solid fa-file-word mr-1"></i>Tải Word Đề Gốc ${num} (.docx)
+                </button>
+              </div>
+            </div>
+
+            ${ex.part1.length > 0 ? `
+              <div class="space-y-2.5">
+                <div class="font-extrabold text-xs text-slate-800 uppercase">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (${ex.part1.length} câu)</div>
+                ${ex.part1.map((q, idx) => `
+                  ${q.section ? `<div class="bg-teal-50 border-l-4 border-teal-600 px-3 py-1.5 font-extrabold text-xs text-teal-950 uppercase rounded-r-lg">${escapeHtml(q.section)}</div>` : ""}
+                  ${q.passage ? `<div class="bg-amber-50/70 border border-amber-300 rounded-xl p-3 text-xs text-slate-800 whitespace-pre-line">${escapeHtml(q.passage)}</div>` : ""}
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+                    <div class="font-semibold text-slate-900"><b>${qWord} ${idx + 1}.</b> ${escapeHtml(stripQuestionPrefix(q.q))}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pl-2">
+                      ${(q.options || []).map((o, oi) => `<div>${oi === q.ans ? `<b class="underline text-emerald-700">${letters[oi]}.</b>` : `<b>${letters[oi]}.</b>`} ${escapeHtml(stripOptionPrefix(o))}</div>`).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            ${ex.part2.length > 0 ? `
+              <div class="space-y-2.5">
+                <div class="font-extrabold text-xs text-slate-800 uppercase">PHẦN II. Trắc nghiệm Đúng / Sai (${ex.part2.length} câu)</div>
+                ${ex.part2.map((q, idx) => `
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+                    <div class="font-semibold text-slate-900"><b>${qWord} ${idx + 1}.</b> ${escapeHtml(stripQuestionPrefix(q.stem))}</div>
+                    <div class="space-y-1 pl-2">
+                      ${(q.items || []).map((it, si) => `<div>${it.ans ? `<b class="underline text-emerald-700">${subs[si]})</b>` : `<b>${subs[si]})</b>`} ${escapeHtml(stripSubItemPrefix(it.text))} <span class="text-[10px] font-bold ${it.ans ? 'text-emerald-700' : 'text-rose-600'}">[${it.ans ? 'Đúng' : 'Sai'}]</span></div>`).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            ${(ex.partShort || []).length > 0 ? `
+              <div class="space-y-2.5">
+                <div class="font-extrabold text-xs text-purple-900 uppercase">PHẦN III. Trắc nghiệm trả lời ngắn (${ex.partShort.length} câu)</div>
+                ${ex.partShort.map((q, idx) => `
+                  <div class="bg-white border border-purple-200 rounded-xl p-3 text-xs space-y-1">
+                    <div class="font-semibold text-slate-900 whitespace-pre-line"><b>Câu ${ex.part1.length + ex.part2.length + idx + 1}.</b> ${escapeHtml(stripQuestionPrefix(q.q))}</div>
+                    <div class="text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg inline-block"><b>Đáp án:</b> <span class="font-mono font-extrabold">${escapeHtml(q.answer || "")}</span></div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            ${ex.part3.length > 0 ? `
+              <div class="space-y-2.5">
+                <div class="font-extrabold text-xs text-slate-800 uppercase">${isEng ? "D. WRITING" : "PHẦN TỰ LUẬN"} (${ex.part3.length} câu)</div>
+                ${ex.part3.map((q, idx) => `
+                  <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+                    <div class="font-semibold text-slate-900 whitespace-pre-line"><b>${qWord} ${idx + 1}.</b> ${escapeHtml(stripQuestionPrefix(q.q))}</div>
+                    <div class="text-emerald-800 bg-emerald-50 p-2 rounded-lg"><b>Gợi ý chấm:</b> ${escapeHtml(q.answer || "")}</div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function downloadFromMatrixExamDocx(eIdx) {
+      const ex = fromMatrixState.generatedExams[eIdx];
+      if (!ex || !fromMatrixState.meta) return;
+      const prevPkg = periodicState.generatedPackage;
+      periodicState.generatedPackage = {
+        meta: fromMatrixState.meta,
+        totals: { part1Pts: 3, part2Pts: 2, partShortPts: 2, part3Pts: 3 },
+        exam1: ex,
+        exam2: ex
+      };
+      try {
+        await downloadPeriodicOriginDocx(1);
+      } finally {
+        periodicState.generatedPackage = prevPkg;
+      }
+    }
+
+    function pushFromMatrixExamToPractice(eIdx) {
+      const src = fromMatrixState.generatedExams[eIdx];
+      if (!src || !fromMatrixState.meta) return;
+      if ((src.part1 || []).length === 0 && (src.part2 || []).length === 0) {
+        alert("Đề này không có câu Trắc nghiệm nên không chấm tự động ở Phòng Thi Online!");
+        return;
+      }
+      const newExam = {
+        id: "fm_" + Date.now(),
+        subjectId: fromMatrixState.meta.subjectId,
+        code: String(Math.floor(100 + Math.random() * 900)).padStart(4, "0"),
+        duration: fromMatrixState.meta.duration || 45,
+        title: src.title,
+        source: "AI",
+        createdAt: new Date().toLocaleString("vi-VN"),
+        part1: JSON.parse(JSON.stringify(src.part1 || [])),
+        part2: JSON.parse(JSON.stringify(src.part2 || []))
+      };
+      saveExamObjectToBank(newExam);
+      loadExamIntoWorkspace(newExam);
+      switchMainCard("practice");
+      switchPracticeSubTab("exam");
+      alert(`Đã đẩy đề sang Phòng Thi Thử Online (Mã đề ${newExam.code}) và lưu vào Kho Đề!`);
     }
 
     // =========================================================================
