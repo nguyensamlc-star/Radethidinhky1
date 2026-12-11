@@ -715,8 +715,8 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Số lượng đề cần sinh</label>
             <select id="fmExamCountSelect" class="w-full border-2 border-emerald-600 rounded-xl px-3 py-2 text-xs font-extrabold text-emerald-950 bg-white">
-              <option value="1" selected>Chỉ sinh 1 Đề gốc (Nhanh, tiết kiệm quota)</option>
-              <option value="2">Sinh 2 Đề gốc (Đề gốc 1 &amp; 2 khác ngữ liệu)</option>
+              <option value="2" selected>Sinh luôn 2 Đề gốc (Đề gốc 1 &amp; 2 đồng thời)</option>
+              <option value="1">Chỉ sinh 1 Đề gốc</option>
             </select>
           </div>
           <div>
@@ -744,7 +744,7 @@
         <!-- Nút sinh đề -->
         <div class="flex flex-wrap items-center gap-3">
           <button type="button" id="btnGenFromMatrixAI" onclick="generateExamsFromUploadedMatrixAI()" class="flex-1 bg-gradient-to-r from-emerald-700 to-teal-600 hover:from-emerald-600 hover:to-teal-500 text-white font-extrabold text-sm py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>Sinh Đề Thi Từ Ma Trận &amp; Đặc Tả Có Sẵn (Gemini AI)
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>Sinh Luôn 2 Đề Gốc Từ Ma Trận &amp; Đặc Tả Có Sẵn (Gemini AI)
           </button>
         </div>
 
@@ -3375,10 +3375,11 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       const log = (m) => { logBox.innerHTML += `<div>${escapeHtml(m)}</div>`; logBox.scrollTop = logBox.scrollHeight; };
 
       try {
-        log("📝 Bước 1/2: Đang sinh Bảng đặc tả & Đề gốc 1 bằng Gemini AI...");
-        const r1 = await callGeminiWithAutoFallback(buildOriginPrompt(1), log, true);
-        log("📝 Bước 2/2: Đang sinh Đề gốc 2 (khác ngữ liệu/số liệu) bằng Gemini AI...");
-        const r2 = await callGeminiWithAutoFallback(buildOriginPrompt(2), log, true);
+        log("📝 Đang sinh ĐỒNG THỜI cả 2 Đề gốc (Đề gốc 1 & Đề gốc 2 khác ngữ liệu/số liệu) bằng Gemini AI...");
+        const [r1, r2] = await Promise.all([
+          callGeminiWithAutoFallback(buildOriginPrompt(1), m => log(`[Đề 1] ${m}`), true),
+          callGeminiWithAutoFallback(buildOriginPrompt(2), m => log(`[Đề 2] ${m}`), true)
+        ]);
 
         const specMap = {};
         (r1.parsed?.specs || []).forEach(s => { if (s.lesson) specMap[s.lesson] = s.requirements; });
@@ -5031,7 +5032,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       }
       const subj = getSubjectById(state.activeSubjectId);
       const grade = document.getElementById("fmGradeSelect").value || "11";
-      const examCount = parseInt(document.getElementById("fmExamCountSelect").value, 10) || 1;
+      const examCount = parseInt(document.getElementById("fmExamCountSelect").value, 10) || 2;
       const examTitle = (document.getElementById("fmExamTitleInput").value || "KIỂM TRA ĐỊNH KÌ").trim().toUpperCase();
       const duration = parseInt(document.getElementById("fmDurationInput").value, 10) || 45;
       const extraNote = (document.getElementById("fmExtraNote").value || "").trim();
@@ -5080,11 +5081,14 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       const log = (m) => { logBox.innerHTML += `<div>${escapeHtml(m)}</div>`; logBox.scrollTop = logBox.scrollHeight; };
 
       try {
-        const exams = [];
-        for (let n = 1; n <= examCount; n++) {
-          log(`📝 Đang sinh Đề gốc ${n}/${examCount} từ Ma trận có sẵn...`);
-          const r = await callGeminiWithAutoFallback(buildPrompt(n), log, true);
-          exams.push(normalizeExamQuestions({
+        const nums = Array.from({ length: examCount }, (_, i) => i + 1);
+        log(`📝 Đang sinh ĐỒNG THỜI ${examCount} Đề gốc (${nums.map(n => "Đề gốc " + n).join(" & ")}) từ Ma trận có sẵn...`);
+        const results = await Promise.all(
+          nums.map(n => callGeminiWithAutoFallback(buildPrompt(n), m => log(`[Đề ${n}] ${m}`), true))
+        );
+        const exams = results.map((r, idx) => {
+          const n = idx + 1;
+          return normalizeExamQuestions({
             code: `GOC${n}`,
             title: `${examTitle} MÔN ${subj.name.toUpperCase()} LỚP ${grade} – ĐỀ GỐC ${n}`,
             listeningScript: r.parsed?.listeningScript || "",
@@ -5092,11 +5096,11 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
             part2: Array.isArray(r.parsed?.part2) ? r.parsed.part2 : [],
             partShort: Array.isArray(r.parsed?.partShort) ? r.parsed.partShort : [],
             part3: Array.isArray(r.parsed?.part3) ? r.parsed.part3 : []
-          }));
-        }
+          });
+        });
         fromMatrixState.generatedExams = exams;
         fromMatrixState.meta = meta;
-        log(`🎉 HOÀN TẤT! Đã sinh thành công ${exams.length} đề thi bám sát Ma trận & Đặc tả có sẵn.`);
+        log(`🎉 HOÀN TẤT! Đã sinh đồng thời ${exams.length} Đề gốc bám sát Ma trận & Đặc tả có sẵn.`);
         renderFromMatrixOutput();
       } catch (e) {
         log(`❌ LỖI: ${e.message}`);
@@ -5114,7 +5118,28 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       const isEng = fromMatrixState.meta.subjectId === "anh";
       const qWord = isEng ? "Question" : "Câu";
 
-      box.innerHTML = fromMatrixState.generatedExams.map((ex, eIdx) => {
+      const topDownloadBar = `
+        <div class="bg-gradient-to-r from-slate-900 to-teal-950 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div>
+            <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded uppercase">Đã Sinh Xong ${fromMatrixState.generatedExams.length} Đề Gốc</span>
+            <div class="font-extrabold text-sm mt-1">${escapeHtml(fromMatrixState.meta.examTitle)} – Môn ${escapeHtml(fromMatrixState.meta.subjectName)} Lớp ${fromMatrixState.meta.grade}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${fromMatrixState.generatedExams.map((_, idx) => `
+              <button type="button" onclick="downloadFromMatrixExamDocx(${idx})" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-word"></i>Tải Đề Gốc ${idx + 1}
+              </button>
+            `).join("")}
+            ${fromMatrixState.generatedExams.length >= 2 ? `
+              <button type="button" onclick="downloadAllFromMatrixDocx()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i>Tải Cả 2 Đề Gốc (.docx)
+              </button>
+            ` : ""}
+          </div>
+        </div>
+      `;
+
+      box.innerHTML = topDownloadBar + fromMatrixState.generatedExams.map((ex, eIdx) => {
         const num = eIdx + 1;
         return `
           <div class="border-2 border-emerald-500/60 rounded-2xl p-5 bg-slate-50/50 space-y-4">
@@ -5196,17 +5221,24 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
     async function downloadFromMatrixExamDocx(eIdx) {
       const ex = fromMatrixState.generatedExams[eIdx];
       if (!ex || !fromMatrixState.meta) return;
+      const originNum = eIdx + 1;
       const prevPkg = periodicState.generatedPackage;
       periodicState.generatedPackage = {
         meta: fromMatrixState.meta,
         totals: { part1Pts: 3, part2Pts: 2, partShortPts: 2, part3Pts: 3 },
-        exam1: ex,
-        exam2: ex
+        exam1: fromMatrixState.generatedExams[0] || ex,
+        exam2: fromMatrixState.generatedExams[1] || ex
       };
       try {
-        await downloadPeriodicOriginDocx(1);
+        await downloadPeriodicOriginDocx(originNum);
       } finally {
         periodicState.generatedPackage = prevPkg;
+      }
+    }
+
+    async function downloadAllFromMatrixDocx() {
+      for (let i = 0; i < fromMatrixState.generatedExams.length; i++) {
+        await downloadFromMatrixExamDocx(i);
       }
     }
 
