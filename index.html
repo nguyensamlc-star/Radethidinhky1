@@ -1447,7 +1447,7 @@
       },
       {
         id: "anh", name: "Tiếng Anh", shortName: "Tiếng Anh", icon: "fa-language",
-        defaultTeam: "TỔ: NGOẠI NGỮ", defaultDuration: 50, defaultSplit: [6, 4, 0],
+        defaultTeam: "TỔ: NGOẠI NGỮ", defaultDuration: 60, defaultSplit: [7, 0, 3],
         curriculum: {
           "12": [
             { topic: "Semester I (Global Success 12)", lessons: ["Unit 1: Life stories we admire", "Unit 2: A multicultural world", "Unit 3: Green living", "Unit 4: Urbanisation", "Unit 5: The world of work"] },
@@ -2691,6 +2691,7 @@
       chapters.forEach(c => c.lessons.forEach(l => flat.push({ topic: c.topic, lesson: l })));
       const picks = flat.slice(0, Math.min(4, flat.length));
       const isVan = state.activeSubjectId === "van";
+      const isAnh = state.activeSubjectId === "anh";
 
       if (isVan) {
         periodicState.part1Pts = 0; periodicState.part2Pts = 0; periodicState.part3Pts = 10;
@@ -2700,6 +2701,20 @@
           tf_nb: 0, tf_th: 0, tf_vd: 0,
           tl_nb: i === 0 ? 2 : 0, tl_th: i === 0 ? 2 : 0, tl_vd: i === 0 ? 1 : 1
         }));
+      } else if (isAnh) {
+        // Chuẩn cấu trúc đề Kiểm tra định kì Tiếng Anh THPT (Global Success - 60 phút: 7đ TN + 3đ Tự luận)
+        periodicState.part1Pts = 7; periodicState.part2Pts = 0; periodicState.part3Pts = 3;
+        document.getElementById("perDuration").value = 60;
+        periodicState.rows = [
+          { grade: periodicState.grade, topic: "1. LISTENING (2,0 điểm)", lesson: "Part 1: Nghe chọn True / False (5 câu)", customSpec: "- Nghe lấy thông tin chi tiết, xác định câu đúng (TRUE) / sai (FALSE).", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "1. LISTENING (2,0 điểm)", lesson: "Part 2: Nghe chọn đáp án A, B, C, D (5 câu)", customSpec: "- Nghe hiểu nội dung chính và thông tin chi tiết đoạn hội thoại/độc thoại để chọn A, B, C, D.", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "2. USE OF LANGUAGE (2,0 điểm)", lesson: "Vocabulary (Từ vựng theo chủ đề Global Success)", customSpec: "- Hiểu và phân biệt các từ vựng, cụm từ cố định theo chủ điểm đã học.", mcq_nb: 2, mcq_th: 3, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "2. USE OF LANGUAGE (2,0 điểm)", lesson: "Lexico-Grammar (Ngữ pháp trọng tâm)", customSpec: "- Nhận biết và vận dụng đúng cấu trúc ngữ pháp, giới từ, từ loại, mệnh đề.", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "3. READING (3,0 điểm)", lesson: "Part 1: Cloze test (Quảng cáo / Tờ rơi ~120 từ)", customSpec: "- Đọc điền từ vào chỗ trống (liên kết văn bản, từ loại, ngữ pháp, từ vựng).", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "3. READING (3,0 điểm)", lesson: "Part 2: Reading comprehension (Đọc hiểu 10 câu)", customSpec: "- Xác định ý chính, từ đồng/trái nghĩa, từ quy chiếu, chi tiết NOT TRUE, suy luận, chèn câu [I]-[IV], paraphrase.", mcq_nb: 2, mcq_th: 6, mcq_vd: 2, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "4. WRITING (3,0 điểm)", lesson: "Part 1: Sentence Transformation (Viết lại câu)", customSpec: "- Viết lại câu không đổi nghĩa theo cấu trúc gợi ý.", mcq_nb: 0, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 2, tl_th: 1, tl_vd: 2 },
+          { grade: periodicState.grade, topic: "4. WRITING (3,0 điểm)", lesson: "Part 2: Write an opinion essay (~180 words)", customSpec: "- Viết bài luận ngắn nêu quan điểm khoảng 180 từ về chủ đề đã học.", mcq_nb: 0, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 1 }
+        ];
       } else {
         const sp = getSubjectById(state.activeSubjectId).defaultSplit || [3, 4, 3];
         periodicState.part1Pts = sp[0]; periodicState.part2Pts = sp[1]; periodicState.part3Pts = sp[2];
@@ -2981,20 +2996,41 @@
         tpls.spec ? `- Tham khảo Mẫu Bảng đặc tả riêng của môn: ${tpls.spec.rawText.slice(0, 1200)}` : ""
       ].filter(Boolean).join("\n");
 
+      const isEnglish = meta.subjectId === "anh";
+      const englishSpecialGuide = isEnglish ? `
+QUY CHUẨN ĐẶC THÙ BẮT BUỘC CHO ĐỀ TIẾNG ANH THPT (BỘ SÁCH GLOBAL SUCCESS - GDPT 2018):
+- Toàn bộ tiêu đề mục, hướng dẫn, câu hỏi và phương án PHẢI VIẾT BẰNG TIẾNG ANH chuẩn khảo thí THPT Việt Nam (như đề chuẩn Sở GD&ĐT).
+- Tổ chức câu hỏi theo đúng 4 kỹ năng (gán trường "section" cho mỗi câu trong part1 để hệ thống tự nhóm tiêu đề mục):
+  1. "A. LISTENING - Part 1: Listen twice and circle A or B (TRUE/FALSE)" (5 câu nếu ma trận có Listening Part 1, options chỉ gồm ["TRUE", "FALSE"])
+  2. "A. LISTENING - Part 2: Listen twice and choose the correct answer A, B, C or D" (5 câu nếu ma trận có Listening Part 2)
+  3. "B. USE OF LANGUAGE: Mark the letter A, B, C or D to indicate the correct answer" (Từ vựng, giới từ, từ loại, cụm từ cố định, ngữ pháp theo Global Success lớp ${meta.grade})
+  4. "C. READING - Part 1: Read the following advertisement/leaflet and mark A, B, C or D for each numbered blank" -> BẮT BUỘC đặt bài đọc điền từ (~120 từ có chỗ trống đánh số như (21)______, (22)______...) vào trường "passage" của CÂU ĐẦU TIÊN trong nhóm bài đọc này!
+  5. "C. READING - Part 2: Read the following passage and mark A, B, C or D" -> BẮT BUỘC đặt bài đọc hiểu (~280-320 từ có đánh dấu vị trí [I], [II], [III], [IV]) vào trường "passage" của CÂU ĐẦU TIÊN trong nhóm đọc hiểu này! Các câu hỏi bao gồm: best summarises the passage, OPPOSITE/CLOSEST in meaning, NOT true, pronoun reference ("they"/"it" refers to), inference, sentence insertion ([I]-[IV]), paraphrase.
+  6. "D. WRITING" (trong mảng part3): Part 1 là các câu viết lại câu kèm gợi ý đầu câu (VD: "The weather was extremely cold. Many people decided to stay indoors.\n→ The weather was so ...") và Part 2 là bài viết luận ngắn (~180 words).
+- Nếu có phần Listening, bổ sung trường "listeningScript" (tapescript tiếng Anh cho Part 1 và Part 2) ở cấp gốc JSON để giáo viên đọc/tạo audio.
+` : "";
+
       const buildOriginPrompt = (originNum) => `Bạn là chuyên gia khảo thí môn ${meta.subjectName} THPT (Chương trình GDPT 2018).
 Hãy soạn ĐỀ GỐC SỐ ${originNum} cho kỳ thi "${meta.examTitle}" môn ${meta.subjectName} lớp ${meta.grade} (${meta.duration} phút).
 ${originNum === 2 ? "LƯU Ý: Đề gốc số 2 phải có cùng ma trận, cùng mức độ khó nhưng nội dung câu hỏi, số liệu, ngữ liệu PHẢI KHÁC HOÀN TOÀN so với Đề gốc số 1." : ""}
+${englishSpecialGuide}
 Ma trận bắt buộc:
 ${matrixSummary}
 ${tplRefNote}
 ${customNote ? "Yêu cầu bổ sung của giáo viên: " + customNote : ""}
 
+QUY TẮC BẮT BUỘC VỀ ĐỊNH DẠNG ĐÁP ÁN:
+- Trong mảng "options", CHỈ GHI NỘI DUNG PHƯƠNG ÁN, TUYỆT ĐỐI KHÔNG GHI kèm chữ cái "A.", "B.", "C.", "D." ở đầu mỗi phương án (Ví dụ ĐÚNG: ["played", "stayed", "cooked", "lived"]; Ví dụ SAI: ["A. played", "B. stayed"]).
+- Trong "q" và "stem", KHÔNG ghi sẵn "Câu 1." hay "Question 1.".
+- Trong mảng "items" của Phần II, KHÔNG ghi sẵn "a)", "b)", "c)", "d)" ở đầu "text".
+
 Trả về JSON hợp lệ theo cấu trúc chính xác sau:
 {
   "specs": [ { "lesson": "Tên bài", "requirements": "Yêu cầu cần đạt ngắn gọn theo mức độ Biết/Hiểu/VD" } ],
-  "part1": [ { "q": "Nội dung câu hỏi trắc nghiệm", "options": ["PA A", "PA B", "PA C", "PA D"], "ans": 0, "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "explain": "Giải thích ngắn" } ],
-  "part2": [ { "id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống/ngữ liệu", "topic": "Tên bài", "items": [ {"text": "Ý a", "ans": true, "explain": "..."}, {"text": "Ý b", "ans": false, "explain": "..."}, {"text": "Ý c", "ans": true, "explain": "..."}, {"text": "Ý d", "ans": false, "explain": "..."} ] } ],
-  "part3": [ { "q": "Nội dung câu hỏi tự luận / trả lời ngắn", "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "points": ${totals.tl_total > 0 ? +(totals.part3Pts / totals.tl_total).toFixed(2) : 0}, "answer": "Hướng dẫn chấm & đáp án chi tiết" } ]
+  "listeningScript": "${isEnglish ? "Tapescript đầy đủ cho Listening Part 1 và Part 2 (nếu có Listening, không thì để rỗng)" : ""}",
+  "part1": [ { "section": "Tên mục lớn (VD: A. LISTENING - Part 1... hoặc để rỗng nếu môn khác)", "passage": "Đoạn văn đọc hiểu / quảng cáo Cloze test chung (chỉ ghi ở câu đầu của bài đọc, các câu sau để rỗng)", "q": "Nội dung câu hỏi", "options": ["Nội dung PA 1", "Nội dung PA 2", "Nội dung PA 3", "Nội dung PA 4"], "ans": 0, "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "explain": "Giải thích ngắn" } ],
+  "part2": [ { "id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống/ngữ liệu", "topic": "Tên bài", "items": [ {"text": "Nội dung ý 1", "ans": true, "explain": "..."}, {"text": "Nội dung ý 2", "ans": false, "explain": "..."}, {"text": "Nội dung ý 3", "ans": true, "explain": "..."}, {"text": "Nội dung ý 4", "ans": false, "explain": "..."} ] } ],
+  "part3": [ { "section": "Tên phần viết (VD: Part 1: Rewrite the sentences / Part 2: Essay)", "q": "Nội dung câu hỏi tự luận", "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "points": ${totals.tl_total > 0 ? +(totals.part3Pts / totals.tl_total).toFixed(2) : 0}, "answer": "Hướng dẫn chấm & đáp án chi tiết" } ]
 }
 Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có đúng ${totals.tf_big_questions} câu (mỗi câu 4 ý); part3 có đúng ${totals.tl_total} câu. CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
@@ -3021,20 +3057,22 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           meta, totals,
           modelUsed: r1.model,
           minutesText: buildDefaultMinutesText(meta, totals),
-          exam1: {
+          exam1: normalizeExamQuestions({
             code: "GOC1",
             title: `${meta.examTitle} MÔN ${meta.subjectName.toUpperCase()} LỚP ${meta.grade} – ĐỀ GỐC 1`,
+            listeningScript: r1.parsed?.listeningScript || "",
             part1: Array.isArray(r1.parsed?.part1) ? r1.parsed.part1 : [],
             part2: Array.isArray(r1.parsed?.part2) ? r1.parsed.part2 : [],
             part3: Array.isArray(r1.parsed?.part3) ? r1.parsed.part3 : []
-          },
-          exam2: {
+          }),
+          exam2: normalizeExamQuestions({
             code: "GOC2",
             title: `${meta.examTitle} MÔN ${meta.subjectName.toUpperCase()} LỚP ${meta.grade} – ĐỀ GỐC 2`,
+            listeningScript: r2.parsed?.listeningScript || "",
             part1: Array.isArray(r2.parsed?.part1) ? r2.parsed.part1 : [],
             part2: Array.isArray(r2.parsed?.part2) ? r2.parsed.part2 : [],
             part3: Array.isArray(r2.parsed?.part3) ? r2.parsed.part3 : []
-          }
+          })
         };
 
         log(`🎉 HOÀN TẤT! Đã sinh trọn bộ Ma trận, Đặc tả, Biên bản & 2 Đề gốc bằng model ${r1.model}.`);
@@ -3387,8 +3425,13 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       if (!pkg) return;
       const letters = ["A", "B", "C", "D"];
       const subs = ["a", "b", "c", "d"];
+      const isEng = pkg.meta.subjectId === "anh";
+      const qWord = isEng ? "Question" : "Câu";
 
-      const renderOneOrigin = (ex, num) => `
+      const renderOneOrigin = (ex, num) => {
+        let lastSec = "";
+        let lastSec3 = "";
+        return `
         <div class="border-2 border-slate-300 rounded-2xl p-5 bg-slate-50/50 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
             <h4 class="font-extrabold text-teal-900 text-sm uppercase">${escapeHtml(ex.title)}</h4>
@@ -3404,20 +3447,30 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
 
           ${ex.part1.length > 0 ? `
             <div class="space-y-3">
-              <div class="font-extrabold text-xs text-slate-800 uppercase">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (${ex.part1.length} câu)</div>
-              ${ex.part1.map((q, idx) => `
-                <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="font-semibold text-slate-900"><b>Câu ${idx + 1}.</b> ${escapeHtml(q.q)}</div>
-                    <button type="button" onclick="editPeriodicP1(${num}, ${idx})" class="text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded shrink-0">Sửa</button>
+              ${!isEng ? `<div class="font-extrabold text-xs text-slate-800 uppercase">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (${ex.part1.length} câu)</div>` : ""}
+              ${ex.part1.map((q, idx) => {
+                let secHtml = "";
+                if (q.section && q.section !== lastSec) {
+                  lastSec = q.section;
+                  secHtml = `<div class="bg-teal-50 border-l-4 border-teal-600 px-3 py-2 font-extrabold text-xs text-teal-950 uppercase rounded-r-lg mt-2">${escapeHtml(q.section)}</div>`;
+                }
+                const passHtml = q.passage ? `<div class="bg-amber-50/70 border border-amber-300 rounded-xl p-3.5 text-xs text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(q.passage)}</div>` : "";
+                return `
+                  ${secHtml}
+                  ${passHtml}
+                  <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-semibold text-slate-900"><b>${qWord} ${idx + 1}.</b> ${escapeHtml(stripQuestionPrefix(q.q))}</div>
+                      <button type="button" onclick="editPeriodicP1(${num}, ${idx})" class="text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded shrink-0">Sửa</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pl-2">
+                      ${(q.options || []).map((o, oi) => `
+                        <div>${oi === q.ans ? `<b class="underline text-emerald-700">${letters[oi]}.</b>` : `<b>${letters[oi]}.</b>`} ${escapeHtml(stripOptionPrefix(o))}</div>
+                      `).join("")}
+                    </div>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pl-2">
-                    ${(q.options || []).map((o, oi) => `
-                      <div>${oi === q.ans ? `<b class="underline text-emerald-700">${letters[oi]}.</b>` : `<b>${letters[oi]}.</b>`} ${escapeHtml(o)}</div>
-                    `).join("")}
-                  </div>
-                </div>
-              `).join("")}
+                `;
+              }).join("")}
             </div>
           ` : ""}
 
@@ -3426,10 +3479,10 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
               <div class="font-extrabold text-xs text-slate-800 uppercase">PHẦN II. Trắc nghiệm Đúng / Sai (${ex.part2.length} câu)</div>
               ${ex.part2.map((q, idx) => `
                 <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs space-y-2">
-                  <div class="font-semibold text-slate-900"><b>Câu ${idx + 1}.</b> ${escapeHtml(q.stem)}</div>
+                  <div class="font-semibold text-slate-900"><b>${qWord} ${idx + 1}.</b> ${escapeHtml(stripQuestionPrefix(q.stem))}</div>
                   <div class="space-y-1 pl-2">
                     ${(q.items || []).map((it, si) => `
-                      <div>${it.ans ? `<b class="underline text-emerald-700">${subs[si]})</b>` : `<b>${subs[si]})</b>`} ${escapeHtml(it.text)} <span class="text-[10px] font-bold ${it.ans ? 'text-emerald-700' : 'text-rose-600'}">[${it.ans ? 'Đúng' : 'Sai'}]</span></div>
+                      <div>${it.ans ? `<b class="underline text-emerald-700">${subs[si]})</b>` : `<b>${subs[si]})</b>`} ${escapeHtml(stripSubItemPrefix(it.text))} <span class="text-[10px] font-bold ${it.ans ? 'text-emerald-700' : 'text-rose-600'}">[${it.ans ? 'Đúng' : 'Sai'}]</span></div>
                     `).join("")}
                   </div>
                 </div>
@@ -3439,20 +3492,37 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
 
           ${ex.part3.length > 0 ? `
             <div class="space-y-3">
-              <div class="font-extrabold text-xs text-slate-800 uppercase">PHẦN III. Tự luận / Trả lời ngắn (${ex.part3.length} câu)</div>
-              ${ex.part3.map((q, idx) => `
-                <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="font-semibold text-slate-900"><b>Câu ${idx + 1} (${q.points || 1}đ).</b> ${escapeHtml(q.q)}</div>
-                    <button type="button" onclick="editPeriodicP3(${num}, ${idx})" class="text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded shrink-0">Sửa</button>
+              <div class="font-extrabold text-xs text-slate-800 uppercase">${isEng ? "D. WRITING" : "PHẦN III. Tự luận / Trả lời ngắn"} (${ex.part3.length} câu)</div>
+              ${ex.part3.map((q, idx) => {
+                let sec3Html = "";
+                if (q.section && q.section !== lastSec3) {
+                  lastSec3 = q.section;
+                  sec3Html = `<div class="font-bold text-xs text-teal-900">${escapeHtml(q.section)}</div>`;
+                }
+                const qNum = isEng ? (ex.part1.length + ex.part2.length + idx + 1) : (idx + 1);
+                return `
+                  ${sec3Html}
+                  <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-semibold text-slate-900 whitespace-pre-line"><b>${qWord} ${qNum}${!isEng ? ` (${q.points || 1}đ)` : ""}.</b> ${escapeHtml(stripQuestionPrefix(q.q))}</div>
+                      <button type="button" onclick="editPeriodicP3(${num}, ${idx})" class="text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded shrink-0">Sửa</button>
+                    </div>
+                    <div class="text-emerald-800 bg-emerald-50 p-2 rounded-lg"><b>${isEng ? "Suggested Answer" : "Gợi ý chấm"}:</b> ${escapeHtml(q.answer || "")}</div>
                   </div>
-                  <div class="text-emerald-800 bg-emerald-50 p-2 rounded-lg"><b>Gợi ý chấm:</b> ${escapeHtml(q.answer || "")}</div>
-                </div>
-              `).join("")}
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
+
+          ${ex.listeningScript ? `
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-xs space-y-1">
+              <div class="font-extrabold text-indigo-900"><i class="fa-solid fa-headphones mr-1"></i>LISTENING SCRIPT (TRANSCRIPT DÀNH CHO GIÁO VIÊN)</div>
+              <div class="whitespace-pre-line text-slate-700 leading-relaxed">${escapeHtml(ex.listeningScript)}</div>
             </div>
           ` : ""}
         </div>
       `;
+      };
 
       document.getElementById("perPrevPane-origins").innerHTML = renderOneOrigin(pkg.exam1, 1) + renderOneOrigin(pkg.exam2, 2);
     }
@@ -3537,12 +3607,67 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       return String(str ?? "").replace(/```[a-zA-Z0-9+#-]*\n?/g, "").replace(/```/g, "").replace(/`/g, "").trim();
     }
 
+    // Loại bỏ triệt để tiền tố A., B., C., D. bị lặp (VD: "A. A. part" -> "part")
+    function stripOptionPrefix(str) {
+      let s = cleanDocxText(str);
+      while (/^(?:\([A-Da-d]\)|[A-Da-d][\.\)\:\-])\s*/.test(s)) {
+        s = s.replace(/^(?:\([A-Da-d]\)|[A-Da-d][\.\)\:\-])\s*/, "").trim();
+      }
+      return s;
+    }
+
+    // Loại bỏ tiền tố a), b), c), d) bị lặp ở Phần II
+    function stripSubItemPrefix(str) {
+      let s = cleanDocxText(str);
+      while (/^(?:\([a-dA-D]\)|[a-dA-D][\)\.\:])\s*/.test(s)) {
+        s = s.replace(/^(?:\([a-dA-D]\)|[a-dA-D][\)\.\:])\s*/, "").trim();
+      }
+      return s;
+    }
+
+    // Loại bỏ "Câu 1." hoặc "Question 1." bị lặp ở đầu đề câu hỏi
+    function stripQuestionPrefix(str) {
+      return cleanDocxText(str).replace(/^(?:Câu|Question)\s*\d+\s*[\.\:\)]\s*/i, "").trim();
+    }
+
+    // Chuẩn hóa toàn bộ mảng câu hỏi ngay sau khi AI sinh hoặc tải lên
+    function normalizeExamQuestions(examObj) {
+      if (!examObj) return examObj;
+      if (Array.isArray(examObj.part1)) {
+        examObj.part1 = examObj.part1.map(q => ({
+          ...q,
+          q: stripQuestionPrefix(q.q || ""),
+          options: (q.options || []).map(o => stripOptionPrefix(o))
+        }));
+      }
+      if (Array.isArray(examObj.part2)) {
+        examObj.part2 = examObj.part2.map((q, idx) => ({
+          ...q,
+          id: q.id || (idx + 1),
+          stem: stripQuestionPrefix(q.stem || ""),
+          items: (q.items || []).map(it => ({
+            ...it,
+            text: stripSubItemPrefix(it.text || "")
+          }))
+        }));
+      }
+      if (Array.isArray(examObj.part3)) {
+        examObj.part3 = examObj.part3.map(q => ({
+          ...q,
+          q: stripQuestionPrefix(q.q || "")
+        }));
+      }
+      return examObj;
+    }
+
     // Xếp phương án A, B, C, D thông minh (4 cột / 2 cột / 1 cột) bằng bảng không viền thẳng hàng tăm tắp, tiết kiệm giấy tối đa
     function pushSmartOptionsToDocx(children, options, correctIdx, underlineCorrectLetter, sizeHalfPt = 22) {
       const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, UnderlineType } = window.docx;
       const letters = ["A", "B", "C", "D"];
-      const opts = (options || []).slice(0, 4).map(o => cleanDocxText(o));
-      while (opts.length < 4) opts.push("");
+      const rawOpts = (options || []).map(o => stripOptionPrefix(o)).filter(o => o.length > 0);
+      const isTwoOpt = rawOpts.length === 2;
+      const opts = isTwoOpt ? rawOpts.slice(0, 2) : rawOpts.slice(0, 4);
+      if (!isTwoOpt) { while (opts.length < 4) opts.push(""); }
 
       const hasNewline = opts.some(o => o.includes("\n"));
       const maxLen = Math.max(...opts.map(o => o.length));
@@ -3564,7 +3689,20 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       const noBorders = getNoBorders(BorderStyle);
       const cellMargins = { top: 15, bottom: 15, left: 40, right: 60 };
 
-      if (!hasNewline && maxLen <= 18) {
+      if (isTwoOpt) {
+        children.push(new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: noBorders,
+          rows: [new TableRow({
+            cantSplit: true,
+            children: [0, 1].map(oi => new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              margins: cellMargins,
+              children: [new Paragraph({ spacing: { before: 10, after: 15, line: 240 }, children: makeOptRuns(oi) })]
+            }))
+          })]
+        }));
+      } else if (!hasNewline && maxLen <= 18) {
         // 4 đáp án trên 1 dòng (siêu tiết kiệm giấy)
         children.push(new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
@@ -4022,7 +4160,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
                       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", bold: true, font: DOCX_FONT, size: 24 })] }),
                       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: "Độc lập – Tự do – Hạnh phúc", bold: true, font: DOCX_FONT, size: 26 })] }),
                       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 80 }, children: [new TextRun({ text: "─────────────────", font: DOCX_FONT, size: 20 })] }),
-                      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Bảo Thắng, ${formalDate}`, italics: true, font: DOCX_FONT, size: 24 })] })
+                      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Gia Phú, ${formalDate}`, italics: true, font: DOCX_FONT, size: 24 })] })
                     ]
                   })
                 ]
@@ -4094,9 +4232,11 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       const pkg = periodicState.generatedPackage;
       if (!pkg) return;
       const ex = originNum === 1 ? pkg.exam1 : pkg.exam2;
-      const { Document, Packer, Paragraph, TextRun, AlignmentType, UnderlineType, Footer, PageNumber } = window.docx;
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, UnderlineType, BorderStyle, Footer, PageNumber, PageBreak } = window.docx;
       const subs = ["a", "b", "c", "d"];
       const deptName = document.getElementById("exportDeptName")?.value || "SỞ GD&ĐT LÀO CAI";
+      const isEng = pkg.meta.subjectId === "anh";
+      const qWord = isEng ? "Question" : "Câu";
 
       const children = [
         buildFormalExamHeaderTable(deptName, pkg.meta.schoolName, `${pkg.meta.examTitle} (${pkg.meta.schoolYear})`, `${pkg.meta.subjectName} ${pkg.meta.grade}`, pkg.meta.duration, `ĐỀ GỐC ${originNum}`, `ĐỀ GỐC SỐ ${originNum}`),
@@ -4107,20 +4247,47 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       ];
 
       if (ex.part1.length > 0) {
-        children.push(new Paragraph({
-          spacing: { before: 60, after: 40, line: 240 },
-          children: [
-            new TextRun({ text: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. ", bold: true, font: DOCX_FONT, size: 22 }),
-            new TextRun({ text: `Thí sinh trả lời từ câu 1 đến câu ${ex.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, italics: true, font: DOCX_FONT, size: 21 })
-          ]
-        }));
+        if (!isEng) {
+          children.push(new Paragraph({
+            spacing: { before: 60, after: 40, line: 240 },
+            children: [
+              new TextRun({ text: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. ", bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: `Thí sinh trả lời từ câu 1 đến câu ${ex.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, italics: true, font: DOCX_FONT, size: 21 })
+            ]
+          }));
+        }
+        let lastSec = "";
         ex.part1.forEach((q, idx) => {
+          if (q.section && q.section !== lastSec) {
+            lastSec = q.section;
+            children.push(new Paragraph({
+              spacing: { before: 100, after: 40, line: 240 },
+              children: [new TextRun({ text: q.section, bold: true, font: DOCX_FONT, size: 22 })]
+            }));
+          }
+          if (q.passage) {
+            const pLines = cleanDocxText(q.passage).split(/\r?\n/);
+            children.push(new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: getThinBlackBorders(BorderStyle),
+              rows: [new TableRow({
+                children: [new TableCell({
+                  margins: { top: 60, bottom: 60, left: 100, right: 100 },
+                  children: pLines.map(ln => new Paragraph({
+                    alignment: AlignmentType.JUSTIFIED,
+                    spacing: { before: 20, after: 20, line: 240 },
+                    children: [new TextRun({ text: ln, font: DOCX_FONT, size: 21 })]
+                  }))
+                })]
+              })]
+            }));
+          }
           children.push(new Paragraph({
             alignment: AlignmentType.JUSTIFIED,
             spacing: { before: 55, after: 20, line: 240 },
             children: [
-              new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
-              new TextRun({ text: cleanDocxText(q.q), font: DOCX_FONT, size: 22 })
+              new TextRun({ text: `${qWord} ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: stripQuestionPrefix(q.q), font: DOCX_FONT, size: 22 })
             ]
           }));
           pushSmartOptionsToDocx(children, q.options, q.ans, true, 22);
@@ -4140,8 +4307,8 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
             alignment: AlignmentType.JUSTIFIED,
             spacing: { before: 55, after: 20, line: 240 },
             children: [
-              new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
-              new TextRun({ text: cleanDocxText(q.stem), font: DOCX_FONT, size: 22 })
+              new TextRun({ text: `${qWord} ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: stripQuestionPrefix(q.stem), font: DOCX_FONT, size: 22 })
             ]
           }));
           (q.items || []).forEach((it, si) => {
@@ -4157,7 +4324,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
                   font: DOCX_FONT,
                   size: 22
                 }),
-                new TextRun({ text: ` ${cleanDocxText(it.text)}`, font: DOCX_FONT, size: 22 })
+                new TextRun({ text: ` ${stripSubItemPrefix(it.text)}`, font: DOCX_FONT, size: 22 })
               ]
             }));
           });
@@ -4167,61 +4334,91 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       if (ex.part3.length > 0) {
         children.push(new Paragraph({
           spacing: { before: 100, after: 40, line: 240 },
-          children: [new TextRun({ text: "PHẦN III. Tự luận / Trả lời ngắn", bold: true, font: DOCX_FONT, size: 22 })]
+          children: [new TextRun({ text: isEng ? "D. WRITING" : "PHẦN III. Tự luận / Trả lời ngắn", bold: true, font: DOCX_FONT, size: 22 })]
         }));
+        let lastSec3 = "";
         ex.part3.forEach((q, idx) => {
+          if (q.section && q.section !== lastSec3) {
+            lastSec3 = q.section;
+            children.push(new Paragraph({
+              spacing: { before: 50, after: 25, line: 240 },
+              children: [new TextRun({ text: q.section, bold: true, italics: true, font: DOCX_FONT, size: 21 })]
+            }));
+          }
+          const qNum = isEng ? (ex.part1.length + ex.part2.length + idx + 1) : (idx + 1);
+          const qLines = stripQuestionPrefix(q.q).split(/\r?\n/);
           children.push(new Paragraph({
             alignment: AlignmentType.JUSTIFIED,
-            spacing: { before: 55, after: 25, line: 240 },
+            spacing: { before: 50, after: 20, line: 240 },
             children: [
-              new TextRun({ text: `Câu ${idx + 1} (${q.points || 1} điểm). `, bold: true, font: DOCX_FONT, size: 22 }),
-              new TextRun({ text: cleanDocxText(q.q), font: DOCX_FONT, size: 22 })
+              new TextRun({ text: `${qWord} ${qNum}${!isEng ? ` (${q.points || 1} điểm)` : ""}. `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: qLines[0] || "", font: DOCX_FONT, size: 22 })
             ]
           }));
+          qLines.slice(1).forEach(subLn => {
+            children.push(new Paragraph({
+              spacing: { before: 10, after: 20, line: 240 },
+              indent: { left: 220 },
+              children: [new TextRun({ text: subLn, font: DOCX_FONT, size: 22 })]
+            }));
+          });
         });
-        children.push(new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { before: 120, after: 80 },
-          children: [new TextRun({ text: "---------------- HẾT ----------------", bold: true, font: DOCX_FONT, size: 22 })]
-        }));
-        children.push(new Paragraph({
-          spacing: { before: 100, after: 40 },
-          children: [new TextRun({ text: "HƯỚNG DẪN CHẤM & BIỂU ĐIỂM PHẦN TỰ LUẬN", bold: true, font: DOCX_FONT, size: 22 })]
-        }));
-        ex.part3.forEach((q, idx) => {
+      }
+
+      children.push(new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 120, after: 60 },
+        children: [new TextRun({ text: isEng ? "-------------------------------- THE END --------------------------------" : "---------------- HẾT ----------------", bold: true, font: DOCX_FONT, size: 22 })]
+      }));
+
+      // Trang hướng dẫn chấm Tự luận + Listening Script (nếu có)
+      if (ex.part3.length > 0 || ex.listeningScript) {
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+        if (ex.listeningScript) {
           children.push(new Paragraph({
-            alignment: AlignmentType.JUSTIFIED,
-            spacing: { after: 30, line: 240 },
-            children: [
-              new TextRun({ text: `Câu ${idx + 1} (${q.points || 1}đ): `, bold: true, font: DOCX_FONT, size: 21 }),
-              new TextRun({ text: cleanDocxText(q.answer || ""), font: DOCX_FONT, size: 21 })
-            ]
+            spacing: { before: 40, after: 50 },
+            children: [new TextRun({ text: "LISTENING SCRIPT (TRANSCRIPT DÀNH CHO GIÁO VIÊN)", bold: true, font: DOCX_FONT, size: 22 })]
           }));
-        });
-      } else {
-        children.push(new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { before: 120, after: 40 },
-          children: [new TextRun({ text: "---------------- HẾT ----------------", bold: true, font: DOCX_FONT, size: 22 })]
-        }));
+          cleanDocxText(ex.listeningScript).split(/\r?\n/).forEach(ln => {
+            children.push(new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { after: 30, line: 240 },
+              children: [new TextRun({ text: ln, font: DOCX_FONT, size: 21 })]
+            }));
+          });
+        }
+        if (ex.part3.length > 0) {
+          children.push(new Paragraph({
+            spacing: { before: 100, after: 40 },
+            children: [new TextRun({ text: isEng ? "SUGGESTED ANSWERS – WRITING SECTION" : "HƯỚNG DẪN CHẤM & BIỂU ĐIỂM PHẦN TỰ LUẬN", bold: true, font: DOCX_FONT, size: 22 })]
+          }));
+          ex.part3.forEach((q, idx) => {
+            const qNum = isEng ? (ex.part1.length + ex.part2.length + idx + 1) : (idx + 1);
+            children.push(new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { after: 30, line: 240 },
+              children: [
+                new TextRun({ text: `${qWord} ${qNum}${!isEng ? ` (${q.points || 1}đ)` : ""}: `, bold: true, font: DOCX_FONT, size: 21 }),
+                new TextRun({ text: cleanDocxText(q.answer || ""), font: DOCX_FONT, size: 21 })
+              ]
+            }));
+          });
+        }
       }
 
       const doc = new Document({
         sections: [{
           properties: {
-            page: {
-              // Lề siêu tiết kiệm giấy 1.2cm (680 twips) đều 4 cạnh, khổ A4 dọc
-              margin: { top: 680, right: 680, bottom: 680, left: 680 }
-            }
+            page: { margin: { top: 680, right: 680, bottom: 680, left: 680 } }
           },
           footers: {
             default: new Footer({
               children: [new Paragraph({
                 alignment: AlignmentType.RIGHT,
                 children: [
-                  new TextRun({ text: `Trang `, italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ text: isEng ? "Page " : "Trang ", italics: true, font: DOCX_FONT, size: 19 }),
                   new TextRun({ children: [PageNumber.CURRENT], italics: true, font: DOCX_FONT, size: 19 }),
-                  new TextRun({ text: ` / `, italics: true, font: DOCX_FONT, size: 19 }),
+                  new TextRun({ text: " / ", italics: true, font: DOCX_FONT, size: 19 }),
                   new TextRun({ children: [PageNumber.TOTAL_PAGES], italics: true, font: DOCX_FONT, size: 19 }),
                   new TextRun({ text: ` – Đề gốc ${originNum}`, italics: true, font: DOCX_FONT, size: 19 })
                 ]
@@ -4601,7 +4798,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
                   return `
                     <button onclick="chooseP1(${idx}, ${oi})" class="option-card text-left border border-slate-300 rounded-xl px-3.5 py-2.5 flex items-start gap-2.5 bg-white ${cls}">
                       <span class="w-6 h-6 rounded-full border border-slate-400 flex items-center justify-center text-xs font-extrabold shrink-0 ${chosen === oi ? 'bg-teal-600 text-white border-teal-600' : 'text-slate-700'}">${letters[oi]}</span>
-                      <span class="text-sm text-slate-800 pt-0.5">${formatQuestionText(opt)}</span>
+                      <span class="text-sm text-slate-800 pt-0.5">${formatQuestionText(stripOptionPrefix(opt))}</span>
                     </button>
                   `;
                 }).join("")}
@@ -4632,7 +4829,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
               return `
                 <div class="border rounded-xl p-3 ${bg} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="text-sm text-slate-800 flex-1">
-                    <b class="text-teal-800 mr-1">${subs[si]})</b> ${formatQuestionText(it.text)}
+                    <b class="text-teal-800 mr-1">${subs[si]})</b> ${formatQuestionText(stripSubItemPrefix(it.text))}
                     ${state.isSubmitted ? `<div class="text-xs mt-1 font-medium ${val === it.ans ? 'text-emerald-700' : 'text-rose-700'}">→ Đáp án chuẩn: <b>${it.ans ? 'Đúng' : 'Sai'}</b>. ${escapeHtml(it.explain || '')}</div>` : ""}
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
@@ -4842,7 +5039,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
 
       const prompt = `Bạn là chuyên gia khảo thí môn ${subj.name} THPT (GDPT 2018). Hãy tạo đề ôn luyện môn ${subj.name} lớp ${grade} (Mã đề ${code})${topic ? `, tập trung vào chủ đề: ${topic}` : ", tổng hợp chương trình lớp " + grade}.
 Trả về JSON hợp lệ gồm:
-- "part1": mảng ĐÚNG ${p1Cnt} câu trắc nghiệm 4 lựa chọn: {"q":"...", "options":["A","B","C","D"], "ans":0, "topic":"Tên bài/chủ đề", "explain":"Giải thích ngắn"}
+- "part1": mảng ĐÚNG ${p1Cnt} câu trắc nghiệm 4 lựa chọn (KHÔNG ghi chữ cái A., B., C., D. ở đầu mỗi phương án trong mảng options): {"q":"...", "options":["Nội dung PA 1","Nội dung PA 2","Nội dung PA 3","Nội dung PA 4"], "ans":0, "topic":"Tên bài/chủ đề", "explain":"Giải thích ngắn"}
 - "part2": mảng ĐÚNG ${p2Cnt} câu trắc nghiệm Đúng/Sai: {"id":1, "group":"CHUNG", "stem":"Đoạn dẫn", "topic":"Tên bài/chủ đề", "items":[{"text":"Ý a","ans":true,"explain":"..."},{"text":"Ý b","ans":false,"explain":"..."},{"text":"Ý c","ans":true,"explain":"..."},{"text":"Ý d","ans":false,"explain":"..."}]}
 CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
@@ -4866,6 +5063,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
           part1: Array.isArray(res.parsed?.part1) ? res.parsed.part1 : [],
           part2: Array.isArray(res.parsed?.part2) ? res.parsed.part2 : []
         };
+        normalizeExamQuestions(newExam);
         saveExamObjectToBank(newExam);
         loadExamIntoWorkspace(newExam);
         log(`🎉 Thành công! Đã lưu vào Kho Đề (mục Gemini AI) và nạp vào Phòng Thi.`);
@@ -5194,7 +5392,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
               spacing: { before: 55, after: 20, line: 240 },
               children: [
                 new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
-                new TextRun({ text: cleanDocxText(q.q), font: DOCX_FONT, size: 22 })
+                new TextRun({ text: stripQuestionPrefix(q.q), font: DOCX_FONT, size: 22 })
               ]
             }));
             pushSmartOptionsToDocx(children, q.options, q.ans, false, 22);
@@ -5215,7 +5413,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
               spacing: { before: 55, after: 20, line: 240 },
               children: [
                 new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
-                new TextRun({ text: cleanDocxText(q.stem), font: DOCX_FONT, size: 22 })
+                new TextRun({ text: stripQuestionPrefix(q.stem), font: DOCX_FONT, size: 22 })
               ]
             }));
             (q.items || []).forEach((it, si) => {
@@ -5225,7 +5423,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
                 indent: { left: 220 },
                 children: [
                   new TextRun({ text: `${subs[si]}) `, bold: true, font: DOCX_FONT, size: 22 }),
-                  new TextRun({ text: cleanDocxText(it.text), font: DOCX_FONT, size: 22 })
+                  new TextRun({ text: stripSubItemPrefix(it.text), font: DOCX_FONT, size: 22 })
                 ]
               }));
             });
@@ -5292,7 +5490,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
             spacing: { before: 55, after: 20, line: 240 },
             children: [
               new TextRun({ text: `Câu ${idx + 1}. `, bold: true, font: DOCX_FONT, size: 22 }),
-              new TextRun({ text: cleanDocxText(q.q), font: DOCX_FONT, size: 22 })
+              new TextRun({ text: stripQuestionPrefix(q.q), font: DOCX_FONT, size: 22 })
             ]
           }));
           pushSmartOptionsToDocx(children, q.options, q.ans, true, 22);
@@ -5304,7 +5502,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
             spacing: { before: 70, after: 20, line: 240 },
             children: [
               new TextRun({ text: `Câu ${num}. `, bold: true, font: DOCX_FONT, size: 22 }),
-              new TextRun({ text: cleanDocxText(q.stem), font: DOCX_FONT, size: 22 })
+              new TextRun({ text: stripQuestionPrefix(q.stem), font: DOCX_FONT, size: 22 })
             ]
           }));
           (q.items || []).forEach((it, si) => {
@@ -5320,7 +5518,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
                   font: DOCX_FONT,
                   size: 22
                 }),
-                new TextRun({ text: ` ${cleanDocxText(it.text)}`, font: DOCX_FONT, size: 22 })
+                new TextRun({ text: ` ${stripSubItemPrefix(it.text)}`, font: DOCX_FONT, size: 22 })
               ]
             }));
           });
