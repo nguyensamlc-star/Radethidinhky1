@@ -486,46 +486,56 @@
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span class="text-slate-500 font-semibold">Chia nhanh:</span>
-                <button type="button" onclick="applyPeriodicScoreSplit(3, 4, 3)" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold border border-amber-300">3 – 4 – 3</button>
-                <button type="button" onclick="applyPeriodicScoreSplit(4, 3, 3)" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300">4 – 3 – 3</button>
-                <button type="button" onclick="applyPeriodicScoreSplit(6, 4, 0)" class="px-2 py-0.5 rounded-md bg-teal-100 hover:bg-teal-200 text-teal-950 font-bold border border-teal-300">6 – 4 – 0 (100% TN)</button>
-                <button type="button" onclick="applyPeriodicScoreSplit(0, 0, 10)" class="px-2 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold border border-rose-300">0 – 0 – 10 (100% TL / Văn)</button>
+                <button type="button" onclick="applyPeriodicScoreSplit(3, 2, 2, 3)" class="px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold border border-emerald-300">3 – 2 – 2 – 3 (Sinh 4 phần)</button>
+                <button type="button" onclick="applyPeriodicScoreSplit(3, 4, 0, 3)" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold border border-amber-300">3 – 4 – 3</button>
+                <button type="button" onclick="applyPeriodicScoreSplit(6, 4, 0, 0)" class="px-2 py-0.5 rounded-md bg-teal-100 hover:bg-teal-200 text-teal-950 font-bold border border-teal-300">6 – 4 – 0 (100% TN)</button>
+                <button type="button" onclick="applyPeriodicScoreSplit(0, 0, 0, 10)" class="px-2 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold border border-rose-300">0 – 0 – 10 (100% TL)</button>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
-              <div class="bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-center">
+              <div class="bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
                 <div>
-                  <div class="text-[11px] font-extrabold text-teal-900">Phần I: TN nhiều LC</div>
+                  <div class="text-[11px] font-extrabold text-teal-900">TN Nhiều LC</div>
                   <div class="text-[10px] text-teal-700" id="perPart1UnitHint">0,25 đ / câu</div>
                 </div>
                 <div class="flex items-center gap-1">
-                  <input type="number" id="perPart1Pts" value="3" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-16 text-center border-2 border-teal-500 rounded-lg py-1 font-extrabold text-sm bg-white text-teal-950" />
+                  <input type="number" id="perPart1Pts" value="3" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-14 text-center border-2 border-teal-500 rounded-lg py-1 font-extrabold text-xs bg-white text-teal-950" />
                   <span class="text-xs font-bold text-teal-800">đ</span>
                 </div>
               </div>
-              <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
                 <div>
-                  <div class="text-[11px] font-extrabold text-indigo-900">Phần II: TN Đúng - Sai</div>
-                  <div class="text-[10px] text-indigo-700" id="perPart2UnitHint">0,25 đ / lệnh hỏi</div>
+                  <div class="text-[11px] font-extrabold text-indigo-900">TN Đúng - Sai</div>
+                  <div class="text-[10px] text-indigo-700" id="perPart2UnitHint">0,25 đ / ý</div>
                 </div>
                 <div class="flex items-center gap-1">
-                  <input type="number" id="perPart2Pts" value="4" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-16 text-center border-2 border-indigo-500 rounded-lg py-1 font-extrabold text-sm bg-white text-indigo-950" />
+                  <input type="number" id="perPart2Pts" value="4" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-14 text-center border-2 border-indigo-500 rounded-lg py-1 font-extrabold text-xs bg-white text-indigo-950" />
                   <span class="text-xs font-bold text-indigo-800">đ</span>
                 </div>
               </div>
-              <div id="perPart3PtsBox" class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div class="bg-purple-50 border border-purple-300 rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
                 <div>
-                  <div class="text-[11px] font-extrabold text-amber-950">Phần III: Tự luận / TLN</div>
+                  <div class="text-[11px] font-extrabold text-purple-950">TN Trả lời ngắn</div>
+                  <div class="text-[10px] text-purple-700" id="perPartShortUnitHint">0 câu</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="perPartShortPts" value="0" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-14 text-center border-2 border-purple-500 rounded-lg py-1 font-extrabold text-xs bg-white text-purple-950" />
+                  <span class="text-xs font-bold text-purple-900">đ</span>
+                </div>
+              </div>
+              <div id="perPart3PtsBox" class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
+                <div>
+                  <div class="text-[11px] font-extrabold text-amber-950">Tự luận</div>
                   <div class="text-[10px] text-amber-800" id="perPart3UnitHint">1,0 đ / câu</div>
                 </div>
                 <div class="flex items-center gap-1">
-                  <input type="number" id="perPart3Pts" value="3" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-16 text-center border-2 border-amber-500 rounded-lg py-1 font-extrabold text-sm bg-white text-amber-950" />
+                  <input type="number" id="perPart3Pts" value="3" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-14 text-center border-2 border-amber-500 rounded-lg py-1 font-extrabold text-xs bg-white text-amber-950" />
                   <span class="text-xs font-bold text-amber-900">đ</span>
                 </div>
               </div>
-              <div id="perScoreTotalBadge" class="rounded-xl px-3 py-2.5 bg-emerald-50 border border-emerald-300 text-center">
+              <div id="perScoreTotalBadge" class="rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-300 text-center">
                 <div class="text-[10px] uppercase font-bold text-emerald-700">Tổng thang điểm</div>
-                <div class="text-base font-extrabold text-emerald-900 font-mono">10,00 / 10 đ</div>
+                <div class="text-sm font-extrabold text-emerald-900 font-mono">10,00 / 10 đ</div>
               </div>
             </div>
           </div>
@@ -1375,7 +1385,7 @@
       },
       {
         id: "sinh", name: "Sinh học", shortName: "Sinh học", icon: "fa-dna",
-        defaultTeam: "TỔ: KHOA HỌC TỰ NHIÊN (LÍ - HÓA - SINH)", defaultDuration: 50, defaultSplit: [4.5, 4, 1.5],
+        defaultTeam: "TỔ CHUYÊN MÔN: KHTN – GDTC & QPAN", defaultDuration: 45, defaultSplit: [3, 2, 2, 3],
         curriculum: {
           "12": [
             { topic: "Phần 5. Di truyền học", lessons: ["Bài 1: DNA và cơ chế tái bản DNA", "Bài 2: Gene, quá trình truyền đạt thông tin di truyền và hệ gene", "Bài 3: Điều hòa biểu hiện gene", "Bài 4: Đột biến gene", "Bài 5: Nhiễm sắc thể và đột biến nhiễm sắc thể", "Bài 7: Cấu trúc di truyền của quần thể", "Bài 8: Các quy luật di truyền của Mendel", "Bài 9: Mở rộng học thuyết Mendel", "Bài 10: Di truyền giới tính và di truyền liên kết với giới tính", "Bài 11: Liên kết gene và hoán vị gene", "Bài 13: Di truyền học người và di truyền y học"] },
@@ -1616,6 +1626,7 @@
       grade: "12",
       part1Pts: 3,
       part2Pts: 4,
+      partShortPts: 0,
       part3Pts: 3,
       rows: [],
       generatedPackage: null,
@@ -1834,9 +1845,17 @@
 
       // Apply default score split for subject
       const split = subj.defaultSplit || [3, 4, 3];
-      periodicState.part1Pts = split[0];
-      periodicState.part2Pts = split[1];
-      periodicState.part3Pts = split[2];
+      if (split.length === 4) {
+        periodicState.part1Pts = split[0];
+        periodicState.part2Pts = split[1];
+        periodicState.partShortPts = split[2];
+        periodicState.part3Pts = split[3];
+      } else {
+        periodicState.part1Pts = split[0];
+        periodicState.part2Pts = split[1];
+        periodicState.partShortPts = 0;
+        periodicState.part3Pts = split[2];
+      }
       syncPartScoreInputsUI();
 
       if (resetRows || periodicState.rows.length === 0) {
@@ -2240,9 +2259,10 @@
         lesson: customLabels.lesson || "Đơn vị kiến thức/kĩ năng",
         evalHeader: customLabels.evalHeader || "Mức độ đánh giá",
         specReq: customLabels.specReq || "Mức độ kiến thức, kĩ năng cần kiểm tra, đánh giá",
-        mcq: customLabels.mcq || "TNKQ nhiều LC",
-        tf: customLabels.tf || "TNKQ đúng - sai",
-        tl: customLabels.tl || "TL",
+        mcq: customLabels.mcq || "TN nhiều lựa chọn",
+        tf: customLabels.tf || "TN Đúng/Sai",
+        sa: customLabels.sa || "TN trả lời ngắn",
+        tl: customLabels.tl || "Tự luận",
         total: customLabels.total || "Tổng",
         pct: customLabels.pct || "Tỷ lệ % điểm",
         lvl1: customLabels.lvl1 || "Biết",
@@ -2306,36 +2326,41 @@
       const gradeM = fullText.match(/(?:LỚP|MÔN\s*[:\-]?\s*[^\n\r]{1,28}?)\s*(10|11|12)\b/i);
       if (gradeM) metaFound.grade = gradeM[1];
 
-      const isSummaryOrFooterText = (txt) => /^(tổng(\s*số)?|t[ỉỷ]\s*lệ|duyệt|kt\.\s*hiệu|phó\s*hiệu|người\s*lập|tổ\s*trưởng)/i.test(String(txt || "").trim());
+      const isSummaryOrFooterText = (txt) => /^(tổng(\s*số)?|điểm|t[ỉỷ]\s*lệ|duyệt|kt\.\s*hiệu|phó\s*hiệu|người\s*lập|tổ\s*trưởng|nhận\s*thức|năng\s*lực)/i.test(String(txt || "").trim());
+      const isLvlToken = (t) => /^(B|H|Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD)$/i.test(String(t || "").trim());
 
-      // 1. Trích xuất Bảng Đặc Tả (hỗ trợ cả tên bài không có chữ "Bài 1:")
+      // 1. Trích xuất Bảng Đặc Tả (hỗ trợ cả các bảng tách 3 hàng Nhận biết / Thông hiểu / Vận dụng với rowSpan gộp tên bài)
       const specMap = {};
       const specTable = tables.find(t => /Mức độ kiến thức|Yêu cầu cần đạt/i.test(t.textContent || "")) || (tplType === "spec" ? tables[0] : null);
       if (specTable) {
         const sGrid = htmlTableToGrid(specTable);
-        // Tìm vị trí cột "Yêu cầu cần đạt" / "Mức độ kiến thức"
         let reqColIdx = -1;
         let specHdrEnd = 0;
-        for (let r = 0; r < Math.min(5, sGrid.length); r++) {
+        for (let r = 0; r < Math.min(6, sGrid.length); r++) {
           const ci = sGrid[r].findIndex(c => /Yêu cầu cần đạt|Mức độ kiến thức/i.test(c?.text || ""));
-          if (ci >= 0) { reqColIdx = ci; }
-          const lvlCnt = sGrid[r].filter(c => /^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD|TN|TL)$/i.test((c?.text || "").trim())).length;
+          if (ci >= 0) reqColIdx = ci;
+          const lvlCnt = sGrid[r].filter(c => isLvlToken(c?.text) || /^(TN|TL|\d+\s*(câu|ý))$/i.test((c?.text || "").trim())).length;
           if (lvlCnt >= 4) specHdrEnd = Math.max(specHdrEnd, r);
         }
         const lessonCol = reqColIdx >= 1 ? reqColIdx - 1 : 2;
+        let lastLessonTxt = "";
         for (let r = Math.max(1, specHdrEnd + 1); r < sGrid.length; r++) {
           const row = sGrid[r];
           const texts = row.map(c => (c ? c.text : ""));
           const joined = texts.join(" ").trim();
           if (!joined || isSummaryOrFooterText(joined)) continue;
-          const lessonTxt = (texts[lessonCol] || "").trim();
+          const rawL = (texts[lessonCol] || "").replace(/\s+/g, " ").trim();
+          if (rawL && !isSummaryOrFooterText(rawL) && !/^\d+$/.test(rawL)) {
+            lastLessonTxt = rawL;
+          }
           const reqTxt = (reqColIdx >= 0 ? texts[reqColIdx] : texts[lessonCol + 1] || "").trim();
-          if (lessonTxt && reqTxt && reqTxt.length > 6 && !isSummaryOrFooterText(lessonTxt)) {
-            const normKey = normalizeLessonKey(lessonTxt);
-            specMap[normKey] = reqTxt;
-            specMap[lessonTxt.toLowerCase().trim()] = reqTxt;
-            const keyNum = (lessonTxt.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
-            if (keyNum) specMap[`bai_${keyNum}`] = reqTxt;
+          if (lastLessonTxt && reqTxt && reqTxt.length > 6) {
+            const normKey = normalizeLessonKey(lastLessonTxt);
+            specMap[normKey] = specMap[normKey] ? (specMap[normKey] + "\n" + reqTxt) : reqTxt;
+            const lowKey = lastLessonTxt.toLowerCase().trim();
+            specMap[lowKey] = specMap[normKey];
+            const keyNum = (lastLessonTxt.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
+            if (keyNum) specMap[`bai_${keyNum}`] = specMap[normKey];
           }
         }
       }
@@ -2344,25 +2369,26 @@
         return { metaFound, specMap, rows: [], labels: null, scoreSplit: null };
       }
 
-      // 2. Trích xuất Bảng Ma Trận (hỗ trợ cả tiêu đề 3 hàng và 4 hàng, cả tên bài không có "Bài X")
+      // 2. Trích xuất Bảng Ma Trận (hỗ trợ 3 phần hoặc 4 phần có TN Trả lời ngắn, nhận cả B | H | VD)
       const matrixTable = tables.find(t => /Mức độ đánh giá|Tỷ lệ %|Tỉ lệ %/i.test(t.textContent || "")) || tables[0];
       if (!matrixTable) return { metaFound, specMap, rows: [], labels: null, scoreSplit: null };
 
       const grid = htmlTableToGrid(matrixTable);
       const tableText = matrixTable.textContent || "";
       const hasEssay = /\bTL\b|Tự\s*luận/i.test(tableText);
+      const hasShort = /trả\s*lời\s*ngắn/i.test(tableText);
 
       const labels = {
-        stt: "Stt", topic: "Chủ đề", lesson: "Nội dung/đơn vị kiến thức",
+        stt: "TT", topic: "Chủ đề", lesson: "Nội dung/đơn vị kiến thức",
         evalHeader: "Mức độ đánh giá", specReq: "Yêu cầu cần đạt",
-        mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "Tự luận",
+        mcq: "TN nhiều lựa chọn", tf: "TN Đúng/Sai", sa: "TN trả lời ngắn", tl: "Tự luận",
         total: "Tổng", pct: "Tỉ lệ % điểm",
         lvl1: "Biết", lvl2: "Hiểu", lvl3: "Vận dụng"
       };
 
       let levelRowIdx = -1;
       for (let r = 0; r < Math.min(6, grid.length); r++) {
-        const cnt = grid[r].filter(c => /^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD)$/i.test((c?.text || "").trim())).length;
+        const cnt = grid[r].filter(c => isLvlToken(c?.text)).length;
         if (cnt >= 6) { levelRowIdx = r; break; }
       }
 
@@ -2379,11 +2405,12 @@
           else if (/Mức độ đánh giá/i.test(txt)) labels.evalHeader = txt;
           else if (/nhiều\s*(LC|lựa chọn)/i.test(txt)) labels.mcq = txt;
           else if (/đúng\s*[-–\/]\s*sai/i.test(txt)) labels.tf = txt;
+          else if (/trả\s*lời\s*ngắn/i.test(txt)) labels.sa = txt;
           else if (/^TL$|^Tự\s*luận$/i.test(txt)) labels.tl = txt;
           else if (/^Tổng$/i.test(txt)) labels.total = txt;
           else if (/T[ỷỉ]\s*lệ\s*%/i.test(txt)) labels.pct = txt;
-          else if (/^(Biết|Nhận biết)$/i.test(txt)) labels.lvl1 = txt;
-          else if (/^(Hiểu|Thông hiểu)$/i.test(txt)) labels.lvl2 = txt;
+          else if (/^(B|Biết|Nhận biết)$/i.test(txt)) labels.lvl1 = txt;
+          else if (/^(H|Hiểu|Thông hiểu)$/i.test(txt)) labels.lvl2 = txt;
           else if (/^(Vận dụng|VD)$/i.test(txt)) labels.lvl3 = txt;
         });
       });
@@ -2391,27 +2418,33 @@
       let colMap = null;
       if (levelRowIdx >= 0) {
         const lvlCols = [];
-        grid[levelRowIdx].forEach((c, ci) => {
-          const t = (c?.text || "").trim();
-          if (/^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD)$/i.test(t)) lvlCols.push(ci);
-        });
-        // Nếu có cả Trả lời ngắn (15 cột mức độ = 12 đánh giá + 3 tổng) hoặc 12 cột mức độ (9 đánh giá + 3 tổng)
-        if (lvlCols.length >= 15 && /Trả\s*lời\s*ngắn/i.test(tableText)) {
+        grid[levelRowIdx].forEach((c, ci) => { if (isLvlToken(c?.text)) lvlCols.push(ci); });
+        if (hasShort && hasEssay && lvlCols.length >= 12) {
           colMap = {
             mcq_nb: lvlCols[0], mcq_th: lvlCols[1], mcq_vd: lvlCols[2],
             tf_nb: lvlCols[3], tf_th: lvlCols[4], tf_vd: lvlCols[5],
+            sa_nb: lvlCols[6], sa_th: lvlCols[7], sa_vd: lvlCols[8],
             tl_nb: lvlCols[9], tl_th: lvlCols[10], tl_vd: lvlCols[11]
+          };
+        } else if (hasShort && !hasEssay && lvlCols.length >= 9) {
+          colMap = {
+            mcq_nb: lvlCols[0], mcq_th: lvlCols[1], mcq_vd: lvlCols[2],
+            tf_nb: lvlCols[3], tf_th: lvlCols[4], tf_vd: lvlCols[5],
+            sa_nb: lvlCols[6], sa_th: lvlCols[7], sa_vd: lvlCols[8],
+            tl_nb: -1, tl_th: -1, tl_vd: -1
           };
         } else if (hasEssay && lvlCols.length >= 9) {
           colMap = {
             mcq_nb: lvlCols[0], mcq_th: lvlCols[1], mcq_vd: lvlCols[2],
             tf_nb: lvlCols[3], tf_th: lvlCols[4], tf_vd: lvlCols[5],
+            sa_nb: -1, sa_th: -1, sa_vd: -1,
             tl_nb: lvlCols[6], tl_th: lvlCols[7], tl_vd: lvlCols[8]
           };
         } else if (!hasEssay && lvlCols.length >= 6) {
           colMap = {
             mcq_nb: lvlCols[0], mcq_th: lvlCols[1], mcq_vd: lvlCols[2],
             tf_nb: lvlCols[3], tf_th: lvlCols[4], tf_vd: lvlCols[5],
+            sa_nb: -1, sa_th: -1, sa_vd: -1,
             tl_nb: -1, tl_th: -1, tl_vd: -1
           };
         }
@@ -2435,23 +2468,26 @@
         const joined = texts.join(" ").trim();
         if (!joined) continue;
 
-        // Trích xuất chia điểm từ hàng "Tổng số điểm" (VD: 3,0 | 4,0 | 3,0) hoặc "Tỉ lệ %" (VD: 30 | 40 | 30)
         if (/Tổng\s*số\s*điểm/i.test(joined)) {
           const nums = texts.filter(t => /^\d+(?:[.,]\d+)?$/.test(t.trim())).map(x => parseFloat(x.replace(",", ".")));
-          if (hasEssay && nums.length >= 3 && Math.abs((nums[0] + nums[1] + nums[2]) - 10) <= 0.5) {
-            scoreSplit = [nums[0], nums[1], nums[2]];
+          if (hasShort && hasEssay && nums.length >= 4 && Math.abs((nums[0] + nums[1] + nums[2] + nums[3]) - 10) <= 0.5) {
+            scoreSplit = [nums[0], nums[1], nums[2], nums[3]];
+          } else if (hasEssay && nums.length >= 3 && Math.abs((nums[0] + nums[1] + nums[2]) - 10) <= 0.5) {
+            scoreSplit = [nums[0], nums[1], 0, nums[2]];
           } else if (!hasEssay && nums.length >= 2 && Math.abs((nums[0] + nums[1]) - 10) <= 0.5) {
-            scoreSplit = [nums[0], nums[1], 0];
+            scoreSplit = [nums[0], nums[1], 0, 0];
           }
           continue;
         }
         if (/T[ỉỷ]\s*lệ/i.test(joined)) {
           if (!scoreSplit) {
             const nums = texts.filter(t => /^\d+(?:[.,]\d+)?$/.test(t.trim())).map(x => parseFloat(x.replace(",", ".")));
-            if (hasEssay && nums.length >= 3 && Math.abs((nums[0] + nums[1] + nums[2]) - 100) <= 1.5) {
-              scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), +(nums[2] / 10).toFixed(2)];
+            if (hasShort && hasEssay && nums.length >= 4 && Math.abs((nums[0] + nums[1] + nums[2] + nums[3]) - 100) <= 1.5) {
+              scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), +(nums[2] / 10).toFixed(2), +(nums[3] / 10).toFixed(2)];
+            } else if (hasEssay && nums.length >= 3 && Math.abs((nums[0] + nums[1] + nums[2]) - 100) <= 1.5) {
+              scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), 0, +(nums[2] / 10).toFixed(2)];
             } else if (!hasEssay && nums.length >= 2 && Math.abs((nums[0] + nums[1]) - 100) <= 1.5) {
-              scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), 0];
+              scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), 0, 0];
             }
           }
           continue;
@@ -2466,22 +2502,30 @@
         const rawLesson = (texts[lessonColIdx] || "").replace(/\s+/g, " ").trim();
         if (!rawLesson || /^\d+(?:[.,]\d+)?%?$/.test(rawLesson) || isSummaryOrFooterText(rawLesson)) continue;
 
-        let mcq_nb = 0, mcq_th = 0, mcq_vd = 0, tf_nb = 0, tf_th = 0, tf_vd = 0, tl_nb = 0, tl_th = 0, tl_vd = 0;
+        const cleanLessonForMatch = rawLesson.replace(/\(\s*\d+\s*tiết\s*\)/gi, "").trim();
+
+        let mcq_nb = 0, mcq_th = 0, mcq_vd = 0, tf_nb = 0, tf_th = 0, tf_vd = 0, sa_nb = 0, sa_th = 0, sa_vd = 0, tl_nb = 0, tl_th = 0, tl_vd = 0;
         if (colMap) {
           const getVal = (ci) => (ci >= 0 && row[ci]) ? toInt(row[ci].text) : 0;
           mcq_nb = getVal(colMap.mcq_nb); mcq_th = getVal(colMap.mcq_th); mcq_vd = getVal(colMap.mcq_vd);
           tf_nb = getVal(colMap.tf_nb); tf_th = getVal(colMap.tf_th); tf_vd = getVal(colMap.tf_vd);
+          sa_nb = getVal(colMap.sa_nb); sa_th = getVal(colMap.sa_th); sa_vd = getVal(colMap.sa_vd);
           tl_nb = getVal(colMap.tl_nb); tl_th = getVal(colMap.tl_th); tl_vd = getVal(colMap.tl_vd);
         } else {
           const after = texts.slice(lessonColIdx + 1);
           mcq_nb = toInt(after[0]); mcq_th = toInt(after[1]); mcq_vd = toInt(after[2]);
           tf_nb = toInt(after[3]); tf_th = toInt(after[4]); tf_vd = toInt(after[5]);
-          if (hasEssay) { tl_nb = toInt(after[6]); tl_th = toInt(after[7]); tl_vd = toInt(after[8]); }
+          if (hasShort) {
+            sa_nb = toInt(after[6]); sa_th = toInt(after[7]); sa_vd = toInt(after[8]);
+            if (hasEssay) { tl_nb = toInt(after[9]); tl_th = toInt(after[10]); tl_vd = toInt(after[11]); }
+          } else if (hasEssay) {
+            tl_nb = toInt(after[6]); tl_th = toInt(after[7]); tl_vd = toInt(after[8]);
+          }
         }
 
-        const normKey = normalizeLessonKey(rawLesson);
+        const normKey = normalizeLessonKey(cleanLessonForMatch);
         const keyNum = (rawLesson.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
-        const customSpec = specMap[normKey] || specMap[rawLesson.toLowerCase()] || (keyNum && specMap[`bai_${keyNum}`]) || "";
+        const customSpec = specMap[normKey] || specMap[cleanLessonForMatch.toLowerCase()] || specMap[rawLesson.toLowerCase()] || (keyNum && specMap[`bai_${keyNum}`]) || "";
 
         rowsOut.push({
           grade: metaFound.grade || periodicState.grade,
@@ -2490,11 +2534,12 @@
           customSpec,
           mcq_nb, mcq_th, mcq_vd,
           tf_nb, tf_th, tf_vd,
+          sa_nb, sa_th, sa_vd,
           tl_nb, tl_th, tl_vd
         });
       }
 
-      return { metaFound, specMap, rows: rowsOut, labels, hasEssay, scoreSplit };
+      return { metaFound, specMap, rows: rowsOut, labels, hasEssay, hasShort, scoreSplit };
     }
 
     async function handleSubjectTemplateUpload(event, tplType) {
@@ -2529,12 +2574,20 @@
             if (parsed.metaFound.examTitle) document.getElementById("perExamTitleInput").value = parsed.metaFound.examTitle;
             if (parsed.metaFound.duration) document.getElementById("perDuration").value = parsed.metaFound.duration;
             if (parsed.scoreSplit) {
-              periodicState.part1Pts = parsed.scoreSplit[0];
-              periodicState.part2Pts = parsed.scoreSplit[1];
-              periodicState.part3Pts = parsed.scoreSplit[2];
+              if (parsed.scoreSplit.length === 4) {
+                periodicState.part1Pts = parsed.scoreSplit[0];
+                periodicState.part2Pts = parsed.scoreSplit[1];
+                periodicState.partShortPts = parsed.scoreSplit[2];
+                periodicState.part3Pts = parsed.scoreSplit[3];
+              } else {
+                periodicState.part1Pts = parsed.scoreSplit[0];
+                periodicState.part2Pts = parsed.scoreSplit[1];
+                periodicState.partShortPts = 0;
+                periodicState.part3Pts = parsed.scoreSplit[2];
+              }
               syncPartScoreInputsUI();
             } else if (parsed.hasEssay === false) {
-              periodicState.part1Pts = 6; periodicState.part2Pts = 4; periodicState.part3Pts = 0;
+              periodicState.part1Pts = 6; periodicState.part2Pts = 4; periodicState.partShortPts = 0; periodicState.part3Pts = 0;
               syncPartScoreInputsUI();
             }
             if (parsed.rows.length > 0) {
@@ -2619,15 +2672,19 @@
     function syncPartScoreInputsUI() {
       const i1 = document.getElementById("perPart1Pts");
       const i2 = document.getElementById("perPart2Pts");
+      const iS = document.getElementById("perPartShortPts");
       const i3 = document.getElementById("perPart3Pts");
       if (i1) i1.value = periodicState.part1Pts;
       if (i2) i2.value = periodicState.part2Pts;
+      if (iS) iS.value = periodicState.partShortPts || 0;
       if (i3) i3.value = periodicState.part3Pts;
     }
 
-    function applyPeriodicScoreSplit(p1, p2, p3) {
+    function applyPeriodicScoreSplit(p1, p2, pShort, p3) {
+      if (p3 === undefined) { p3 = pShort; pShort = 0; }
       periodicState.part1Pts = p1;
       periodicState.part2Pts = p2;
+      periodicState.partShortPts = pShort || 0;
       periodicState.part3Pts = p3;
       syncPartScoreInputsUI();
       renderPeriodicMatrixBuilder();
@@ -2636,6 +2693,7 @@
     function onPeriodicPartScoreChange() {
       periodicState.part1Pts = Math.max(0, Math.min(10, parseFloat(document.getElementById("perPart1Pts").value) || 0));
       periodicState.part2Pts = Math.max(0, Math.min(10, parseFloat(document.getElementById("perPart2Pts").value) || 0));
+      periodicState.partShortPts = Math.max(0, Math.min(10, parseFloat(document.getElementById("perPartShortPts")?.value) || 0));
       periodicState.part3Pts = Math.max(0, Math.min(10, parseFloat(document.getElementById("perPart3Pts").value) || 0));
       renderPeriodicMatrixBuilder();
     }
@@ -2738,37 +2796,57 @@
       const picks = flat.slice(0, Math.min(4, flat.length));
       const isVan = state.activeSubjectId === "van";
       const isAnh = state.activeSubjectId === "anh";
+      const isSinh = state.activeSubjectId === "sinh";
 
       if (isVan) {
-        periodicState.part1Pts = 0; periodicState.part2Pts = 0; periodicState.part3Pts = 10;
+        periodicState.part1Pts = 0; periodicState.part2Pts = 0; periodicState.partShortPts = 0; periodicState.part3Pts = 10;
         periodicState.rows = picks.slice(0, 2).map((p, i) => ({
           grade: periodicState.grade, topic: p.topic, lesson: p.lesson,
           mcq_nb: 0, mcq_th: 0, mcq_vd: 0,
           tf_nb: 0, tf_th: 0, tf_vd: 0,
+          sa_nb: 0, sa_th: 0, sa_vd: 0,
           tl_nb: i === 0 ? 2 : 0, tl_th: i === 0 ? 2 : 0, tl_vd: i === 0 ? 1 : 1
         }));
+      } else if (isSinh) {
+        // Chuẩn cấu trúc đề Kiểm tra định kì Sinh học THPT (45 phút - 4 phần: 3đ nhiều LC + 2đ Đ/S + 2đ TLN + 3đ Tự luận)
+        periodicState.part1Pts = 3; periodicState.part2Pts = 2; periodicState.partShortPts = 2; periodicState.part3Pts = 3;
+        document.getElementById("perDuration").value = 45;
+        const p0 = picks[0] || { topic: "Chủ đề 1", lesson: "Bài 1" };
+        const p1 = picks[1] || p0;
+        const p2 = picks[2] || p1;
+        const p3 = picks[3] || p2;
+        periodicState.rows = [
+          { grade: periodicState.grade, topic: p0.topic, lesson: p0.lesson, mcq_nb: 2, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: p1.topic, lesson: p1.lesson, mcq_nb: 3, mcq_th: 0, mcq_vd: 1, tf_nb: 1, tf_th: 2, tf_vd: 1, sa_nb: 0, sa_th: 0, sa_vd: 1, tl_nb: 1, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: p2.topic, lesson: p2.lesson, mcq_nb: 1, mcq_th: 0, mcq_vd: 1, tf_nb: 1, tf_th: 2, tf_vd: 1, sa_nb: 1, sa_th: 1, sa_vd: 0, tl_nb: 0, tl_th: 1, tl_vd: 0 },
+          { grade: periodicState.grade, topic: p3.topic, lesson: p3.lesson, mcq_nb: 2, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 1, tl_nb: 0, tl_th: 0, tl_vd: 1 }
+        ];
       } else if (isAnh) {
-        // Chuẩn cấu trúc đề Kiểm tra định kì Tiếng Anh THPT (Global Success - 60 phút: 7đ TN + 3đ Tự luận)
-        periodicState.part1Pts = 7; periodicState.part2Pts = 0; periodicState.part3Pts = 3;
+        periodicState.part1Pts = 7; periodicState.part2Pts = 0; periodicState.partShortPts = 0; periodicState.part3Pts = 3;
         document.getElementById("perDuration").value = 60;
         periodicState.rows = [
-          { grade: periodicState.grade, topic: "1. LISTENING (2,0 điểm)", lesson: "Part 1: Nghe chọn True / False (5 câu)", customSpec: "- Nghe lấy thông tin chi tiết, xác định câu đúng (TRUE) / sai (FALSE).", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
-          { grade: periodicState.grade, topic: "1. LISTENING (2,0 điểm)", lesson: "Part 2: Nghe chọn đáp án A, B, C, D (5 câu)", customSpec: "- Nghe hiểu nội dung chính và thông tin chi tiết đoạn hội thoại/độc thoại để chọn A, B, C, D.", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
-          { grade: periodicState.grade, topic: "2. USE OF LANGUAGE (2,0 điểm)", lesson: "Vocabulary (Từ vựng theo chủ đề Global Success)", customSpec: "- Hiểu và phân biệt các từ vựng, cụm từ cố định theo chủ điểm đã học.", mcq_nb: 2, mcq_th: 3, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
-          { grade: periodicState.grade, topic: "2. USE OF LANGUAGE (2,0 điểm)", lesson: "Lexico-Grammar (Ngữ pháp trọng tâm)", customSpec: "- Nhận biết và vận dụng đúng cấu trúc ngữ pháp, giới từ, từ loại, mệnh đề.", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
-          { grade: periodicState.grade, topic: "3. READING (3,0 điểm)", lesson: "Part 1: Cloze test (Quảng cáo / Tờ rơi ~120 từ)", customSpec: "- Đọc điền từ vào chỗ trống (liên kết văn bản, từ loại, ngữ pháp, từ vựng).", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
-          { grade: periodicState.grade, topic: "3. READING (3,0 điểm)", lesson: "Part 2: Reading comprehension (Đọc hiểu 10 câu)", customSpec: "- Xác định ý chính, từ đồng/trái nghĩa, từ quy chiếu, chi tiết NOT TRUE, suy luận, chèn câu [I]-[IV], paraphrase.", mcq_nb: 2, mcq_th: 6, mcq_vd: 2, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
-          { grade: periodicState.grade, topic: "4. WRITING (3,0 điểm)", lesson: "Part 1: Sentence Transformation (Viết lại câu)", customSpec: "- Viết lại câu không đổi nghĩa theo cấu trúc gợi ý.", mcq_nb: 0, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 2, tl_th: 1, tl_vd: 2 },
-          { grade: periodicState.grade, topic: "4. WRITING (3,0 điểm)", lesson: "Part 2: Write an opinion essay (~180 words)", customSpec: "- Viết bài luận ngắn nêu quan điểm khoảng 180 từ về chủ đề đã học.", mcq_nb: 0, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 1 }
+          { grade: periodicState.grade, topic: "1. LISTENING (2,0 điểm)", lesson: "Part 1: Nghe chọn True / False (5 câu)", customSpec: "- Nghe lấy thông tin chi tiết, xác định câu đúng (TRUE) / sai (FALSE).", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "1. LISTENING (2,0 điểm)", lesson: "Part 2: Nghe chọn đáp án A, B, C, D (5 câu)", customSpec: "- Nghe hiểu nội dung chính và thông tin chi tiết đoạn hội thoại/độc thoại để chọn A, B, C, D.", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "2. USE OF LANGUAGE (2,0 điểm)", lesson: "Vocabulary (Từ vựng theo chủ đề Global Success)", customSpec: "- Hiểu và phân biệt các từ vựng, cụm từ cố định theo chủ điểm đã học.", mcq_nb: 2, mcq_th: 3, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "2. USE OF LANGUAGE (2,0 điểm)", lesson: "Lexico-Grammar (Ngữ pháp trọng tâm)", customSpec: "- Nhận biết và vận dụng đúng cấu trúc ngữ pháp, giới từ, từ loại, mệnh đề.", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "3. READING (3,0 điểm)", lesson: "Part 1: Cloze test (Quảng cáo / Tờ rơi ~120 từ)", customSpec: "- Đọc điền từ vào chỗ trống (liên kết văn bản, từ loại, ngữ pháp, từ vựng).", mcq_nb: 3, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "3. READING (3,0 điểm)", lesson: "Part 2: Reading comprehension (Đọc hiểu 10 câu)", customSpec: "- Xác định ý chính, từ đồng/trái nghĩa, từ quy chiếu, chi tiết NOT TRUE, suy luận, chèn câu [I]-[IV], paraphrase.", mcq_nb: 2, mcq_th: 6, mcq_vd: 2, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { grade: periodicState.grade, topic: "4. WRITING (3,0 điểm)", lesson: "Part 1: Sentence Transformation (Viết lại câu)", customSpec: "- Viết lại câu không đổi nghĩa theo cấu trúc gợi ý.", mcq_nb: 0, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 2, tl_th: 1, tl_vd: 2 },
+          { grade: periodicState.grade, topic: "4. WRITING (3,0 điểm)", lesson: "Part 2: Write an opinion essay (~180 words)", customSpec: "- Viết bài luận ngắn nêu quan điểm khoảng 180 từ về chủ đề đã học.", mcq_nb: 0, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, sa_nb: 0, sa_th: 0, sa_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 1 }
         ];
       } else {
         const sp = getSubjectById(state.activeSubjectId).defaultSplit || [3, 4, 3];
-        periodicState.part1Pts = sp[0]; periodicState.part2Pts = sp[1]; periodicState.part3Pts = sp[2];
-        const hasTL = sp[2] > 0;
+        if (sp.length === 4) {
+          periodicState.part1Pts = sp[0]; periodicState.part2Pts = sp[1]; periodicState.partShortPts = sp[2]; periodicState.part3Pts = sp[3];
+        } else {
+          periodicState.part1Pts = sp[0]; periodicState.part2Pts = sp[1]; periodicState.partShortPts = 0; periodicState.part3Pts = sp[2];
+        }
+        const hasTL = periodicState.part3Pts > 0;
         periodicState.rows = picks.map((p, i) => ({
           grade: periodicState.grade, topic: p.topic, lesson: p.lesson,
           mcq_nb: 2, mcq_th: 1, mcq_vd: i === picks.length - 1 ? 1 : 0,
           tf_nb: i < 2 ? 2 : 0, tf_th: i < 2 ? 2 : 0, tf_vd: 0,
+          sa_nb: 0, sa_th: 0, sa_vd: 0,
           tl_nb: 0, tl_th: (hasTL && i === 0) ? 1 : 0, tl_vd: (hasTL && i === 1) ? 1 : 0
         }));
       }
@@ -2792,26 +2870,32 @@
     function computePeriodicTotals() {
       const part1Pts = Number(periodicState.part1Pts || 0);
       const part2Pts = Number(periodicState.part2Pts || 0);
+      const partShortPts = Number(periodicState.partShortPts || 0);
       const part3Pts = Number(periodicState.part3Pts || 0);
-      const scalePts = +(part1Pts + part2Pts + part3Pts).toFixed(2);
+      const scalePts = +(part1Pts + part2Pts + partShortPts + part3Pts).toFixed(2);
 
       let mcq_nb = 0, mcq_th = 0, mcq_vd = 0;
       let tf_nb = 0, tf_th = 0, tf_vd = 0;
+      let sa_nb = 0, sa_th = 0, sa_vd = 0;
       let tl_nb = 0, tl_th = 0, tl_vd = 0;
 
       periodicState.rows.forEach(r => {
         mcq_nb += Number(r.mcq_nb || 0); mcq_th += Number(r.mcq_th || 0); mcq_vd += Number(r.mcq_vd || 0);
         tf_nb += Number(r.tf_nb || 0); tf_th += Number(r.tf_th || 0); tf_vd += Number(r.tf_vd || 0);
+        sa_nb += Number(r.sa_nb || 0); sa_th += Number(r.sa_th || 0); sa_vd += Number(r.sa_vd || 0);
         tl_nb += Number(r.tl_nb || 0); tl_th += Number(r.tl_th || 0); tl_vd += Number(r.tl_vd || 0);
       });
 
       const mcq_total = mcq_nb + mcq_th + mcq_vd;
       const tf_total = tf_nb + tf_th + tf_vd;
+      const sa_total = sa_nb + sa_th + sa_vd;
       const tl_total = tl_nb + tl_th + tl_vd;
+      const hasShort = partShortPts > 0 || sa_total > 0 || state.activeSubjectId === "sinh";
       const hasEssay = part3Pts > 0 || tl_total > 0;
 
       const ptsPerMcq = mcq_total > 0 ? part1Pts / mcq_total : 0;
       const ptsPerTf = tf_total > 0 ? part2Pts / tf_total : 0;
+      const ptsPerSa = sa_total > 0 ? partShortPts / sa_total : 0;
       const ptsPerTl = tl_total > 0 ? part3Pts / tl_total : 0;
       const denom = scalePts > 0 ? scalePts : 10;
       const toPct = (v) => Math.round((v / denom) * 1000) / 10;
@@ -2819,28 +2903,32 @@
       const enrichedRows = periodicState.rows.map(r => {
         const r_mcq_nb = Number(r.mcq_nb || 0), r_mcq_th = Number(r.mcq_th || 0), r_mcq_vd = Number(r.mcq_vd || 0);
         const r_tf_nb = Number(r.tf_nb || 0), r_tf_th = Number(r.tf_th || 0), r_tf_vd = Number(r.tf_vd || 0);
+        const r_sa_nb = hasShort ? Number(r.sa_nb || 0) : 0;
+        const r_sa_th = hasShort ? Number(r.sa_th || 0) : 0;
+        const r_sa_vd = hasShort ? Number(r.sa_vd || 0) : 0;
         const r_tl_nb = hasEssay ? Number(r.tl_nb || 0) : 0;
         const r_tl_th = hasEssay ? Number(r.tl_th || 0) : 0;
         const r_tl_vd = hasEssay ? Number(r.tl_vd || 0) : 0;
 
-        const tot_nb = r_mcq_nb + r_tf_nb + r_tl_nb;
-        const tot_th = r_mcq_th + r_tf_th + r_tl_th;
-        const tot_vd = r_mcq_vd + r_tf_vd + r_tl_vd;
+        const tot_nb = r_mcq_nb + r_tf_nb + r_sa_nb + r_tl_nb;
+        const tot_th = r_mcq_th + r_tf_th + r_sa_th + r_tl_th;
+        const tot_vd = r_mcq_vd + r_tf_vd + r_sa_vd + r_tl_vd;
         const pts = +(
           (r_mcq_nb + r_mcq_th + r_mcq_vd) * ptsPerMcq +
           (r_tf_nb + r_tf_th + r_tf_vd) * ptsPerTf +
+          (r_sa_nb + r_sa_th + r_sa_vd) * ptsPerSa +
           (r_tl_nb + r_tl_th + r_tl_vd) * ptsPerTl
         ).toFixed(2);
         return {
           ...r,
           mcq_nb: r_mcq_nb, mcq_th: r_mcq_th, mcq_vd: r_mcq_vd,
           tf_nb: r_tf_nb, tf_th: r_tf_th, tf_vd: r_tf_vd,
+          sa_nb: r_sa_nb, sa_th: r_sa_th, sa_vd: r_sa_vd,
           tl_nb: r_tl_nb, tl_th: r_tl_th, tl_vd: r_tl_vd,
           tot_nb, tot_th, tot_vd, pts, rowPct: toPct(pts)
         };
       });
 
-      // Group consecutive rows with the same topic for Stt & Chủ đề rowSpan merging
       const topicGroups = [];
       enrichedRows.forEach((row, idx) => {
         const lastGrp = topicGroups[topicGroups.length - 1];
@@ -2868,30 +2956,37 @@
       const pct_tf_vd = toPct(tf_vd * ptsPerTf);
       const pct_tf_total = toPct(tf_total > 0 ? part2Pts : 0);
 
+      const pct_sa_nb = toPct(sa_nb * ptsPerSa);
+      const pct_sa_th = toPct(sa_th * ptsPerSa);
+      const pct_sa_vd = toPct(sa_vd * ptsPerSa);
+      const pct_sa_total = toPct(sa_total > 0 ? partShortPts : 0);
+
       const pct_tl_nb = toPct(tl_nb * ptsPerTl);
       const pct_tl_th = toPct(tl_th * ptsPerTl);
       const pct_tl_vd = toPct(tl_vd * ptsPerTl);
       const pct_tl_total = toPct(tl_total > 0 ? part3Pts : 0);
 
-      const pct_nb = +(pct_mcq_nb + pct_tf_nb + pct_tl_nb).toFixed(1);
-      const pct_th = +(pct_mcq_th + pct_tf_th + pct_tl_th).toFixed(1);
-      const pct_vd = +(pct_mcq_vd + pct_tf_vd + pct_tl_vd).toFixed(1);
+      const pct_nb = +(pct_mcq_nb + pct_tf_nb + pct_sa_nb + pct_tl_nb).toFixed(1);
+      const pct_th = +(pct_mcq_th + pct_tf_th + pct_sa_th + pct_tl_th).toFixed(1);
+      const pct_vd = +(pct_mcq_vd + pct_tf_vd + pct_sa_vd + pct_tl_vd).toFixed(1);
 
       return {
-        hasEssay, part1Pts, part2Pts, part3Pts, scalePts,
-        ptsPerMcq, ptsPerTf, ptsPerTl,
+        hasShort, hasEssay, part1Pts, part2Pts, partShortPts, part3Pts, scalePts,
+        ptsPerMcq, ptsPerTf, ptsPerSa, ptsPerTl,
         enrichedRows, topicGroups,
         mcq_nb, mcq_th, mcq_vd, mcq_total,
         tf_nb, tf_th, tf_vd, tf_total, tf_big_questions: Math.ceil(tf_total / 4),
+        sa_nb, sa_th, sa_vd, sa_total,
         tl_nb, tl_th, tl_vd, tl_total,
-        tot_nb: mcq_nb + tf_nb + tl_nb,
-        tot_th: mcq_th + tf_th + tl_th,
-        tot_vd: mcq_vd + tf_vd + tl_vd,
+        tot_nb: mcq_nb + tf_nb + sa_nb + tl_nb,
+        tot_th: mcq_th + tf_th + sa_th + tl_th,
+        tot_vd: mcq_vd + tf_vd + sa_vd + tl_vd,
         pct_mcq_nb, pct_mcq_th, pct_mcq_vd, pct_mcq_total,
         pct_tf_nb, pct_tf_th, pct_tf_vd, pct_tf_total,
+        pct_sa_nb, pct_sa_th, pct_sa_vd, pct_sa_total,
         pct_tl_nb, pct_tl_th, pct_tl_vd, pct_tl_total,
         pct_nb, pct_th, pct_vd,
-        grand_pts: +((mcq_total > 0 ? part1Pts : 0) + (tf_total > 0 ? part2Pts : 0) + (tl_total > 0 ? part3Pts : 0)).toFixed(2)
+        grand_pts: +((mcq_total > 0 ? part1Pts : 0) + (tf_total > 0 ? part2Pts : 0) + (sa_total > 0 ? partShortPts : 0) + (tl_total > 0 ? part3Pts : 0)).toFixed(2)
       };
     }
 
@@ -2904,39 +2999,45 @@
 
       const t = computePeriodicTotals();
       const fmt = (v) => String(+(v || 0).toFixed(2)).replace(".", ",");
+      const showSA = t.hasShort;
+      const totalCols = showSA ? 16 : 13;
 
       const u1 = document.getElementById("perPart1UnitHint");
       const u2 = document.getElementById("perPart2UnitHint");
+      const uS = document.getElementById("perPartShortUnitHint");
       const u3 = document.getElementById("perPart3UnitHint");
       const sb = document.getElementById("perScoreTotalBadge");
       if (u1) u1.textContent = t.mcq_total > 0 ? `${t.mcq_total} câu × ${fmt(t.ptsPerMcq)}đ` : "0 câu";
       if (u2) u2.textContent = t.tf_total > 0 ? `${t.tf_total} ý × ${fmt(t.ptsPerTf)}đ` : "0 ý";
+      if (uS) uS.textContent = t.sa_total > 0 ? `${t.sa_total} câu × ${fmt(t.ptsPerSa)}đ` : "0 câu";
       if (u3) u3.textContent = t.tl_total > 0 ? `${t.tl_total} câu × ${fmt(t.ptsPerTl)}đ` : "0 câu";
       if (sb) {
         const ok = Math.abs(t.scalePts - 10) < 0.01;
-        sb.className = ok ? "rounded-xl px-3 py-2.5 bg-emerald-50 border border-emerald-300 text-center" : "rounded-xl px-3 py-2.5 bg-rose-50 border border-rose-300 text-center";
-        sb.innerHTML = `<div class="text-[10px] uppercase font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">Tổng thang điểm</div><div class="text-base font-extrabold ${ok ? 'text-emerald-900' : 'text-rose-800'} font-mono">${fmt(t.scalePts)} / 10 đ</div>`;
+        sb.className = ok ? "rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-300 text-center" : "rounded-xl px-3 py-2 bg-rose-50 border border-rose-300 text-center";
+        sb.innerHTML = `<div class="text-[10px] uppercase font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">Tổng thang điểm</div><div class="text-sm font-extrabold ${ok ? 'text-emerald-900' : 'text-rose-800'} font-mono">${fmt(t.scalePts)} / 10 đ</div>`;
       }
 
       thead.innerHTML = `
         <tr class="bg-slate-800 text-white">
-          <th rowspan="2" class="py-2 px-1.5 border border-slate-600 w-8">TT</th>
-          <th rowspan="2" class="py-2 px-2 border border-slate-600 text-left min-w-[150px]">Bài học / Chủ đề</th>
+          <th rowspan="2" class="py-2 px-1 border border-slate-600 w-7">TT</th>
+          <th rowspan="2" class="py-2 px-2 border border-slate-600 text-left min-w-[140px]">Bài học / Chủ đề</th>
           <th colspan="3" class="py-1.5 px-1 border border-slate-600 bg-teal-900">TN Nhiều LC</th>
           <th colspan="3" class="py-1.5 px-1 border border-slate-600 bg-indigo-900">TN Đúng/Sai (ý)</th>
-          <th colspan="3" class="py-1.5 px-1 border border-slate-600 bg-amber-900">Tự luận / TLN</th>
-          <th rowspan="2" class="py-2 px-1.5 border border-slate-600 w-14">Điểm</th>
+          ${showSA ? `<th colspan="3" class="py-1.5 px-1 border border-slate-600 bg-purple-900">TN Trả lời ngắn</th>` : ""}
+          <th colspan="3" class="py-1.5 px-1 border border-slate-600 bg-amber-900">Tự luận</th>
+          <th rowspan="2" class="py-2 px-1 border border-slate-600 w-12">Điểm</th>
           <th rowspan="2" class="py-2 px-1 border border-slate-600 w-7">Xóa</th>
         </tr>
         <tr class="bg-slate-700 text-white text-[11px]">
-          <th class="py-1 border border-slate-600 bg-teal-800">NB</th><th class="py-1 border border-slate-600 bg-teal-800">TH</th><th class="py-1 border border-slate-600 bg-teal-800">VD</th>
-          <th class="py-1 border border-slate-600 bg-indigo-800">NB</th><th class="py-1 border border-slate-600 bg-indigo-800">TH</th><th class="py-1 border border-slate-600 bg-indigo-800">VD</th>
-          <th class="py-1 border border-slate-600 bg-amber-800">NB</th><th class="py-1 border border-slate-600 bg-amber-800">TH</th><th class="py-1 border border-slate-600 bg-amber-800">VD</th>
+          <th class="py-1 border border-slate-600 bg-teal-800">B</th><th class="py-1 border border-slate-600 bg-teal-800">H</th><th class="py-1 border border-slate-600 bg-teal-800">VD</th>
+          <th class="py-1 border border-slate-600 bg-indigo-800">B</th><th class="py-1 border border-slate-600 bg-indigo-800">H</th><th class="py-1 border border-slate-600 bg-indigo-800">VD</th>
+          ${showSA ? `<th class="py-1 border border-slate-600 bg-purple-800">B</th><th class="py-1 border border-slate-600 bg-purple-800">H</th><th class="py-1 border border-slate-600 bg-purple-800">VD</th>` : ""}
+          <th class="py-1 border border-slate-600 bg-amber-800">B</th><th class="py-1 border border-slate-600 bg-amber-800">H</th><th class="py-1 border border-slate-600 bg-amber-800">VD</th>
         </tr>
       `;
 
       if (t.enrichedRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-slate-400">Hãy chọn bài học ở cột trái hoặc bấm <b>"Nạp Mẫu Ma Trận Gợi Ý Cho Môn Này"</b> ở góc trên phải.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" class="py-8 text-center text-slate-400">Hãy chọn bài học ở cột trái hoặc bấm <b>"Nạp Mẫu Ma Trận Gợi Ý Cho Môn Này"</b> ở góc trên phải.</td></tr>`;
         tfoot.innerHTML = "";
         statsBar.innerHTML = `<span class="text-slate-600"><i class="fa-solid fa-circle-info text-teal-600 mr-1"></i>Chưa có bài học nào trong ma trận.</span>`;
         return;
@@ -2949,15 +3050,20 @@
             <div class="font-bold text-slate-900">${escapeHtml(r.lesson)}</div>
             <div class="text-[10px] text-slate-500">${escapeHtml(r.topic)}</div>
           </td>
-          <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_nb}" onchange="updatePeriodicRowCell(${i},'mcq_nb',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-          <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_th}" onchange="updatePeriodicRowCell(${i},'mcq_th',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-          <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_vd}" onchange="updatePeriodicRowCell(${i},'mcq_vd',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-          <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="20" value="${r.tf_nb}" onchange="updatePeriodicRowCell(${i},'tf_nb',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-          <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="20" value="${r.tf_th}" onchange="updatePeriodicRowCell(${i},'tf_th',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-          <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="20" value="${r.tf_vd}" onchange="updatePeriodicRowCell(${i},'tf_vd',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-          <td class="p-1 border border-slate-200 bg-amber-50/40"><input type="number" min="0" max="15" value="${r.tl_nb}" onchange="updatePeriodicRowCell(${i},'tl_nb',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-          <td class="p-1 border border-slate-200 bg-amber-50/40"><input type="number" min="0" max="15" value="${r.tl_th}" onchange="updatePeriodicRowCell(${i},'tl_th',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-          <td class="p-1 border border-slate-200 bg-amber-50/40"><input type="number" min="0" max="15" value="${r.tl_vd}" onchange="updatePeriodicRowCell(${i},'tl_vd',this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_nb}" onchange="updatePeriodicRowCell(${i},'mcq_nb',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_th}" onchange="updatePeriodicRowCell(${i},'mcq_th',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_vd}" onchange="updatePeriodicRowCell(${i},'mcq_vd',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="20" value="${r.tf_nb}" onchange="updatePeriodicRowCell(${i},'tf_nb',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="20" value="${r.tf_th}" onchange="updatePeriodicRowCell(${i},'tf_th',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="20" value="${r.tf_vd}" onchange="updatePeriodicRowCell(${i},'tf_vd',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          ${showSA ? `
+            <td class="p-1 border border-slate-200 bg-purple-50/40"><input type="number" min="0" max="15" value="${r.sa_nb || 0}" onchange="updatePeriodicRowCell(${i},'sa_nb',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-purple-50/40"><input type="number" min="0" max="15" value="${r.sa_th || 0}" onchange="updatePeriodicRowCell(${i},'sa_th',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-purple-50/40"><input type="number" min="0" max="15" value="${r.sa_vd || 0}" onchange="updatePeriodicRowCell(${i},'sa_vd',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          ` : ""}
+          <td class="p-1 border border-slate-200 bg-amber-50/40"><input type="number" min="0" max="15" value="${r.tl_nb}" onchange="updatePeriodicRowCell(${i},'tl_nb',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          <td class="p-1 border border-slate-200 bg-amber-50/40"><input type="number" min="0" max="15" value="${r.tl_th}" onchange="updatePeriodicRowCell(${i},'tl_th',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+          <td class="p-1 border border-slate-200 bg-amber-50/40"><input type="number" min="0" max="15" value="${r.tl_vd}" onchange="updatePeriodicRowCell(${i},'tl_vd',this.value)" class="w-9 text-center border border-slate-300 rounded py-1 font-bold" /></td>
           <td class="py-1.5 px-1 border border-slate-200 font-mono font-extrabold text-teal-800">${fmt(r.pts)}</td>
           <td class="py-1.5 px-1 border border-slate-200"><button type="button" onclick="removePeriodicRow(${i})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-xmark"></i></button></td>
         </tr>
@@ -2968,6 +3074,7 @@
           <td colspan="2" class="py-2 px-2 border border-slate-300 text-right uppercase">Tổng số câu / lệnh hỏi:</td>
           <td class="py-2 border border-slate-300">${t.mcq_nb}</td><td class="py-2 border border-slate-300">${t.mcq_th}</td><td class="py-2 border border-slate-300">${t.mcq_vd}</td>
           <td class="py-2 border border-slate-300">${t.tf_nb}</td><td class="py-2 border border-slate-300">${t.tf_th}</td><td class="py-2 border border-slate-300">${t.tf_vd}</td>
+          ${showSA ? `<td class="py-2 border border-slate-300">${t.sa_nb}</td><td class="py-2 border border-slate-300">${t.sa_th}</td><td class="py-2 border border-slate-300">${t.sa_vd}</td>` : ""}
           <td class="py-2 border border-slate-300">${t.tl_nb}</td><td class="py-2 border border-slate-300">${t.tl_th}</td><td class="py-2 border border-slate-300">${t.tl_vd}</td>
           <td class="py-2 border border-slate-300 font-mono text-emerald-800">${fmt(t.grand_pts)}đ</td>
           <td class="py-2 border border-slate-300"></td>
@@ -2976,7 +3083,7 @@
 
       statsBar.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div><b>Cấu trúc đề:</b> Phần I: <b>${t.mcq_total} câu</b> (${fmt(t.part1Pts)}đ) • Phần II Đ/S: <b>${t.tf_total} ý (${t.tf_big_questions} câu lớn)</b> (${fmt(t.part2Pts)}đ) • Phần III TL: <b>${t.tl_total} câu</b> (${fmt(t.part3Pts)}đ)</div>
+          <div><b>Cấu trúc đề:</b> Nhiều LC: <b>${t.mcq_total} câu</b> (${fmt(t.part1Pts)}đ) • Đ/S: <b>${t.tf_total} ý (${t.tf_big_questions} câu)</b> (${fmt(t.part2Pts)}đ)${showSA ? ` • Trả lời ngắn: <b>${t.sa_total} câu</b> (${fmt(t.partShortPts)}đ)` : ""} • Tự luận: <b>${t.tl_total} câu</b> (${fmt(t.part3Pts)}đ)</div>
           <div><b>Tỉ lệ mức độ:</b> Biết <b>${t.pct_nb}%</b> • Hiểu <b>${t.pct_th}%</b> • Vận dụng <b>${t.pct_vd}%</b></div>
         </div>
       `;
@@ -3014,7 +3121,7 @@
         `- Người phản biện: ${meta.reviewerName || "................................................"}\n\n` +
         `II. NỘI DUNG PHẢN BIỆN HỒ SƠ ĐỀ KIỂM TRA\n` +
         `1. Về Ma trận và Bảng đặc tả:\n` +
-        `- Đảm bảo đúng cấu trúc Công văn 7991/BGDĐT, phân bổ hợp lí giữa các phần: Phần I (${totals.mcq_total} câu TN nhiều LC), Phần II (${totals.tf_total} ý Đúng/Sai), Phần III (${totals.tl_total} câu Tự luận).\n` +
+        `- Đảm bảo đúng cấu trúc Công văn 7991/BGDĐT, phân bổ hợp lí giữa các phần: TN nhiều LC (${totals.mcq_total} câu), TN Đúng/Sai (${totals.tf_total} ý)${totals.sa_total > 0 ? `, TN Trả lời ngắn (${totals.sa_total} câu)` : ""}, Tự luận (${totals.tl_total} câu).\n` +
         `- Tỉ lệ các mức độ nhận thức: Nhận biết ${totals.pct_nb}% – Thông hiểu ${totals.pct_th}% – Vận dụng ${totals.pct_vd}% phù hợp đối tượng học sinh.\n` +
         `2. Về nội dung 02 Đề gốc (Đề gốc 1 và Đề gốc 2):\n` +
         `- Các câu hỏi chuẩn xác về kiến thức khoa học, bám sát yêu cầu cần đạt của chương trình GDPT 2018 môn ${meta.subjectName}, diễn đạt rõ ràng, không trùng lặp giữa 2 đề gốc.\n` +
@@ -3025,7 +3132,7 @@
 
     async function generatePeriodicExamPackageAI() {
       const totals = computePeriodicTotals();
-      if (totals.enrichedRows.length === 0 || (totals.mcq_total + totals.tf_total + totals.tl_total === 0)) {
+      if (totals.enrichedRows.length === 0 || (totals.mcq_total + totals.tf_total + totals.sa_total + totals.tl_total === 0)) {
         alert("Vui lòng chọn ít nhất 1 bài học và nhập số câu > 0 trước khi sinh đề!");
         return;
       }
@@ -3034,7 +3141,7 @@
       const customNote = (document.getElementById("perCustomAiNote")?.value || "").trim();
 
       const matrixSummary = totals.enrichedRows.map((r, i) =>
-        `${i + 1}. ${r.lesson} (${r.topic}): TN nhiều LC [NB:${r.mcq_nb}, TH:${r.mcq_th}, VD:${r.mcq_vd}]; TN Đúng/Sai (ý) [NB:${r.tf_nb}, TH:${r.tf_th}, VD:${r.tf_vd}]; Tự luận [NB:${r.tl_nb}, TH:${r.tl_th}, VD:${r.tl_vd}]`
+        `${i + 1}. ${r.lesson} (${r.topic}): TN nhiều LC [B:${r.mcq_nb}, H:${r.mcq_th}, VD:${r.mcq_vd}]; TN Đúng/Sai (ý) [B:${r.tf_nb}, H:${r.tf_th}, VD:${r.tf_vd}]${totals.hasShort ? `; TN Trả lời ngắn [B:${r.sa_nb}, H:${r.sa_th}, VD:${r.sa_vd}]` : ""}; Tự luận [B:${r.tl_nb}, H:${r.tl_th}, VD:${r.tl_vd}]`
       ).join("\n");
 
       const tplRefNote = [
@@ -3043,17 +3150,39 @@
       ].filter(Boolean).join("\n");
 
       const isEnglish = meta.subjectId === "anh";
+      const isSinh = meta.subjectId === "sinh";
+
+      const textbookCoreRule = `
+NGUYÊN TẮC TỐI THƯỢNG – BÁM SÁT SÁCH GIÁO KHOA CHƯƠNG TRÌNH GDPT 2018 (ÁP DỤNG CHO TẤT CẢ CÁC MÔN):
+- Toàn bộ nội dung kiến thức, khái niệm, định nghĩa, định luật, công thức, phương trình, ngữ liệu và thuật ngữ khoa học PHẢI BÁM SÁT SÁCH GIÁO KHOA HIỆN HÀNH MÔN ${meta.subjectName.toUpperCase()} LỚP ${meta.grade} (bộ Kết nối tri thức với cuộc sống / Chân trời sáng tạo / Cánh diều theo Chương trình GDPT 2018).
+- Sử dụng đúng danh pháp/thuật ngữ chuẩn SGK GDPT 2018 (VD: oxygen, nitrogen, glucose, amino acid, enzyme, DNA, RNA, ATP, NADPH, chlorophyll, alkane, ester...).
+- TUYỆT ĐỐI KHÔNG ra câu hỏi vượt cấp, ngoài phạm vi bài học trong ma trận hoặc dùng kiến thức chương trình cũ đã giảm tải.
+`;
+
       const englishSpecialGuide = isEnglish ? `
 QUY CHUẨN ĐẶC THÙ BẮT BUỘC CHO ĐỀ TIẾNG ANH THPT (BỘ SÁCH GLOBAL SUCCESS - GDPT 2018):
-- Toàn bộ tiêu đề mục, hướng dẫn, câu hỏi và phương án PHẢI VIẾT BẰNG TIẾNG ANH chuẩn khảo thí THPT Việt Nam (như đề chuẩn Sở GD&ĐT).
-- Tổ chức câu hỏi theo đúng 4 kỹ năng (gán trường "section" cho mỗi câu trong part1 để hệ thống tự nhóm tiêu đề mục):
-  1. "A. LISTENING - Part 1: Listen twice and circle A or B (TRUE/FALSE)" (5 câu nếu ma trận có Listening Part 1, options chỉ gồm ["TRUE", "FALSE"])
-  2. "A. LISTENING - Part 2: Listen twice and choose the correct answer A, B, C or D" (5 câu nếu ma trận có Listening Part 2)
-  3. "B. USE OF LANGUAGE: Mark the letter A, B, C or D to indicate the correct answer" (Từ vựng, giới từ, từ loại, cụm từ cố định, ngữ pháp theo Global Success lớp ${meta.grade})
-  4. "C. READING - Part 1: Read the following advertisement/leaflet and mark A, B, C or D for each numbered blank" -> BẮT BUỘC đặt bài đọc điền từ (~120 từ có chỗ trống đánh số như (21)______, (22)______...) vào trường "passage" của CÂU ĐẦU TIÊN trong nhóm bài đọc này!
-  5. "C. READING - Part 2: Read the following passage and mark A, B, C or D" -> BẮT BUỘC đặt bài đọc hiểu (~280-320 từ có đánh dấu vị trí [I], [II], [III], [IV]) vào trường "passage" của CÂU ĐẦU TIÊN trong nhóm đọc hiểu này! Các câu hỏi bao gồm: best summarises the passage, OPPOSITE/CLOSEST in meaning, NOT true, pronoun reference ("they"/"it" refers to), inference, sentence insertion ([I]-[IV]), paraphrase.
-  6. "D. WRITING" (trong mảng part3): Part 1 là các câu viết lại câu kèm gợi ý đầu câu (VD: "The weather was extremely cold. Many people decided to stay indoors.\n→ The weather was so ...") và Part 2 là bài viết luận ngắn (~180 words).
-- Nếu có phần Listening, bổ sung trường "listeningScript" (tapescript tiếng Anh cho Part 1 và Part 2) ở cấp gốc JSON để giáo viên đọc/tạo audio.
+- Toàn bộ tiêu đề mục, hướng dẫn, câu hỏi và phương án PHẢI VIẾT BẰNG TIẾNG ANH chuẩn khảo thí THPT Việt Nam.
+- Tổ chức câu hỏi theo đúng 4 kỹ năng (gán trường "section" cho mỗi câu trong part1):
+  1. "A. LISTENING - Part 1: Listen twice and circle A or B (TRUE/FALSE)" (options chỉ gồm ["TRUE", "FALSE"])
+  2. "A. LISTENING - Part 2: Listen twice and choose the correct answer A, B, C or D"
+  3. "B. USE OF LANGUAGE: Mark the letter A, B, C or D to indicate the correct answer"
+  4. "C. READING - Part 1: Read the following advertisement/leaflet and mark A, B, C or D for each numbered blank" -> đặt bài đọc điền từ (~120 từ có chỗ trống (21)______) vào trường "passage" của CÂU ĐẦU TIÊN.
+  5. "C. READING - Part 2: Read the following passage and mark A, B, C or D" -> đặt bài đọc hiểu (~280-320 từ có [I], [II], [III], [IV]) vào trường "passage" của CÂU ĐẦU TIÊN.
+  6. "D. WRITING" (trong mảng part3): Part 1 viết lại câu kèm gợi ý đầu câu ("→ ...") và Part 2 viết bài luận (~180 words).
+- Bổ sung trường "listeningScript" (tapescript tiếng Anh) ở cấp gốc JSON nếu có Listening.
+` : "";
+
+      const sinhSpecialGuide = isSinh ? `
+QUY CHUẨN ĐẶC THÙ BẮT BUỘC CHO ĐỀ SINH HỌC THPT (CHUẨN MẪU 4 PHẦN – SGK GDPT 2018):
+- Bám sát chuẩn năng lực Sinh học (Nhận thức sinh học, Tìm hiểu thế giới sống, Vận dụng kiến thức kĩ năng) và thuật ngữ SGK Sinh học ${meta.grade} GDPT 2018.
+- Phần 1 (part1 - TN nhiều lựa chọn): Câu hỏi ngắn gọn, rõ ràng, gồm cả câu nhận biết khái niệm/cơ chế, điền khuyết (1)-(2)-(3), sắp xếp giai đoạn, và câu phân tích thí nghiệm (mô tả đầy đủ các bước/dữ kiện thí nghiệm bằng lời, KHÔNG phụ thuộc hình vẽ thiếu).
+- Phần 2 (part2 - TN Đúng/Sai): Mỗi câu dẫn là một nghiên cứu/thí nghiệm sinh học có số liệu rõ ràng (trình bày số liệu bằng bảng Markdown hoặc liệt kê trực tiếp trong đề dẫn để học sinh phân tích được 4 ý a, b, c, d theo đúng mức độ Biết – Hiểu – Vận dụng).
+- Phần 3 (partShort - TN Trả lời ngắn): BẮT BUỘC là câu hỏi có đáp án NGẮN GỌN BẰNG SỐ (tối đa 4 kí tự), đúng chuẩn khảo thí Sinh học:
+  + Dạng viết liền các số thứ tự phát biểu/chất đúng theo thứ tự tăng dần (VD: "134", "234", "456").
+  + Dạng đếm "Có bao nhiêu đặc điểm/phát biểu đúng?" (VD: "3", "4").
+  + Dạng chọn số thứ tự thí nghiệm/bình hoặc tính toán kết quả số (VD: "1", "25").
+  Ghi rõ đáp án ngắn vào trường "answer" (chỉ ghi con số đáp án chuẩn, VD: "234").
+- Phần 4 (part3 - Tự luận): Gồm các câu dạng bảng so sánh/hoàn thành bảng kiến thức SGK (dùng bảng Markdown chuẩn | Cột 1 | Cột 2 |...), câu mô tả cơ chế/quá trình sinh học, và câu vận dụng thực tiễn đời sống/nông nghiệp (VD: bảo quản nông sản, tưới tiêu, bón phân, phòng bệnh...).
 ` : "";
 
       const stemSpecDetails = totals.enrichedRows
@@ -3062,36 +3191,36 @@ QUY CHUẨN ĐẶC THÙ BẮT BUỘC CHO ĐỀ TIẾNG ANH THPT (BỘ SÁCH GLOB
         .join("\n");
 
       const techStemGuide = (!isEnglish && meta.subjectId !== "van") ? `
-QUY CHUẨN CHẤT LƯỢNG CÂU HỎI (ĐẶC BIỆT QUAN TRỌNG VỚI CÔNG NGHỆ & CÁC MÔN KHTN):
-- TUYỆT ĐỐI KHÔNG viết câu hỏi tham chiếu tới hình ảnh không tồn tại (KHÔNG viết "Quan sát hình vẽ sau", "như hình bên", "hình a / hình b" trừ khi tự mô tả rõ hoàn toàn bằng lời hoặc số liệu/bảng biểu ngay trong đề).
-- Với Phần II (Đúng/Sai): Mỗi câu dẫn phải là một tình huống thực tiễn/kỹ thuật trọn vẹn, cung cấp đủ dữ kiện để học sinh phân tích 4 ý a, b, c, d (gồm ý Nhận biết, Thông hiểu và Vận dụng đúng theo ma trận).
-- Với Phần III (Tự luận): Nếu cần câu hỏi so sánh/liệt kê/nhận diện theo bảng (VD: bảng tính chất – ứng dụng vật liệu), có thể trình bày dạng bảng Markdown chuẩn (| Cột 1 | Cột 2 | ... |) để hệ thống tự dựng thành bảng Word đẹp.
+QUY CHUẨN CHẤT LƯỢNG CÂU HỎI:
+- TUYỆT ĐỐI KHÔNG viết câu hỏi tham chiếu tới hình ảnh/đồ thị không tồn tại (KHÔNG viết "Quan sát hình bên", "hình a / hình b" trừ khi tự cung cấp đầy đủ số liệu/bảng biểu/mô tả ngay trong lời dẫn).
+- Với Phần Tự luận: Khi cần bảng hoàn thành/so sánh kiến thức, trình bày dạng bảng Markdown chuẩn (| Cột 1 | Cột 2 | ... |) để hệ thống tự dựng thành bảng Word kẻ viền chuẩn.
 ${stemSpecDetails ? "YÊU CẦU CẦN ĐẠT BẮT BUỘC BÁM SÁT TỪ BẢNG ĐẶC TẢ GIÁO VIÊN ĐÃ TẢI LÊN:\n" + stemSpecDetails : ""}
 ` : "";
 
       const buildOriginPrompt = (originNum) => `Bạn là chuyên gia khảo thí môn ${meta.subjectName} THPT (Chương trình GDPT 2018).
 Hãy soạn ĐỀ GỐC SỐ ${originNum} cho kỳ thi "${meta.examTitle}" môn ${meta.subjectName} lớp ${meta.grade} (${meta.duration} phút).
 ${originNum === 2 ? "LƯU Ý: Đề gốc số 2 phải có cùng ma trận, cùng mức độ khó nhưng nội dung câu hỏi, số liệu, ngữ liệu PHẢI KHÁC HOÀN TOÀN so với Đề gốc số 1." : ""}
-${englishSpecialGuide}${techStemGuide}
+${textbookCoreRule}${englishSpecialGuide}${sinhSpecialGuide}${techStemGuide}
 Ma trận bắt buộc:
 ${matrixSummary}
 ${tplRefNote}
 ${customNote ? "Yêu cầu bổ sung của giáo viên: " + customNote : ""}
 
 QUY TẮC BẮT BUỘC VỀ ĐỊNH DẠNG ĐÁP ÁN:
-- Trong mảng "options", CHỈ GHI NỘI DUNG PHƯƠNG ÁN, TUYỆT ĐỐI KHÔNG GHI kèm chữ cái "A.", "B.", "C.", "D." ở đầu mỗi phương án (Ví dụ ĐÚNG: ["played", "stayed", "cooked", "lived"]; Ví dụ SAI: ["A. played", "B. stayed"]).
+- Trong mảng "options", CHỈ GHI NỘI DUNG PHƯƠNG ÁN, TUYỆT ĐỐI KHÔNG GHI kèm chữ cái "A.", "B.", "C.", "D." ở đầu mỗi phương án.
 - Trong "q" và "stem", KHÔNG ghi sẵn "Câu 1." hay "Question 1.".
-- Trong mảng "items" của Phần II, KHÔNG ghi sẵn "a)", "b)", "c)", "d)" ở đầu "text".
+- Trong mảng "items" của Phần Đúng/Sai, KHÔNG ghi sẵn "a)", "b)", "c)", "d)" ở đầu "text".
 
 Trả về JSON hợp lệ theo cấu trúc chính xác sau:
 {
   "specs": [ { "lesson": "Tên bài", "requirements": "Yêu cầu cần đạt ngắn gọn theo mức độ Biết/Hiểu/VD" } ],
   "listeningScript": "${isEnglish ? "Tapescript đầy đủ cho Listening Part 1 và Part 2 (nếu có Listening, không thì để rỗng)" : ""}",
-  "part1": [ { "section": "Tên mục lớn (VD: A. LISTENING - Part 1... hoặc để rỗng nếu môn khác)", "passage": "Đoạn văn đọc hiểu / quảng cáo Cloze test chung (chỉ ghi ở câu đầu của bài đọc, các câu sau để rỗng)", "q": "Nội dung câu hỏi", "options": ["Nội dung PA 1", "Nội dung PA 2", "Nội dung PA 3", "Nội dung PA 4"], "ans": 0, "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "explain": "Giải thích ngắn" } ],
+  "part1": [ { "section": "Tên mục lớn (chỉ dùng cho Tiếng Anh, môn khác để rỗng)", "passage": "Đoạn văn chung nếu có (chỉ ghi ở câu đầu)", "q": "Nội dung câu hỏi", "options": ["PA 1", "PA 2", "PA 3", "PA 4"], "ans": 0, "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "explain": "Giải thích ngắn" } ],
   "part2": [ { "id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống/ngữ liệu", "topic": "Tên bài", "items": [ {"text": "Nội dung ý 1", "ans": true, "explain": "..."}, {"text": "Nội dung ý 2", "ans": false, "explain": "..."}, {"text": "Nội dung ý 3", "ans": true, "explain": "..."}, {"text": "Nội dung ý 4", "ans": false, "explain": "..."} ] } ],
-  "part3": [ { "section": "Tên phần viết (VD: Part 1: Rewrite the sentences / Part 2: Essay)", "q": "Nội dung câu hỏi tự luận", "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "points": ${totals.tl_total > 0 ? +(totals.part3Pts / totals.tl_total).toFixed(2) : 0}, "answer": "Hướng dẫn chấm & đáp án chi tiết" } ]
+  "partShort": [ { "q": "Nội dung câu hỏi trắc nghiệm trả lời ngắn", "answer": "Đáp án số ngắn (VD: 234 hoặc 4)", "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "explain": "Giải thích ngắn" } ],
+  "part3": [ { "section": "Tên phần viết (nếu có)", "q": "Nội dung câu hỏi tự luận (có thể chứa bảng Markdown)", "topic": "Tên bài", "level": "Nhận biết|Thông hiểu|Vận dụng", "points": ${totals.tl_total > 0 ? +(totals.part3Pts / totals.tl_total).toFixed(2) : 0}, "answer": "Hướng dẫn chấm & đáp án chi tiết" } ]
 }
-Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có đúng ${totals.tf_big_questions} câu (mỗi câu 4 ý); part3 có đúng ${totals.tl_total} câu. CHỈ TRẢ VỀ JSON HỢP LỆ.`;
+Yêu cầu số lượng chính xác: part1 có đúng ${totals.mcq_total} câu; part2 có đúng ${totals.tf_big_questions} câu (mỗi câu 4 ý); partShort có đúng ${totals.sa_total} câu; part3 có đúng ${totals.tl_total} câu. CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const logBox = document.getElementById("periodicAiLogConsole");
       const btn = document.getElementById("btnGenPeriodicAI");
@@ -3101,9 +3230,9 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       const log = (m) => { logBox.innerHTML += `<div>${escapeHtml(m)}</div>`; logBox.scrollTop = logBox.scrollHeight; };
 
       try {
-        log("📝 Bước 1/2: Đang sinh Bảng đặc tả & Đề gốc 1 bằng Gemini AI...");
+        log("📝 Bước 1/2: Đang sinh Bảng đặc tả & Đề gốc 1 (bám sát SGK GDPT 2018)...");
         const r1 = await callGeminiWithAutoFallback(buildOriginPrompt(1), log, true);
-        log("📝 Bước 2/2: Đang sinh Đề gốc 2 (khác ngữ liệu/số liệu) bằng Gemini AI...");
+        log("📝 Bước 2/2: Đang sinh Đề gốc 2 (khác ngữ liệu/số liệu, bám sát SGK)...");
         const r2 = await callGeminiWithAutoFallback(buildOriginPrompt(2), log, true);
 
         const specMap = {};
@@ -3122,6 +3251,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
             listeningScript: r1.parsed?.listeningScript || "",
             part1: Array.isArray(r1.parsed?.part1) ? r1.parsed.part1 : [],
             part2: Array.isArray(r1.parsed?.part2) ? r1.parsed.part2 : [],
+            partShort: Array.isArray(r1.parsed?.partShort) ? r1.parsed.partShort : [],
             part3: Array.isArray(r1.parsed?.part3) ? r1.parsed.part3 : []
           }),
           exam2: normalizeExamQuestions({
@@ -3130,6 +3260,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
             listeningScript: r2.parsed?.listeningScript || "",
             part1: Array.isArray(r2.parsed?.part1) ? r2.parsed.part1 : [],
             part2: Array.isArray(r2.parsed?.part2) ? r2.parsed.part2 : [],
+            partShort: Array.isArray(r2.parsed?.partShort) ? r2.parsed.partShort : [],
             part3: Array.isArray(r2.parsed?.part3) ? r2.parsed.part3 : []
           })
         };
@@ -3157,7 +3288,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       });
 
       const makeMockExam = (num) => {
-        const p1 = [], p2 = [], p3 = [];
+        const p1 = [], p2 = [], pShort = [], p3 = [];
         t.enrichedRows.forEach(r => {
           [["Nhận biết", r.mcq_nb], ["Thông hiểu", r.mcq_th], ["Vận dụng", r.mcq_vd]].forEach(([lvl, cnt]) => {
             for (let k = 0; k < cnt; k++) {
@@ -3166,6 +3297,14 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
                 options: ["Phương án A", "Phương án B", "Phương án C", "Phương án D"],
                 ans: (p1.length + num) % 4,
                 topic: r.lesson, level: lvl, explain: "Đáp án chuẩn."
+              });
+            }
+          });
+          [["Nhận biết", r.sa_nb || 0], ["Thông hiểu", r.sa_th || 0], ["Vận dụng", r.sa_vd || 0]].forEach(([lvl, cnt]) => {
+            for (let k = 0; k < cnt; k++) {
+              pShort.push({
+                q: `[Đề gốc ${num} - ${r.lesson} - ${lvl}] Câu hỏi trắc nghiệm trả lời ngắn số ${pShort.length + 1} (viết đáp án ngắn dạng số).`,
+                answer: "123", topic: r.lesson, level: lvl, explain: "Đáp án mẫu."
               });
             }
           });
@@ -3197,7 +3336,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         return {
           code: `GOC${num}`,
           title: `${meta.examTitle} MÔN ${meta.subjectName.toUpperCase()} LỚP ${meta.grade} – ĐỀ GỐC ${num}`,
-          part1: p1, part2: p2, part3: p3
+          part1: p1, part2: p2, partShort: pShort, part3: p3
         };
       };
 
@@ -3229,16 +3368,19 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
 
       const t = pkg.totals;
       const lb = getActiveMatrixSchema();
+      const hasSA = t.hasShort;
+      const hasSA = t.hasShort;
       const hasTL = t.hasEssay;
+      const evalSpan = 6 + (hasSA ? 3 : 0) + (hasTL ? 3 : 0);
+      const evalSpan = 6 + (hasSA ? 3 : 0) + (hasTL ? 3 : 0);
       const fmtNum = (v) => (v && Number(v) !== 0) ? String(+(Number(v).toFixed(2))) : "";
       const fmtPts = (v) => String(+(Number(v || 0).toFixed(2)));
       const fmtPct = (v) => (v && Number(v) !== 0) ? String(+(Number(v).toFixed(1))) : "";
 
-      // Build map startIdx -> topicGroup
       const grpStartMap = {};
       (t.topicGroups || []).forEach(g => { grpStartMap[g.startIdx] = g; });
 
-      // 1. MATRIX HTML (16 columns with TL / 13 columns without TL — EXACT MATCH TO UPLOADED TEMPLATE)
+      // 1. MATRIX HTML (Hỗ trợ cả 3 phần & 4 phần có TN Trả lời ngắn)
       document.getElementById("perPrevPane-matrix").innerHTML = `
         <div class="text-center mb-3 font-serif">
           <div class="font-extrabold text-sm uppercase">MA TRẬN ĐỀ ${escapeHtml(pkg.meta.examTitle)}</div>
@@ -3248,20 +3390,22 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           <thead>
             <tr class="bg-slate-100 font-bold">
               <th rowspan="3" class="border border-slate-700 p-1.5 w-8">${escapeHtml(lb.stt)}</th>
-              <th rowspan="3" class="border border-slate-700 p-1.5 w-36">${escapeHtml(lb.topic)}</th>
-              <th rowspan="3" class="border border-slate-700 p-1.5 min-w-[150px]">${escapeHtml(lb.lesson)}</th>
-              <th colspan="${hasTL ? 9 : 6}" class="border border-slate-700 p-1">${escapeHtml(lb.evalHeader)}</th>
+              <th rowspan="3" class="border border-slate-700 p-1.5 w-32">${escapeHtml(lb.topic)}</th>
+              <th rowspan="3" class="border border-slate-700 p-1.5 min-w-[140px]">${escapeHtml(lb.lesson)}</th>
+              <th colspan="${evalSpan}" class="border border-slate-700 p-1">${escapeHtml(lb.evalHeader)}</th>
               <th colspan="3" rowspan="2" class="border border-slate-700 p-1">${escapeHtml(lb.total)}</th>
-              <th rowspan="3" class="border border-slate-700 p-1.5 w-20">${escapeHtml(lb.pct)}</th>
+              <th rowspan="3" class="border border-slate-700 p-1.5 w-16">${escapeHtml(lb.pct)}</th>
             </tr>
             <tr class="bg-slate-100 font-bold">
               <th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.mcq)}</th>
               <th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.tf)}</th>
+              ${hasSA ? `<th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.sa || "TN trả lời ngắn")}</th>` : ""}
               ${hasTL ? `<th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.tl)}</th>` : ""}
             </tr>
             <tr class="bg-slate-50 font-bold">
               <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
               <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
+              ${hasSA ? `<th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>` : ""}
               ${hasTL ? `<th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>` : ""}
               <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
             </tr>
@@ -3280,6 +3424,11 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
                   <td class="border border-slate-700 p-1">${fmtNum(r.tf_nb)}</td>
                   <td class="border border-slate-700 p-1">${fmtNum(r.tf_th)}</td>
                   <td class="border border-slate-700 p-1">${fmtNum(r.tf_vd)}</td>
+                  ${hasSA ? `
+                    <td class="border border-slate-700 p-1">${fmtNum(r.sa_nb)}</td>
+                    <td class="border border-slate-700 p-1">${fmtNum(r.sa_th)}</td>
+                    <td class="border border-slate-700 p-1">${fmtNum(r.sa_vd)}</td>
+                  ` : ""}
                   ${hasTL ? `
                     <td class="border border-slate-700 p-1">${fmtNum(r.tl_nb)}</td>
                     <td class="border border-slate-700 p-1">${fmtNum(r.tl_th)}</td>
@@ -3295,15 +3444,19 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
                 </tr>
               `;
             }).join("")}
-            <!-- Row Tổng -->
             <tr class="bg-slate-50 font-bold">
-              <td colspan="3" class="border border-slate-700 p-1.5 text-center">Tổng</td>
+              <td colspan="3" class="border border-slate-700 p-1.5 text-center">Tổng số câu/ý</td>
               <td class="border border-slate-700 p-1">${fmtNum(t.mcq_nb)}</td>
               <td class="border border-slate-700 p-1">${fmtNum(t.mcq_th)}</td>
               <td class="border border-slate-700 p-1">${fmtNum(t.mcq_vd)}</td>
               <td class="border border-slate-700 p-1">${fmtNum(t.tf_nb)}</td>
               <td class="border border-slate-700 p-1">${fmtNum(t.tf_th)}</td>
               <td class="border border-slate-700 p-1">${fmtNum(t.tf_vd)}</td>
+              ${hasSA ? `
+                <td class="border border-slate-700 p-1">${fmtNum(t.sa_nb)}</td>
+                <td class="border border-slate-700 p-1">${fmtNum(t.sa_th)}</td>
+                <td class="border border-slate-700 p-1">${fmtNum(t.sa_vd)}</td>
+              ` : ""}
               ${hasTL ? `
                 <td class="border border-slate-700 p-1">${fmtNum(t.tl_nb)}</td>
                 <td class="border border-slate-700 p-1">${fmtNum(t.tl_th)}</td>
@@ -3314,7 +3467,6 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
               <td class="border border-slate-700 p-1">${fmtNum(t.tot_vd)}</td>
               <td class="border border-slate-700 p-1"></td>
             </tr>
-            <!-- Row Tỉ lệ % -->
             <tr class="bg-slate-50 font-bold">
               <td colspan="3" class="border border-slate-700 p-1.5 text-center">Tỉ lệ %</td>
               <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_nb)}</td>
@@ -3323,6 +3475,11 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
               <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_nb)}</td>
               <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_th)}</td>
               <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_vd)}</td>
+              ${hasSA ? `
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_sa_nb)}</td>
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_sa_th)}</td>
+                <td class="border border-slate-700 p-1">${fmtPct(t.pct_sa_vd)}</td>
+              ` : ""}
               ${hasTL ? `
                 <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_nb)}</td>
                 <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_th)}</td>
@@ -3333,22 +3490,22 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
               <td class="border border-slate-700 p-1">${fmtPct(t.pct_vd)}</td>
               <td class="border border-slate-700 p-1">100</td>
             </tr>
-            <!-- Row Tổng tỉ lệ % theo từng phần -->
             <tr class="bg-slate-100 font-extrabold">
-              <td colspan="3" class="border border-slate-700 p-1.5"></td>
-              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_total) || "0"}</td>
-              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tf_total) || "0"}</td>
-              ${hasTL ? `<td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tl_total) || "0"}</td>` : ""}
+              <td colspan="3" class="border border-slate-700 p-1.5">Tổng tỉ lệ % theo phần</td>
+              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_total) || "0"}%</td>
+              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tf_total) || "0"}%</td>
+              ${hasSA ? `<td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_sa_total) || "0"}%</td>` : ""}
+              ${hasTL ? `<td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tl_total) || "0"}%</td>` : ""}
               <td class="border border-slate-700 p-1">${fmtPct(t.pct_nb) || "0"}</td>
               <td class="border border-slate-700 p-1">${fmtPct(t.pct_th) || "0"}</td>
               <td class="border border-slate-700 p-1">${fmtPct(t.pct_vd) || "0"}</td>
-              <td class="border border-slate-700 p-1"></td>
+              <td class="border border-slate-700 p-1">100%</td>
             </tr>
           </tbody>
         </table>
       `;
 
-      // 2. SPECIFICATION HTML (13 columns with TL / 10 columns without TL — EXACT MATCH TO UPLOADED TEMPLATE)
+      // 2. SPECIFICATION HTML
       document.getElementById("perPrevPane-spec").innerHTML = `
         <div class="text-center mb-3 font-serif">
           <div class="font-extrabold text-sm uppercase">BẢNG ĐẶC TẢ ĐỀ ${escapeHtml(pkg.meta.examTitle)}</div>
@@ -3358,16 +3515,18 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           <thead>
             <tr class="bg-slate-100 font-bold text-center">
               <th rowspan="2" class="border border-slate-700 p-1.5 w-8">${escapeHtml(lb.stt)}</th>
-              <th rowspan="2" class="border border-slate-700 p-1.5 w-32">${escapeHtml(lb.topic)}</th>
-              <th rowspan="2" class="border border-slate-700 p-1.5 w-40">${escapeHtml(lb.lesson)}</th>
-              <th rowspan="2" class="border border-slate-700 p-1.5 min-w-[220px]">${escapeHtml(lb.specReq)}</th>
+              <th rowspan="2" class="border border-slate-700 p-1.5 w-28">${escapeHtml(lb.topic)}</th>
+              <th rowspan="2" class="border border-slate-700 p-1.5 w-36">${escapeHtml(lb.lesson)}</th>
+              <th rowspan="2" class="border border-slate-700 p-1.5 min-w-[200px]">${escapeHtml(lb.specReq)}</th>
               <th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.mcq)}</th>
               <th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.tf)}</th>
+              ${hasSA ? `<th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.sa || "TN trả lời ngắn")}</th>` : ""}
               ${hasTL ? `<th colspan="3" class="border border-slate-700 p-1">${escapeHtml(lb.tl)}</th>` : ""}
             </tr>
             <tr class="bg-slate-50 font-bold text-center">
               <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
               <th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>
+              ${hasSA ? `<th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>` : ""}
               ${hasTL ? `<th class="border border-slate-700 p-1">${escapeHtml(lb.lvl1)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl2)}</th><th class="border border-slate-700 p-1">${escapeHtml(lb.lvl3)}</th>` : ""}
             </tr>
           </thead>
@@ -3386,6 +3545,11 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
                   <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tf_nb)}</td>
                   <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tf_th)}</td>
                   <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tf_vd)}</td>
+                  ${hasSA ? `
+                    <td class="border border-slate-700 p-1 text-center">${fmtNum(r.sa_nb)}</td>
+                    <td class="border border-slate-700 p-1 text-center">${fmtNum(r.sa_th)}</td>
+                    <td class="border border-slate-700 p-1 text-center">${fmtNum(r.sa_vd)}</td>
+                  ` : ""}
                   ${hasTL ? `
                     <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tl_nb)}</td>
                     <td class="border border-slate-700 p-1 text-center">${fmtNum(r.tl_th)}</td>
@@ -3402,42 +3566,30 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
               <td class="border border-slate-700 p-1">${fmtNum(t.tf_nb)}</td>
               <td class="border border-slate-700 p-1">${fmtNum(t.tf_th)}</td>
               <td class="border border-slate-700 p-1">${fmtNum(t.tf_vd)}</td>
+              ${hasSA ? `
+                <td class="border border-slate-700 p-1">${fmtNum(t.sa_nb)}</td>
+                <td class="border border-slate-700 p-1">${fmtNum(t.sa_th)}</td>
+                <td class="border border-slate-700 p-1">${fmtNum(t.sa_vd)}</td>
+              ` : ""}
               ${hasTL ? `
                 <td class="border border-slate-700 p-1">${fmtNum(t.tl_nb)}</td>
                 <td class="border border-slate-700 p-1">${fmtNum(t.tl_th)}</td>
                 <td class="border border-slate-700 p-1">${fmtNum(t.tl_vd)}</td>
               ` : ""}
             </tr>
-            <tr class="bg-slate-50 font-bold text-center">
-              <td colspan="4" class="border border-slate-700 p-1.5">Tỷ lệ %</td>
-              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_nb)}</td>
-              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_th)}</td>
-              <td class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_vd)}</td>
-              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_nb)}</td>
-              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_th)}</td>
-              <td class="border border-slate-700 p-1">${fmtPct(t.pct_tf_vd)}</td>
-              ${hasTL ? `
-                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_nb)}</td>
-                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_th)}</td>
-                <td class="border border-slate-700 p-1">${fmtPct(t.pct_tl_vd)}</td>
-              ` : ""}
-            </tr>
             <tr class="bg-slate-100 font-extrabold text-center">
-              <td colspan="4" class="border border-slate-700 p-1.5"></td>
-              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_total) || "0"}</td>
-              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tf_total) || "0"}</td>
-              ${hasTL ? `<td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tl_total) || "0"}</td>` : ""}
+              <td colspan="4" class="border border-slate-700 p-1.5">Tỉ lệ %</td>
+              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_mcq_total) || "0"}%</td>
+              <td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tf_total) || "0"}%</td>
+              ${hasSA ? `<td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_sa_total) || "0"}%</td>` : ""}
+              ${hasTL ? `<td colspan="3" class="border border-slate-700 p-1">${fmtPct(t.pct_tl_total) || "0"}%</td>` : ""}
             </tr>
           </tbody>
         </table>
       `;
 
-      // 3. Minutes Pane
       renderPeriodicMinutesPaneOnly();
-
-      // 4. Two Origins Pane (with live inline edit)
       renderPeriodicOriginsPane();
-
       document.getElementById("periodicOutputSection").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -3549,9 +3701,24 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
             </div>
           ` : ""}
 
+          ${(ex.partShort || []).length > 0 ? `
+            <div class="space-y-3">
+              <div class="font-extrabold text-xs text-purple-900 uppercase">PHẦN III. Trắc nghiệm trả lời ngắn (${ex.partShort.length} câu)</div>
+              ${ex.partShort.map((q, idx) => {
+                const qNum = ex.part1.length + ex.part2.length + idx + 1;
+                return `
+                  <div class="bg-white border border-purple-200 rounded-xl p-3.5 text-xs space-y-1.5">
+                    <div class="font-semibold text-slate-900 whitespace-pre-line"><b>Câu ${qNum}.</b> ${escapeHtml(stripQuestionPrefix(q.q))}</div>
+                    <div class="text-purple-900 bg-purple-50 px-2.5 py-1.5 rounded-lg inline-block"><b>Đáp án:</b> <span class="font-mono font-extrabold">${escapeHtml(q.answer || "")}</span></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
+
           ${ex.part3.length > 0 ? `
             <div class="space-y-3">
-              <div class="font-extrabold text-xs text-slate-800 uppercase">${isEng ? "D. WRITING" : "PHẦN III. Tự luận / Trả lời ngắn"} (${ex.part3.length} câu)</div>
+              <div class="font-extrabold text-xs text-slate-800 uppercase">${isEng ? "D. WRITING" : ((ex.partShort || []).length > 0 ? "II. TỰ LUẬN" : "PHẦN III. Tự luận")} (${ex.part3.length} câu)</div>
               ${ex.part3.map((q, idx) => {
                 let sec3Html = "";
                 if (q.section && q.section !== lastSec3) {
@@ -3708,6 +3875,12 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
             ...it,
             text: stripSubItemPrefix(it.text || "")
           }))
+        }));
+      }
+      if (Array.isArray(examObj.partShort)) {
+        examObj.partShort = examObj.partShort.map(q => ({
+          ...q,
+          q: stripQuestionPrefix(q.q || "")
         }));
       }
       if (Array.isArray(examObj.part3)) {
@@ -3933,7 +4106,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           makeCell(lb.stt, { bold: true, rowSpan: 3, fill: "F1F5F9" }),
           makeCell(lb.topic, { bold: true, rowSpan: 3, fill: "F1F5F9" }),
           makeCell(lb.lesson, { bold: true, rowSpan: 3, fill: "F1F5F9" }),
-          makeCell(lb.evalHeader, { bold: true, columnSpan: hasTL ? 9 : 6, fill: "F1F5F9" }),
+          makeCell(lb.evalHeader, { bold: true, columnSpan: evalSpan, fill: "F1F5F9" }),
           makeCell(lb.total, { bold: true, columnSpan: 3, rowSpan: 2, fill: "F1F5F9" }),
           makeCell(lb.pct, { bold: true, rowSpan: 3, fill: "F1F5F9" })
         ]
@@ -3944,6 +4117,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         children: [
           makeCell(lb.mcq, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
           makeCell(lb.tf, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          ...(hasSA ? [makeCell(lb.sa || "TN trả lời ngắn", { bold: true, columnSpan: 3, fill: "F1F5F9" })] : []),
           ...(hasTL ? [makeCell(lb.tl, { bold: true, columnSpan: 3, fill: "F1F5F9" })] : [])
         ]
       });
@@ -3956,7 +4130,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
 
       const matrixHeaderRow3 = new TableRow({
         tableHeader: true, cantSplit: true,
-        children: [...lvlTriplet(), ...lvlTriplet(), ...(hasTL ? lvlTriplet() : []), ...lvlTriplet()]
+        children: [...lvlTriplet(), ...lvlTriplet(), ...(hasSA ? lvlTriplet() : []), ...(hasTL ? lvlTriplet() : []), ...lvlTriplet()]
       });
 
       const matrixDataRows = t.enrichedRows.map((r, i) => {
@@ -3969,6 +4143,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         cells.push(makeCell(r.lesson, { align: AlignmentType.LEFT }));
         cells.push(makeCell(fmtNum(r.mcq_nb)), makeCell(fmtNum(r.mcq_th)), makeCell(fmtNum(r.mcq_vd)));
         cells.push(makeCell(fmtNum(r.tf_nb)), makeCell(fmtNum(r.tf_th)), makeCell(fmtNum(r.tf_vd)));
+        if (hasSA) cells.push(makeCell(fmtNum(r.sa_nb)), makeCell(fmtNum(r.sa_th)), makeCell(fmtNum(r.sa_vd)));
         if (hasTL) cells.push(makeCell(fmtNum(r.tl_nb)), makeCell(fmtNum(r.tl_th)), makeCell(fmtNum(r.tl_vd)));
         cells.push(makeCell(fmtNum(r.tot_nb), { bold: true }), makeCell(fmtNum(r.tot_th), { bold: true }), makeCell(fmtNum(r.tot_vd), { bold: true }));
         cells.push(makeCell(`${fmtPts(r.pts)} điểm\n${r.rowPct}%`));
@@ -3981,6 +4156,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           makeCell("Tổng", { bold: true, columnSpan: 3, fill: "F8FAFC" }),
           makeCell(fmtNum(t.mcq_nb), { bold: true }), makeCell(fmtNum(t.mcq_th), { bold: true }), makeCell(fmtNum(t.mcq_vd), { bold: true }),
           makeCell(fmtNum(t.tf_nb), { bold: true }), makeCell(fmtNum(t.tf_th), { bold: true }), makeCell(fmtNum(t.tf_vd), { bold: true }),
+          ...(hasSA ? [makeCell(fmtNum(t.sa_nb), { bold: true }), makeCell(fmtNum(t.sa_th), { bold: true }), makeCell(fmtNum(t.sa_vd), { bold: true })] : []),
           ...(hasTL ? [makeCell(fmtNum(t.tl_nb), { bold: true }), makeCell(fmtNum(t.tl_th), { bold: true }), makeCell(fmtNum(t.tl_vd), { bold: true })] : []),
           makeCell(fmtNum(t.tot_nb), { bold: true }), makeCell(fmtNum(t.tot_th), { bold: true }), makeCell(fmtNum(t.tot_vd), { bold: true }),
           makeCell("")
@@ -3993,6 +4169,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           makeCell("Tỉ lệ %", { bold: true, columnSpan: 3, fill: "F8FAFC" }),
           makeCell(fmtPct(t.pct_mcq_nb), { bold: true }), makeCell(fmtPct(t.pct_mcq_th), { bold: true }), makeCell(fmtPct(t.pct_mcq_vd), { bold: true }),
           makeCell(fmtPct(t.pct_tf_nb), { bold: true }), makeCell(fmtPct(t.pct_tf_th), { bold: true }), makeCell(fmtPct(t.pct_tf_vd), { bold: true }),
+          ...(hasSA ? [makeCell(fmtPct(t.pct_sa_nb), { bold: true }), makeCell(fmtPct(t.pct_sa_th), { bold: true }), makeCell(fmtPct(t.pct_sa_vd), { bold: true })] : []),
           ...(hasTL ? [makeCell(fmtPct(t.pct_tl_nb), { bold: true }), makeCell(fmtPct(t.pct_tl_th), { bold: true }), makeCell(fmtPct(t.pct_tl_vd), { bold: true })] : []),
           makeCell(fmtPct(t.pct_nb), { bold: true }), makeCell(fmtPct(t.pct_th), { bold: true }), makeCell(fmtPct(t.pct_vd), { bold: true }),
           makeCell("100", { bold: true })
@@ -4005,6 +4182,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           makeCell("", { columnSpan: 3, fill: "F1F5F9" }),
           makeCell(fmtPct(t.pct_mcq_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
           makeCell(fmtPct(t.pct_tf_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          ...(hasSA ? [makeCell(fmtPct(t.pct_sa_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" })] : []),
           ...(hasTL ? [makeCell(fmtPct(t.pct_tl_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" })] : []),
           makeCell(fmtPct(t.pct_nb) || "0", { bold: true, fill: "F1F5F9" }),
           makeCell(fmtPct(t.pct_th) || "0", { bold: true, fill: "F1F5F9" }),
@@ -4023,13 +4201,14 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           makeCell(lb.specReq, { bold: true, rowSpan: 2, fill: "F1F5F9" }),
           makeCell(lb.mcq, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
           makeCell(lb.tf, { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          ...(hasSA ? [makeCell(lb.sa || "TN trả lời ngắn", { bold: true, columnSpan: 3, fill: "F1F5F9" })] : []),
           ...(hasTL ? [makeCell(lb.tl, { bold: true, columnSpan: 3, fill: "F1F5F9" })] : [])
         ]
       });
 
       const specHeaderRow2 = new TableRow({
         tableHeader: true, cantSplit: true,
-        children: [...lvlTriplet(), ...lvlTriplet(), ...(hasTL ? lvlTriplet() : [])]
+        children: [...lvlTriplet(), ...lvlTriplet(), ...(hasSA ? lvlTriplet() : []), ...(hasTL ? lvlTriplet() : [])]
       });
 
       const specDataRows = t.enrichedRows.map((r, i) => {
@@ -4043,6 +4222,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         cells.push(makeCell(r.specText || "", { align: AlignmentType.LEFT, size: 19 }));
         cells.push(makeCell(fmtNum(r.mcq_nb)), makeCell(fmtNum(r.mcq_th)), makeCell(fmtNum(r.mcq_vd)));
         cells.push(makeCell(fmtNum(r.tf_nb)), makeCell(fmtNum(r.tf_th)), makeCell(fmtNum(r.tf_vd)));
+        if (hasSA) cells.push(makeCell(fmtNum(r.sa_nb)), makeCell(fmtNum(r.sa_th)), makeCell(fmtNum(r.sa_vd)));
         if (hasTL) cells.push(makeCell(fmtNum(r.tl_nb)), makeCell(fmtNum(r.tl_th)), makeCell(fmtNum(r.tl_vd)));
         return new TableRow({ cantSplit: true, children: cells });
       });
@@ -4053,6 +4233,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           makeCell("Tổng", { bold: true, columnSpan: 4, fill: "F8FAFC" }),
           makeCell(fmtNum(t.mcq_nb), { bold: true }), makeCell(fmtNum(t.mcq_th), { bold: true }), makeCell(fmtNum(t.mcq_vd), { bold: true }),
           makeCell(fmtNum(t.tf_nb), { bold: true }), makeCell(fmtNum(t.tf_th), { bold: true }), makeCell(fmtNum(t.tf_vd), { bold: true }),
+          ...(hasSA ? [makeCell(fmtNum(t.sa_nb), { bold: true }), makeCell(fmtNum(t.sa_th), { bold: true }), makeCell(fmtNum(t.sa_vd), { bold: true })] : []),
           ...(hasTL ? [makeCell(fmtNum(t.tl_nb), { bold: true }), makeCell(fmtNum(t.tl_th), { bold: true }), makeCell(fmtNum(t.tl_vd), { bold: true })] : [])
         ]
       });
@@ -4063,6 +4244,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           makeCell("Tỷ lệ %", { bold: true, columnSpan: 4, fill: "F8FAFC" }),
           makeCell(fmtPct(t.pct_mcq_nb), { bold: true }), makeCell(fmtPct(t.pct_mcq_th), { bold: true }), makeCell(fmtPct(t.pct_mcq_vd), { bold: true }),
           makeCell(fmtPct(t.pct_tf_nb), { bold: true }), makeCell(fmtPct(t.pct_tf_th), { bold: true }), makeCell(fmtPct(t.pct_tf_vd), { bold: true }),
+          ...(hasSA ? [makeCell(fmtPct(t.pct_sa_nb), { bold: true }), makeCell(fmtPct(t.pct_sa_th), { bold: true }), makeCell(fmtPct(t.pct_sa_vd), { bold: true })] : []),
           ...(hasTL ? [makeCell(fmtPct(t.pct_tl_nb), { bold: true }), makeCell(fmtPct(t.pct_tl_th), { bold: true }), makeCell(fmtPct(t.pct_tl_vd), { bold: true })] : [])
         ]
       });
@@ -4073,6 +4255,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           makeCell("", { columnSpan: 4, fill: "F1F5F9" }),
           makeCell(fmtPct(t.pct_mcq_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
           makeCell(fmtPct(t.pct_tf_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" }),
+          ...(hasSA ? [makeCell(fmtPct(t.pct_sa_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" })] : []),
           ...(hasTL ? [makeCell(fmtPct(t.pct_tl_total) || "0", { bold: true, columnSpan: 3, fill: "F1F5F9" })] : [])
         ]
       });
@@ -4390,10 +4573,52 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         });
       }
 
-      if (ex.part3.length > 0) {
+      if ((ex.partShort || []).length > 0) {
+        const startSA = ex.part1.length + ex.part2.length + 1;
+        const endSA = startSA + ex.partShort.length - 1;
         children.push(new Paragraph({
           spacing: { before: 100, after: 40, line: 240 },
-          children: [new TextRun({ text: isEng ? "D. WRITING" : "PHẦN III. Tự luận / Trả lời ngắn", bold: true, font: DOCX_FONT, size: 22 })]
+          children: [
+            new TextRun({ text: "PHẦN III. Trắc nghiệm trả lời ngắn. ", bold: true, font: DOCX_FONT, size: 22 }),
+            new TextRun({ text: `Học sinh trả lời từ câu ${startSA} đến câu ${endSA}, điền kết quả ngắn gọn vào ô trả lời tương ứng.`, italics: true, font: DOCX_FONT, size: 21 })
+          ]
+        }));
+        ex.partShort.forEach((q, idx) => {
+          const qNum = startSA + idx;
+          const qLines = stripQuestionPrefix(q.q).split(/\r?\n/);
+          children.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { before: 50, after: 15, line: 240 },
+            children: [
+              new TextRun({ text: `Câu ${qNum}. `, bold: true, font: DOCX_FONT, size: 22 }),
+              new TextRun({ text: qLines[0] || "", font: DOCX_FONT, size: 22 })
+            ]
+          }));
+          qLines.slice(1).forEach(subLn => {
+            if (subLn.trim()) {
+              children.push(new Paragraph({
+                spacing: { before: 10, after: 15, line: 240 },
+                indent: { left: 220 },
+                children: [new TextRun({ text: subLn.trim(), font: DOCX_FONT, size: 22 })]
+              }));
+            }
+          });
+          children.push(new Paragraph({
+            spacing: { before: 10, after: 25, line: 240 },
+            indent: { left: 220 },
+            children: [
+              new TextRun({ text: "Đáp án: ", bold: true, font: DOCX_FONT, size: 21 }),
+              new TextRun({ text: cleanDocxText(q.answer || ""), bold: true, underline: { type: UnderlineType.SINGLE }, font: DOCX_FONT, size: 21 })
+            ]
+          }));
+        });
+      }
+
+      if (ex.part3.length > 0) {
+        const hasSAInEx = (ex.partShort || []).length > 0;
+        children.push(new Paragraph({
+          spacing: { before: 100, after: 40, line: 240 },
+          children: [new TextRun({ text: isEng ? "D. WRITING" : (hasSAInEx ? `II. TỰ LUẬN (${pkg.totals.part3Pts || 3} điểm)` : "PHẦN III. Tự luận"), bold: true, font: DOCX_FONT, size: 22 })]
         }));
         let lastSec3 = "";
         ex.part3.forEach((q, idx) => {
@@ -5131,7 +5356,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
       if (struct === "18_4") { p1Cnt = 18; p2Cnt = 4; dur = 45; }
       else if (struct === "24_4") { p1Cnt = 24; p2Cnt = 4; dur = 50; }
 
-      const prompt = `Bạn là chuyên gia khảo thí môn ${subj.name} THPT (GDPT 2018). Hãy tạo đề ôn luyện môn ${subj.name} lớp ${grade} (Mã đề ${code})${topic ? `, tập trung vào chủ đề: ${topic}` : ", tổng hợp chương trình lớp " + grade}.
+      const prompt = `Bạn là chuyên gia khảo thí môn ${subj.name} THPT (Chương trình GDPT 2018). Hãy tạo đề ôn luyện BÁM SÁT KIẾN THỨC SÁCH GIÁO KHOA HIỆN HÀNH môn ${subj.name} lớp ${grade} (Mã đề ${code})${topic ? `, tập trung vào chủ đề: ${topic}` : ", tổng hợp chương trình SGK lớp " + grade}. Dùng đúng thuật ngữ khoa học chuẩn SGK GDPT 2018, không ra kiến thức ngoài chương trình.
 Trả về JSON hợp lệ gồm:
 - "part1": mảng ĐÚNG ${p1Cnt} câu trắc nghiệm 4 lựa chọn (KHÔNG ghi chữ cái A., B., C., D. ở đầu mỗi phương án trong mảng options): {"q":"...", "options":["Nội dung PA 1","Nội dung PA 2","Nội dung PA 3","Nội dung PA 4"], "ans":0, "topic":"Tên bài/chủ đề", "explain":"Giải thích ngắn"}
 - "part2": mảng ĐÚNG ${p2Cnt} câu trắc nghiệm Đúng/Sai: {"id":1, "group":"CHUNG", "stem":"Đoạn dẫn", "topic":"Tên bài/chủ đề", "items":[{"text":"Ý a","ans":true,"explain":"..."},{"text":"Ý b","ans":false,"explain":"..."},{"text":"Ý c","ans":true,"explain":"..."},{"text":"Ý d","ans":false,"explain":"..."}]}
