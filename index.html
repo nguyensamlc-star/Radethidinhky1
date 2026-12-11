@@ -127,7 +127,7 @@
           <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">
             <i class="fa-solid fa-chalkboard-user mr-1"></i>Cổng Làm Việc Giáo Viên Bộ Môn
           </span>
-          <span class="text-xs bg-white/15 px-3 py-1 rounded-full border border-white/25 font-semibold">GDPT 2018</span>
+          <div class="flex items-center gap-2"><span class="text-xs bg-white/15 px-3 py-1 rounded-full border border-white/25 font-semibold">GDPT 2018</span><span class="text-xs bg-amber-400/20 text-amber-200 px-3 py-1 rounded-lg border border-amber-300/60 font-extrabold">Sâm Nguyễn</span></div>
         </div>
         <h2 class="text-xl sm:text-2xl font-extrabold mt-3">Hệ Thống Ra Đề Định Kỳ &amp; Ôn Luyện AI Đa Môn</h2>
         <p class="text-xs text-teal-100 mt-1">Thầy/Cô vui lòng điền Họ tên và chọn Môn học phụ trách để mở không gian làm việc riêng của bộ môn mình.</p>
@@ -182,6 +182,9 @@
             <span class="font-extrabold tracking-tight text-base sm:text-lg text-white">HỆ THỐNG RA ĐỀ ĐỊNH KỲ &amp; ÔN LUYỆN AI ĐA MÔN</span>
             <span id="headerRoleBadge" class="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-semibold px-2.5 py-0.5 rounded-full">
               <i class="fa-solid fa-shield-halved mr-1"></i>Link Hệ Thống (Full Môn)
+            </span>
+            <span class="bg-white/10 text-amber-200 border border-amber-300/60 text-xs font-extrabold px-3 py-0.5 rounded-lg tracking-wide shadow-sm">
+              <i class="fa-solid fa-signature mr-1 text-amber-400"></i>Sâm Nguyễn
             </span>
           </div>
           <p class="text-xs text-slate-300 mt-0.5">
@@ -1130,7 +1133,7 @@
   <!-- FOOTER -->
   <footer id="teacherFooter" class="bg-slate-900 text-slate-400 text-xs py-4 px-6 border-t border-slate-800 mt-10">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div>Hệ Thống Ra Đề Định Kỳ &amp; Ôn Luyện AI Đa Môn THPT (GDPT 2018)</div>
+      <div class="flex items-center gap-2"><span>Hệ Thống Ra Đề Định Kỳ &amp; Ôn Luyện AI Đa Môn THPT (GDPT 2018)</span><span class="bg-amber-400/15 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-md font-extrabold">Sâm Nguyễn</span></div>
       <div>Triển khai tĩnh 100% trên GitHub Pages • Gemini AI Auto-Fallback • Firebase Realtime Database</div>
     </div>
   </footer>
@@ -1483,7 +1486,7 @@
       },
       {
         id: "congnghe", name: "Công nghệ", shortName: "Công nghệ", icon: "fa-microchip",
-        defaultTeam: "TỔ: TOÁN – TIN – CÔNG NGHỆ", defaultDuration: 50, defaultSplit: [6, 4, 0],
+        defaultTeam: "TỔ: TOÁN – TIN – CÔNG NGHỆ", defaultDuration: 45, defaultSplit: [3, 4, 3],
         curriculum: {
           "12": [
             { topic: "Công nghệ Điện - Điện tử 12", lessons: ["Bài 1: Giới thiệu về kĩ thuật điện", "Bài 2: Ngành nghề trong lĩnh vực kĩ thuật điện", "Bài 3: Mạch điện xoay chiều ba pha", "Bài 4: Hệ thống điện quốc gia", "Bài 6: Mạng điện hạ áp dùng trong sinh hoạt", "Bài 8: Hệ thống điện trong gia đình", "Bài 10: An toàn điện và tiết kiệm điện năng", "Bài 13: Khái quát về kĩ thuật điện tử", "Bài 15: Điện trở, tụ điện và cuộn cảm", "Bài 16: Diode, transistor và mạch tích hợp IC", "Bài 18: Giới thiệu về điện tử tương tự", "Bài 21: Giới thiệu về điện tử số và cổng logic", "Bài 24: Khái quát về vi điều khiển"] },
@@ -2280,6 +2283,15 @@
       return grid;
     }
 
+    function normalizeLessonKey(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/^(?:bài|unit|chủ đề|chương)\s*\d+\s*[:.\-–]?\s*/i, "")
+        .replace(/[.,;:!?]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function parseMatrixAndSpecFromDocxHtml(html, tplType) {
       const div = document.createElement("div");
       div.innerHTML = html;
@@ -2287,35 +2299,52 @@
       const tables = Array.from(div.querySelectorAll("table"));
 
       const metaFound = {};
-      const titleM = fullText.match(/MA\s*TRẬN\s*ĐỀ\s*([^\n\r]+)/i);
-      if (titleM) metaFound.examTitle = titleM[1].trim().toUpperCase();
+      const titleM = fullText.match(/MA\s*TRẬN\s*(?:BÀI|ĐỀ)\s*([^\n\r]+)/i);
+      if (titleM) metaFound.examTitle = titleM[1].replace(/[-–]\s*(?:MÔN|NĂM HỌC).*$/i, "").trim().toUpperCase();
       const durM = fullText.match(/THỜI\s*GIAN\s*LÀM\s*BÀI\s*[:\-]?\s*(\d+)/i);
       if (durM) metaFound.duration = parseInt(durM[1], 10);
-      const gradeM = fullText.match(/(?:LỚP|HỌC|MÔN\s*[:\-]?\s*[^\n\r]{1,20}?)\s*(10|11|12)\b/i);
+      const gradeM = fullText.match(/(?:LỚP|MÔN\s*[:\-]?\s*[^\n\r]{1,28}?)\s*(10|11|12)\b/i);
       if (gradeM) metaFound.grade = gradeM[1];
 
-      // 1. Extract specs map from any specification table present in the file
+      const isSummaryOrFooterText = (txt) => /^(tổng(\s*số)?|t[ỉỷ]\s*lệ|duyệt|kt\.\s*hiệu|phó\s*hiệu|người\s*lập|tổ\s*trưởng)/i.test(String(txt || "").trim());
+
+      // 1. Trích xuất Bảng Đặc Tả (hỗ trợ cả tên bài không có chữ "Bài 1:")
       const specMap = {};
       const specTable = tables.find(t => /Mức độ kiến thức|Yêu cầu cần đạt/i.test(t.textContent || "")) || (tplType === "spec" ? tables[0] : null);
       if (specTable) {
         const sGrid = htmlTableToGrid(specTable);
-        sGrid.forEach(row => {
+        // Tìm vị trí cột "Yêu cầu cần đạt" / "Mức độ kiến thức"
+        let reqColIdx = -1;
+        let specHdrEnd = 0;
+        for (let r = 0; r < Math.min(5, sGrid.length); r++) {
+          const ci = sGrid[r].findIndex(c => /Yêu cầu cần đạt|Mức độ kiến thức/i.test(c?.text || ""));
+          if (ci >= 0) { reqColIdx = ci; }
+          const lvlCnt = sGrid[r].filter(c => /^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD|TN|TL)$/i.test((c?.text || "").trim())).length;
+          if (lvlCnt >= 4) specHdrEnd = Math.max(specHdrEnd, r);
+        }
+        const lessonCol = reqColIdx >= 1 ? reqColIdx - 1 : 2;
+        for (let r = Math.max(1, specHdrEnd + 1); r < sGrid.length; r++) {
+          const row = sGrid[r];
           const texts = row.map(c => (c ? c.text : ""));
-          const lIdx = texts.findIndex(t => /^(Bài|Unit|Chủ đề|Chương)\s*\d+/i.test(t));
-          if (lIdx >= 0 && texts[lIdx + 1] && texts[lIdx + 1].length > 8) {
-            const keyNum = (texts[lIdx].match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
-            const cleanKey = keyNum ? `bai_${keyNum}` : texts[lIdx].toLowerCase().trim();
-            specMap[cleanKey] = texts[lIdx + 1].trim();
-            specMap[texts[lIdx].toLowerCase().trim()] = texts[lIdx + 1].trim();
+          const joined = texts.join(" ").trim();
+          if (!joined || isSummaryOrFooterText(joined)) continue;
+          const lessonTxt = (texts[lessonCol] || "").trim();
+          const reqTxt = (reqColIdx >= 0 ? texts[reqColIdx] : texts[lessonCol + 1] || "").trim();
+          if (lessonTxt && reqTxt && reqTxt.length > 6 && !isSummaryOrFooterText(lessonTxt)) {
+            const normKey = normalizeLessonKey(lessonTxt);
+            specMap[normKey] = reqTxt;
+            specMap[lessonTxt.toLowerCase().trim()] = reqTxt;
+            const keyNum = (lessonTxt.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
+            if (keyNum) specMap[`bai_${keyNum}`] = reqTxt;
           }
-        });
+        }
       }
 
       if (tplType === "spec") {
         return { metaFound, specMap, rows: [], labels: null, scoreSplit: null };
       }
 
-      // 2. Parse Matrix table (table 0 or the one containing "Mức độ đánh giá" / "TNKQ")
+      // 2. Trích xuất Bảng Ma Trận (hỗ trợ cả tiêu đề 3 hàng và 4 hàng, cả tên bài không có "Bài X")
       const matrixTable = tables.find(t => /Mức độ đánh giá|Tỷ lệ %|Tỉ lệ %/i.test(t.textContent || "")) || tables[0];
       if (!matrixTable) return { metaFound, specMap, rows: [], labels: null, scoreSplit: null };
 
@@ -2323,26 +2352,34 @@
       const tableText = matrixTable.textContent || "";
       const hasEssay = /\bTL\b|Tự\s*luận/i.test(tableText);
 
-      // Extract exact header labels from first 3 rows
       const labels = {
-        stt: "Stt", topic: "Chủ đề", lesson: "Đơn vị kiến thức/kĩ năng",
-        evalHeader: "Mức độ đánh giá", specReq: "Mức độ kiến thức, kĩ năng cần kiểm tra, đánh giá",
-        mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL",
-        total: "Tổng", pct: "Tỷ lệ % điểm",
+        stt: "Stt", topic: "Chủ đề", lesson: "Nội dung/đơn vị kiến thức",
+        evalHeader: "Mức độ đánh giá", specReq: "Yêu cầu cần đạt",
+        mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "Tự luận",
+        total: "Tổng", pct: "Tỉ lệ % điểm",
         lvl1: "Biết", lvl2: "Hiểu", lvl3: "Vận dụng"
       };
-      const hdrSlice = grid.slice(0, Math.min(4, grid.length));
+
+      let levelRowIdx = -1;
+      for (let r = 0; r < Math.min(6, grid.length); r++) {
+        const cnt = grid[r].filter(c => /^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD)$/i.test((c?.text || "").trim())).length;
+        if (cnt >= 6) { levelRowIdx = r; break; }
+      }
+
+      const hdrSlice = grid.slice(0, Math.max(3, levelRowIdx + 1));
+      let detectedLessonCol = -1;
+      let detectedTopicCol = -1;
       hdrSlice.forEach(row => {
-        row.forEach(cell => {
-          const txt = (cell?.text || "").trim();
+        row.forEach((cell, ci) => {
+          const txt = (cell?.text || "").replace(/\s+/g, " ").trim();
           if (!txt) return;
           if (/^Stt$|^TT$/i.test(txt)) labels.stt = txt;
-          else if (/^Chủ đề|^Chương/i.test(txt)) labels.topic = txt;
-          else if (/Đơn vị kiến thức|Nội dung/i.test(txt)) labels.lesson = txt;
+          else if (/^(Chủ đề|Chương)/i.test(txt)) { labels.topic = txt; detectedTopicCol = ci; }
+          else if (/Đơn vị kiến thức|Nội dung/i.test(txt)) { labels.lesson = txt; detectedLessonCol = ci; }
           else if (/Mức độ đánh giá/i.test(txt)) labels.evalHeader = txt;
           else if (/nhiều\s*(LC|lựa chọn)/i.test(txt)) labels.mcq = txt;
-          else if (/đúng\s*[-–]\s*sai/i.test(txt)) labels.tf = txt;
-          else if (/^TL$|Tự\s*luận/i.test(txt)) labels.tl = txt;
+          else if (/đúng\s*[-–\/]\s*sai/i.test(txt)) labels.tf = txt;
+          else if (/^TL$|^Tự\s*luận$/i.test(txt)) labels.tl = txt;
           else if (/^Tổng$/i.test(txt)) labels.total = txt;
           else if (/T[ỷỉ]\s*lệ\s*%/i.test(txt)) labels.pct = txt;
           else if (/^(Biết|Nhận biết)$/i.test(txt)) labels.lvl1 = txt;
@@ -2351,14 +2388,6 @@
         });
       });
 
-      // Locate column indices of the level row (Biết | Hiểu | Vận dụng ...)
-      let levelRowIdx = -1;
-      for (let r = 0; r < Math.min(5, grid.length); r++) {
-        const cnt = grid[r].filter(c => /^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD)$/i.test((c?.text || "").trim())).length;
-        if (cnt >= 6) { levelRowIdx = r; break; }
-      }
-
-      // Map exact column positions for MCQ (NB,TH,VD), TF (NB,TH,VD), TL (NB,TH,VD)
       let colMap = null;
       if (levelRowIdx >= 0) {
         const lvlCols = [];
@@ -2366,7 +2395,14 @@
           const t = (c?.text || "").trim();
           if (/^(Biết|Nhận biết|Hiểu|Thông hiểu|Vận dụng|VD)$/i.test(t)) lvlCols.push(ci);
         });
-        if (hasEssay && lvlCols.length >= 9) {
+        // Nếu có cả Trả lời ngắn (15 cột mức độ = 12 đánh giá + 3 tổng) hoặc 12 cột mức độ (9 đánh giá + 3 tổng)
+        if (lvlCols.length >= 15 && /Trả\s*lời\s*ngắn/i.test(tableText)) {
+          colMap = {
+            mcq_nb: lvlCols[0], mcq_th: lvlCols[1], mcq_vd: lvlCols[2],
+            tf_nb: lvlCols[3], tf_th: lvlCols[4], tf_vd: lvlCols[5],
+            tl_nb: lvlCols[9], tl_th: lvlCols[10], tl_vd: lvlCols[11]
+          };
+        } else if (hasEssay && lvlCols.length >= 9) {
           colMap = {
             mcq_nb: lvlCols[0], mcq_th: lvlCols[1], mcq_vd: lvlCols[2],
             tf_nb: lvlCols[3], tf_th: lvlCols[4], tf_vd: lvlCols[5],
@@ -2381,6 +2417,9 @@
         }
       }
 
+      const lessonColIdx = detectedLessonCol >= 0 ? detectedLessonCol : (colMap ? Math.max(1, colMap.mcq_nb - 1) : 2);
+      const topicColIdx = detectedTopicCol >= 0 ? detectedTopicCol : Math.max(0, lessonColIdx - 1);
+
       const toInt = (val) => {
         const m = String(val || "").trim().match(/^(\d+)$/);
         return m ? parseInt(m[1], 10) : 0;
@@ -2390,53 +2429,59 @@
       let lastTopic = `Chủ đề môn ${getSubjectById(state.activeSubjectId).name}`;
       let scoreSplit = null;
 
-      for (let r = Math.max(0, levelRowIdx + 1); r < grid.length; r++) {
+      for (let r = Math.max(1, levelRowIdx + 1); r < grid.length; r++) {
         const row = grid[r];
         const texts = row.map(c => (c ? c.text : ""));
         const joined = texts.join(" ").trim();
         if (!joined) continue;
 
-        // Detect bottom summary row with part percentages (e.g., 30 | 40 | 30)
-        if (/^(Tổng|T[ỉỷ]\s*lệ)/i.test(joined)) continue;
-        const lessonColIdx = texts.findIndex(t => /^(Bài|Unit|Chủ đề|Chương)\s*\d+/i.test(t));
-        if (lessonColIdx === -1) {
-          // Might be the very last merged row: 30 | 40 | 30 | 40 | 30 | 30
+        // Trích xuất chia điểm từ hàng "Tổng số điểm" (VD: 3,0 | 4,0 | 3,0) hoặc "Tỉ lệ %" (VD: 30 | 40 | 30)
+        if (/Tổng\s*số\s*điểm/i.test(joined)) {
           const nums = texts.filter(t => /^\d+(?:[.,]\d+)?$/.test(t.trim())).map(x => parseFloat(x.replace(",", ".")));
-          if (hasEssay && nums.length >= 3 && Math.abs((nums[0] + nums[1] + nums[2]) - 100) <= 1.5) {
-            scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), +(nums[2] / 10).toFixed(2)];
-          } else if (!hasEssay && nums.length >= 2 && Math.abs((nums[0] + nums[1]) - 100) <= 1.5) {
-            scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), 0];
+          if (hasEssay && nums.length >= 3 && Math.abs((nums[0] + nums[1] + nums[2]) - 10) <= 0.5) {
+            scoreSplit = [nums[0], nums[1], nums[2]];
+          } else if (!hasEssay && nums.length >= 2 && Math.abs((nums[0] + nums[1]) - 10) <= 0.5) {
+            scoreSplit = [nums[0], nums[1], 0];
           }
           continue;
         }
+        if (/T[ỉỷ]\s*lệ/i.test(joined)) {
+          if (!scoreSplit) {
+            const nums = texts.filter(t => /^\d+(?:[.,]\d+)?$/.test(t.trim())).map(x => parseFloat(x.replace(",", ".")));
+            if (hasEssay && nums.length >= 3 && Math.abs((nums[0] + nums[1] + nums[2]) - 100) <= 1.5) {
+              scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), +(nums[2] / 10).toFixed(2)];
+            } else if (!hasEssay && nums.length >= 2 && Math.abs((nums[0] + nums[1]) - 100) <= 1.5) {
+              scoreSplit = [+(nums[0] / 10).toFixed(2), +(nums[1] / 10).toFixed(2), 0];
+            }
+          }
+          continue;
+        }
+        if (isSummaryOrFooterText(joined)) continue;
 
-        const rawLesson = texts[lessonColIdx].trim();
-        if (lessonColIdx >= 1 && texts[lessonColIdx - 1] && !/^\d+$/.test(texts[lessonColIdx - 1].trim())) {
-          lastTopic = texts[lessonColIdx - 1].trim();
+        const rawTopic = (texts[topicColIdx] || "").replace(/\s+/g, " ").trim();
+        if (rawTopic && !/^\d+$/.test(rawTopic) && !isSummaryOrFooterText(rawTopic)) {
+          lastTopic = rawTopic;
         }
 
-        const keyNum = (rawLesson.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
-        const customSpec = (keyNum && specMap[`bai_${keyNum}`]) || specMap[rawLesson.toLowerCase()] || "";
+        const rawLesson = (texts[lessonColIdx] || "").replace(/\s+/g, " ").trim();
+        if (!rawLesson || /^\d+(?:[.,]\d+)?%?$/.test(rawLesson) || isSummaryOrFooterText(rawLesson)) continue;
 
         let mcq_nb = 0, mcq_th = 0, mcq_vd = 0, tf_nb = 0, tf_th = 0, tf_vd = 0, tl_nb = 0, tl_th = 0, tl_vd = 0;
         if (colMap) {
-          // Handle Word's weird merged empty cells inside data rows: read origin cell or nearest valid
           const getVal = (ci) => (ci >= 0 && row[ci]) ? toInt(row[ci].text) : 0;
-          mcq_nb = getVal(colMap.mcq_nb);
-          mcq_th = getVal(colMap.mcq_th);
-          mcq_vd = getVal(colMap.mcq_vd);
-          tf_nb = getVal(colMap.tf_nb);
-          tf_th = getVal(colMap.tf_th);
-          tf_vd = getVal(colMap.tf_vd);
-          tl_nb = getVal(colMap.tl_nb);
-          tl_th = getVal(colMap.tl_th);
-          tl_vd = getVal(colMap.tl_vd);
+          mcq_nb = getVal(colMap.mcq_nb); mcq_th = getVal(colMap.mcq_th); mcq_vd = getVal(colMap.mcq_vd);
+          tf_nb = getVal(colMap.tf_nb); tf_th = getVal(colMap.tf_th); tf_vd = getVal(colMap.tf_vd);
+          tl_nb = getVal(colMap.tl_nb); tl_th = getVal(colMap.tl_th); tl_vd = getVal(colMap.tl_vd);
         } else {
           const after = texts.slice(lessonColIdx + 1);
           mcq_nb = toInt(after[0]); mcq_th = toInt(after[1]); mcq_vd = toInt(after[2]);
           tf_nb = toInt(after[3]); tf_th = toInt(after[4]); tf_vd = toInt(after[5]);
           if (hasEssay) { tl_nb = toInt(after[6]); tl_th = toInt(after[7]); tl_vd = toInt(after[8]); }
         }
+
+        const normKey = normalizeLessonKey(rawLesson);
+        const keyNum = (rawLesson.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
+        const customSpec = specMap[normKey] || specMap[rawLesson.toLowerCase()] || (keyNum && specMap[`bai_${keyNum}`]) || "";
 
         rowsOut.push({
           grade: metaFound.grade || periodicState.grade,
@@ -2513,8 +2558,9 @@
             tplObj.specMap = parsed.specMap || {};
             // Merge specMap into current periodicState.rows
             periodicState.rows.forEach(r => {
+              const normK = normalizeLessonKey(r.lesson);
               const keyNum = (r.lesson.match(/(?:Bài|Unit)\s*(\d+)/i) || [])[1];
-              const found = (keyNum && tplObj.specMap[`bai_${keyNum}`]) || tplObj.specMap[r.lesson.toLowerCase()];
+              const found = tplObj.specMap[normK] || tplObj.specMap[r.lesson.toLowerCase()] || (keyNum && tplObj.specMap[`bai_${keyNum}`]);
               if (found) r.customSpec = found;
             });
           }
@@ -3010,10 +3056,23 @@ QUY CHUẨN ĐẶC THÙ BẮT BUỘC CHO ĐỀ TIẾNG ANH THPT (BỘ SÁCH GLOB
 - Nếu có phần Listening, bổ sung trường "listeningScript" (tapescript tiếng Anh cho Part 1 và Part 2) ở cấp gốc JSON để giáo viên đọc/tạo audio.
 ` : "";
 
+      const stemSpecDetails = totals.enrichedRows
+        .filter(r => r.customSpec)
+        .map(r => `- ${r.lesson}:\n${r.customSpec}`)
+        .join("\n");
+
+      const techStemGuide = (!isEnglish && meta.subjectId !== "van") ? `
+QUY CHUẨN CHẤT LƯỢNG CÂU HỎI (ĐẶC BIỆT QUAN TRỌNG VỚI CÔNG NGHỆ & CÁC MÔN KHTN):
+- TUYỆT ĐỐI KHÔNG viết câu hỏi tham chiếu tới hình ảnh không tồn tại (KHÔNG viết "Quan sát hình vẽ sau", "như hình bên", "hình a / hình b" trừ khi tự mô tả rõ hoàn toàn bằng lời hoặc số liệu/bảng biểu ngay trong đề).
+- Với Phần II (Đúng/Sai): Mỗi câu dẫn phải là một tình huống thực tiễn/kỹ thuật trọn vẹn, cung cấp đủ dữ kiện để học sinh phân tích 4 ý a, b, c, d (gồm ý Nhận biết, Thông hiểu và Vận dụng đúng theo ma trận).
+- Với Phần III (Tự luận): Nếu cần câu hỏi so sánh/liệt kê/nhận diện theo bảng (VD: bảng tính chất – ứng dụng vật liệu), có thể trình bày dạng bảng Markdown chuẩn (| Cột 1 | Cột 2 | ... |) để hệ thống tự dựng thành bảng Word đẹp.
+${stemSpecDetails ? "YÊU CẦU CẦN ĐẠT BẮT BUỘC BÁM SÁT TỪ BẢNG ĐẶC TẢ GIÁO VIÊN ĐÃ TẢI LÊN:\n" + stemSpecDetails : ""}
+` : "";
+
       const buildOriginPrompt = (originNum) => `Bạn là chuyên gia khảo thí môn ${meta.subjectName} THPT (Chương trình GDPT 2018).
 Hãy soạn ĐỀ GỐC SỐ ${originNum} cho kỳ thi "${meta.examTitle}" môn ${meta.subjectName} lớp ${meta.grade} (${meta.duration} phút).
 ${originNum === 2 ? "LƯU Ý: Đề gốc số 2 phải có cùng ma trận, cùng mức độ khó nhưng nội dung câu hỏi, số liệu, ngữ liệu PHẢI KHÁC HOÀN TOÀN so với Đề gốc số 1." : ""}
-${englishSpecialGuide}
+${englishSpecialGuide}${techStemGuide}
 Ma trận bắt buộc:
 ${matrixSummary}
 ${tplRefNote}
@@ -4355,13 +4414,48 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
               new TextRun({ text: qLines[0] || "", font: DOCX_FONT, size: 22 })
             ]
           }));
-          qLines.slice(1).forEach(subLn => {
-            children.push(new Paragraph({
-              spacing: { before: 10, after: 20, line: 240 },
-              indent: { left: 220 },
-              children: [new TextRun({ text: subLn, font: DOCX_FONT, size: 22 })]
-            }));
-          });
+          // Tự động chuyển bảng Markdown (nếu có trong câu Tự luận) thành bảng Word kẻ viền đẹp
+          const restLines = qLines.slice(1);
+          let li = 0;
+          while (li < restLines.length) {
+            const curLn = restLines[li].trim();
+            if (curLn.startsWith("|") && curLn.endsWith("|")) {
+              const tblLines = [];
+              while (li < restLines.length && restLines[li].trim().startsWith("|")) {
+                tblLines.push(restLines[li].trim());
+                li++;
+              }
+              const parsedRows = tblLines
+                .filter(l => !/^\|[\s\-:\|]+\|$/.test(l))
+                .map(l => l.slice(1, -1).split("|").map(c => c.trim()));
+              if (parsedRows.length > 0) {
+                children.push(new Table({
+                  width: { size: 100, type: WidthType.PERCENTAGE },
+                  borders: getThinBlackBorders(BorderStyle),
+                  rows: parsedRows.map((cells, rIdx) => new TableRow({
+                    cantSplit: true,
+                    children: cells.map(cellTxt => new TableCell({
+                      shading: rIdx === 0 ? { fill: "F1F5F9" } : undefined,
+                      margins: { top: 40, bottom: 40, left: 60, right: 60 },
+                      children: [new Paragraph({
+                        alignment: rIdx === 0 ? AlignmentType.CENTER : AlignmentType.LEFT,
+                        children: [new TextRun({ text: cellTxt, bold: rIdx === 0, font: DOCX_FONT, size: 20 })]
+                      })]
+                    }))
+                  }))
+                }));
+              }
+            } else {
+              if (curLn) {
+                children.push(new Paragraph({
+                  spacing: { before: 10, after: 20, line: 240 },
+                  indent: { left: 220 },
+                  children: [new TextRun({ text: curLn, font: DOCX_FONT, size: 22 })]
+                }));
+              }
+              li++;
+            }
+          }
         });
       }
 
