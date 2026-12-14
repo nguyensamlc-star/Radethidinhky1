@@ -297,15 +297,19 @@
         </p>
       </div>
 
-      <!-- TWO MAIN CARD TABS (2 THẺ CHÍNH) -->
-      <div id="mainTwoCardsNav" class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 w-full lg:w-auto">
-        <button onclick="switchMainCard('periodic')" id="main-card-btn-periodic" class="main-card-tab-active flex-1 lg:flex-none px-4 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+      <!-- THREE MAIN CARD TABS (3 THẺ CHÍNH) -->
+      <div id="mainTwoCardsNav" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 w-full lg:w-auto">
+        <button onclick="switchMainCard('periodic')" id="main-card-btn-periodic" class="main-card-tab-active flex-1 lg:flex-none px-3.5 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
           <i class="fa-solid fa-file-signature text-amber-300 text-base"></i>
-          <span>THẺ 1: Ra Đề Định Kỳ &amp; Kho Biên Bản</span>
+          <span>THẺ 1: Ra Đề Định Kỳ &amp; Kho Đề</span>
         </button>
-        <button onclick="switchMainCard('practice')" id="main-card-btn-practice" class="main-card-tab-inactive flex-1 lg:flex-none px-4 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+        <button onclick="switchMainCard('practice')" id="main-card-btn-practice" class="main-card-tab-inactive flex-1 lg:flex-none px-3.5 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
           <i class="fa-solid fa-laptop-code text-teal-600 text-base"></i>
           <span>THẺ 2: Ôn Thi, Kho Đề &amp; Giám Sát HS</span>
+        </button>
+        <button onclick="switchMainCard('shuffle')" id="main-card-btn-shuffle" class="main-card-tab-inactive flex-1 lg:flex-none px-3.5 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-shuffle text-amber-600 text-base"></i>
+          <span>THẺ 3: Đảo Đề &amp; Xuất Word</span>
         </button>
       </div>
     </div>
@@ -328,7 +332,7 @@
             <i class="fa-solid fa-file-import text-emerald-600"></i>1.2. Sinh Đề Từ Ma Trận &amp; Đặc Tả Có Sẵn
           </button>
           <button onclick="switchPeriodicSubTab('minutes_bank')" id="per-sub-btn-minutes_bank" class="sub-tab-inactive px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
-            <i class="fa-solid fa-box-archive text-indigo-600"></i>1.3. Kho Lưu Biên Bản (<span id="countMinutesBankBadge">0</span>)
+            <i class="fa-solid fa-box-archive text-indigo-600"></i>1.3. Kho Đề (<span id="countMinutesBankBadge">0</span>)
           </button>
         </div>
         <div class="text-xs text-slate-500 px-2">
@@ -618,7 +622,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="saveCurrentMinutesToBank()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                  <i class="fa-solid fa-box-archive"></i>Lưu Biên Bản Vào Kho
+                  <i class="fa-solid fa-box-archive"></i>Lưu Đề &amp; Biên Bản Vào Kho Đề
                 </button>
                 <button type="button" onclick="pushPeriodicOriginToPracticeBank(1)" class="bg-teal-500 hover:bg-teal-400 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
                   <i class="fa-solid fa-share-from-square"></i>Đẩy Đề Gốc 1 Sang Ôn Thi
@@ -756,29 +760,33 @@
         <div id="fmOutputSection" class="hidden pt-4 border-t-2 border-slate-200 space-y-5"></div>
       </div>
 
-      <!-- SUB-VIEW 1.3: KHO LƯU BIÊN BẢN (FIREBASE & LOCAL) -->
+      <!-- SUB-VIEW 1.3: KHO ĐỀ (FIREBASE & LOCAL) -->
       <div id="per-sub-minutes_bank" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-box-archive text-indigo-600"></i>Kho Lưu Trữ Biên Bản Phản Biện &amp; Duyệt Đề (Firebase &amp; Local)
+              <i class="fa-solid fa-box-archive text-indigo-600"></i>Kho Đề &amp; Hồ Sơ Đề Kiểm Tra Định Kỳ (Firebase &amp; Local)
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Lưu trữ tập trung biên bản phản biện đề kiểm tra của môn <b id="minutesBankSubjectTitle">Toán học</b> (từ trình tạo AI hoặc tải lên từ file Word).</p>
+            <p class="text-xs text-slate-500 mt-0.5">Tự động lưu các đề thi đã sinh từ AI, đề tải lên từ Word (.docx) và biên bản phản biện của môn <b id="minutesBankSubjectTitle">Toán học</b>. Bấm <b>Đảo Đề</b> để trộn thành nhiều mã đề ngay.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-file-word"></i>Tải Lên Đề Word Vào Kho (.docx)
+              <input type="file" accept=".docx" class="hidden" onchange="handleWordFileUpload(event)" />
+            </label>
             <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-file-arrow-up"></i>Tải Lên Biên Bản Từ Word (.docx)
+              <i class="fa-solid fa-file-arrow-up"></i>Tải Lên Biên Bản (.docx)
               <input type="file" accept=".docx" class="hidden" onchange="handleUploadMinutesWord(event)" />
             </label>
-            <button onclick="syncMinutesFromFirebase(true)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl">
+            <button onclick="syncMinutesFromFirebase(true); syncBankFromFirebase(false);" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl">
               <i class="fa-solid fa-cloud-arrow-down mr-1"></i>Đồng bộ Firebase
             </button>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <input type="text" id="minutesSearchInput" oninput="renderMinutesBank()" placeholder="Tìm theo tên kỳ thi, người ra đề, người phản biện..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-72 outline-none focus:border-indigo-500" />
-          <span id="minutesCountSummary" class="text-xs font-bold text-slate-600">0 biên bản</span>
+          <input type="text" id="minutesSearchInput" oninput="renderMinutesBank()" placeholder="Tìm theo tên đề, mã đề, kỳ thi, người ra đề..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-80 outline-none focus:border-indigo-500" />
+          <span id="minutesCountSummary" class="text-xs font-bold text-slate-600">0 đề / hồ sơ</span>
         </div>
 
         <div id="minutesBankGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -797,11 +805,9 @@
         <button onclick="switchPracticeSubTab('bank')" id="prac-sub-btn-bank" class="sub-tab-inactive px-3.5 py-2 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-folder-open text-indigo-600"></i>2.2. Kho Đề (Word &amp; Gemini AI)
         </button>
-        <button onclick="switchPracticeSubTab('export')" id="prac-sub-btn-export" class="sub-tab-inactive px-3.5 py-2 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-shuffle text-blue-600"></i>2.3. Đảo Đề Hàng Loạt &amp; Đáp Án
-        </button>
+
         <button onclick="switchPracticeSubTab('results')" id="prac-sub-btn-results" class="sub-tab-inactive px-3.5 py-2 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-chart-column text-emerald-600"></i>2.4. Bảng Điểm &amp; Giám Sát Học Sinh
+          <i class="fa-solid fa-chart-column text-emerald-600"></i>2.3. Bảng Điểm &amp; Giám Sát Học Sinh
         </button>
       </div>
 
@@ -1103,210 +1109,6 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW 2.3: ĐẢO ĐỀ HÀNG LOẠT (N MÃ ĐỀ) & XUẤT BẢNG ĐÁP ÁN -->
-      <div id="prac-sub-export" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
-        <div class="border-b border-slate-200 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <span class="bg-amber-100 text-amber-950 text-xs font-extrabold px-2.5 py-1 rounded-md">ĐẢO ĐỀ TỪ 1 ĐỀ GỐC RA NHIỀU MÃ ĐỀ • XUẤT WORD &amp; EXCEL ĐÁP ÁN</span>
-            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5 flex items-center gap-2">
-              <i class="fa-solid fa-shuffle text-teal-600"></i>Đảo Đề Hàng Loạt &amp; Xuất Bảng Đáp Án Theo Cột Mã Đề
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Từ <b>1 Đề gốc</b> (tải lên từ Word <code>.docx</code>, lấy từ Phòng thi hoặc từ Thẻ 1), hệ thống đảo thành <b>N mã đề</b> tùy chọn, giữ nguyên hình vẽ/công thức/bảng số liệu và xuất <b>Bảng đáp án từng cột từ 1 tới hết</b> (Phần Đúng/Sai ghi dạng <b>ĐSSĐ</b>).
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="loadCurrentExamIntoBatchShuffler()" class="bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 font-bold text-xs px-3.5 py-2 rounded-xl transition">
-              <i class="fa-solid fa-arrow-down-short-wide mr-1"></i>Lấy Đề Đang Mở Ở Phòng Thi
-            </button>
-          </div>
-        </div>
-
-        <!-- BƯỚC 1: CHỌN / TẢI LÊN 1 ĐỀ GỐC -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-indigo-50/60 p-4 rounded-2xl border border-indigo-200 items-center">
-          <div class="lg:col-span-5 space-y-2">
-            <div class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
-              <i class="fa-solid fa-file-arrow-up text-indigo-600"></i>Bước 1: Nạp 1 Đề Gốc Cần Đảo (.docx hoặc từ hệ thống)
-            </div>
-            <label class="block cursor-pointer bg-indigo-700 hover:bg-indigo-600 text-white text-center font-extrabold text-xs py-2.5 px-4 rounded-xl shadow transition">
-              <i class="fa-solid fa-upload mr-1.5"></i>Tải Lên File Word Đề Gốc (.docx)
-              <input type="file" id="batchShuffleDocxInput" accept=".docx" class="hidden" onchange="handleBatchShuffleDocxUpload(event)" />
-            </label>
-            <p class="text-[11px] text-slate-600">Hỗ trợ đủ 4 phần (TN nhiều LC, Đúng/Sai, Trả lời ngắn, Tự luận), giữ nguyên hình vẽ, bảng biểu và tự đọc Bảng đáp án cuối file hoặc đáp án gạch chân.</p>
-          </div>
-
-          <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-indigo-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold uppercase text-slate-500">Đề gốc đang nạp để đảo:</span>
-              <span id="batchSourceBadge" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Sẵn sàng</span>
-            </div>
-            <div id="batchSourceSummaryTitle" class="font-extrabold text-sm text-slate-900">Đề mẫu hiện tại</div>
-            <div id="batchSourceBreakdown" class="text-xs text-slate-600 flex flex-wrap gap-3"></div>
-          </div>
-        </div>
-
-        <!-- BƯỚC 2: ĐIỀN TIÊU ĐỀ FILE ĐỀ XUẤT RA & CHỌN SỐ LƯỢNG ĐỀ ĐẢO -->
-        <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
-          <div class="text-xs font-extrabold text-teal-900 uppercase tracking-wide flex items-center gap-1.5">
-            <i class="fa-solid fa-pen-to-square text-teal-700"></i>Bước 2: Điền tiêu đề file đề xuất ra &amp; Chọn số lượng đề đảo
-          </div>
-
-          <!-- Hàng 1: Tiêu đề đề xuất ra & Tên file xuất -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-            <div class="lg:col-span-7">
-              <label class="block text-xs font-extrabold text-slate-800 mb-1">
-                Tên tiêu đề của đề xuất ra (In trên đầu mỗi mã đề) <span class="text-rose-600">*</span>
-              </label>
-              <input type="text" id="batchExamTitleInput" value="ĐỀ KIỂM TRA CUỐI KỲ 1" placeholder="VD: ĐỀ KIỂM TRA CUỐI KỲ 1 / ĐỀ THAM KHẢO CUỐI KỲ 1..." class="w-full border-2 border-teal-600 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-extrabold uppercase bg-white text-teal-950 outline-none" />
-            </div>
-            <div class="lg:col-span-5">
-              <label class="block text-xs font-extrabold text-slate-800 mb-1">
-                Tên file xuất ra (Tiền tố tên file .docx / .xlsx)
-              </label>
-              <input type="text" id="batchFileNamePrefix" value="De_Kiem_Tra" placeholder="VD: De_Toan_11_CK1" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono font-bold bg-white outline-none focus:border-teal-600" />
-            </div>
-          </div>
-
-          <!-- Hàng 2: Trường, Tổ, Năm học, Môn/Lớp, Thời gian -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Tên Trường / Sở</label>
-              <input type="text" id="batchSchoolName" value="TRƯỜNG THPT SỐ 2 BẢO THẮNG" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Tổ chuyên môn</label>
-              <input type="text" id="batchTeamName" value="TỔ TOÁN – TIN – CN - NN" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Năm học</label>
-              <input type="text" id="batchSchoolYear" value="2026 – 2027" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Môn &amp; Khối lớp</label>
-              <input type="text" id="batchSubjectGrade" value="MÔN TOÁN – Khối lớp 11" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Thời gian (phút)</label>
-              <input type="number" id="batchDuration" value="90" min="10" max="240" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
-            </div>
-          </div>
-
-          <!-- Hàng 3: Chọn số lượng đề đảo ra & Quy tắc đánh mã đề -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-slate-200 items-end">
-            <div class="lg:col-span-5 space-y-1.5">
-              <label class="block text-xs font-extrabold text-amber-950">
-                <i class="fa-solid fa-layer-group text-amber-600 mr-1"></i>Số lượng đề muốn đảo ra từ 1 đề gốc:
-              </label>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <input type="number" id="batchNumVersions" value="8" min="1" max="50" class="w-20 text-center border-2 border-amber-500 rounded-xl py-1.5 font-extrabold text-sm bg-white text-slate-900" />
-                <button type="button" onclick="document.getElementById('batchNumVersions').value=2" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-xs font-bold">2 đề</button>
-                <button type="button" onclick="document.getElementById('batchNumVersions').value=4" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-xs font-bold">4 đề</button>
-                <button type="button" onclick="document.getElementById('batchNumVersions').value=6" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-xs font-bold">6 đề</button>
-                <button type="button" onclick="document.getElementById('batchNumVersions').value=8" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-500 text-xs font-extrabold">8 đề</button>
-                <button type="button" onclick="document.getElementById('batchNumVersions').value=12" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-xs font-bold">12 đề</button>
-                <button type="button" onclick="document.getElementById('batchNumVersions').value=24" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-xs font-bold">24 đề</button>
-              </div>
-            </div>
-
-            <div class="lg:col-span-4 space-y-1.5">
-              <label class="block text-xs font-extrabold text-slate-800">Kiểu đánh Mã đề:</label>
-              <select id="batchCodeStyle" onchange="onBatchCodeStyleChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
-                <option value="SEQ_1" selected>Đánh số từ 1 đến hết (1, 2, 3, ..., 8)</option>
-                <option value="SEQ_101">3 chữ số liên tiếp (101, 102, 103...)</option>
-                <option value="SEQ_1001">4 chữ số liên tiếp (1001, 1002, 1003...)</option>
-                <option value="EVEN_1002">4 chữ số chẵn (1002, 1004, 1006...)</option>
-                <option value="CUSTOM_START">Tùy chỉnh số bắt đầu...</option>
-              </select>
-            </div>
-
-            <div class="lg:col-span-3 space-y-1.5">
-              <label class="block text-xs font-bold text-slate-700">Mã bắt đầu (nếu tùy chỉnh):</label>
-              <input type="number" id="batchCustomStartCode" value="101" min="1" max="9999" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold bg-white" />
-            </div>
-          </div>
-
-          <!-- Hàng 4: Tùy chọn đảo -->
-          <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-200 text-xs">
-            <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="checkbox" id="chkShuffleP1" checked class="accent-teal-600 rounded" />
-              <span>Đảo câu &amp; đáp án A, B, C, D (Phần I)</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="checkbox" id="chkShuffleP2" checked class="accent-teal-600 rounded" />
-              <span>Đảo câu &amp; 4 ý a, b, c, d (Phần II Đúng/Sai)</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="checkbox" id="chkShuffleShort" checked class="accent-teal-600 rounded" />
-              <span>Đảo câu Phần III (Trả lời ngắn)</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="checkbox" id="chkUnderlineKeyInShuffled" class="accent-rose-600 rounded" />
-              <span>Gạch chân đáp án đúng trong file đề (Bản GV)</span>
-            </label>
-          </div>
-
-          <!-- Nút thực hiện đảo đề -->
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button type="button" onclick="runBatchExamShuffle()" class="flex-1 bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-600 hover:to-emerald-500 text-white font-extrabold text-sm py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-shuffle text-amber-300"></i>Thực Hiện Đảo Đề Hàng Loạt &amp; Tạo Bảng Đáp Án
-            </button>
-          </div>
-        </div>
-
-        <!-- BƯỚC 3: KẾT QUẢ ĐẢO ĐỀ, TẢI BẢNG ĐÁP ÁN & TẢI TỪNG MÃ ĐỀ / TRỌN BỘ ZIP -->
-        <div id="batchShuffleOutputSection" class="hidden space-y-5 pt-2 border-t-2 border-slate-200">
-          <!-- Thanh tải xuống tổng hợp -->
-          <div class="bg-gradient-to-r from-slate-900 to-teal-950 text-white rounded-2xl p-5 space-y-4 shadow-md">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div>
-                <span class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded uppercase">Đã Đảo Xong <span id="batchDoneCountBadge">8</span> Mã Đề</span>
-                <h3 class="text-lg font-extrabold mt-1" id="batchOutputHeaderTitle">ĐỀ KIỂM TRA CUỐI KỲ 1</h3>
-                <p class="text-xs text-teal-200 mt-0.5">Bảng đáp án trình bày từng mã đề theo từng cột từ 1 tới hết; Phần Đúng/Sai ghi dạng <b>ĐSSĐ</b>.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="downloadBatchAnswerKeyExcel()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-excel"></i>Tải Đáp Án Excel (.xlsx)
-                </button>
-                <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-word"></i>Tải Đáp Án Word (.docx)
-                </button>
-                <button type="button" onclick="downloadAllBatchZip()" id="btnDownloadBatchZip" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-zipper"></i>Tải Trọn Bộ Đề + Đáp Án (.zip)
-                </button>
-              </div>
-            </div>
-
-            <!-- Danh sách nút tải lẻ từng mã đề -->
-            <div class="pt-3 border-t border-white/15 space-y-2">
-              <div class="text-[11px] font-bold text-amber-300 uppercase">Tải từng file Word mã đề riêng lẻ:</div>
-              <div id="batchIndividualDownloadButtons" class="flex flex-wrap gap-2"></div>
-            </div>
-          </div>
-
-          <!-- Sub-tabs xem trước: Bảng đáp án tổng hợp vs Xem từng mã đề -->
-          <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
-            <button type="button" onclick="switchBatchPreviewTab('answers')" id="batchPrevBtn-answers" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white">
-              1. Bảng Đáp Án Tổng Hợp Các Mã Đề (Cột 1 → Hết)
-            </button>
-            <button type="button" onclick="switchBatchPreviewTab('exam_view')" id="batchPrevBtn-exam_view" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
-              2. Xem Nội Dung Chi Tiết Từng Mã Đề
-            </button>
-          </div>
-
-          <!-- Pane 1: Bảng đáp án tổng hợp -->
-          <div id="batchPrevPane-answers" class="overflow-x-auto border border-slate-300 rounded-xl p-4 bg-white"></div>
-
-          <!-- Pane 2: Xem từng mã đề -->
-          <div id="batchPrevPane-exam_view" class="hidden space-y-4">
-            <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span class="text-xs font-bold text-slate-700">Chọn mã đề xem trước:</span>
-              <div id="batchPreviewCodePills" class="flex flex-wrap gap-1.5"></div>
-            </div>
-            <div id="batchSingleExamPreviewBox" class="border border-slate-300 rounded-xl p-5 bg-white space-y-4 text-xs"></div>
-          </div>
-        </div>
-      </div>
-
       <!-- SUB-VIEW 2.4: BẢNG ĐIỂM & GIÁM SÁT HỌC SINH -->
       <div id="prac-sub-results" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
@@ -1377,6 +1179,308 @@
             </thead>
             <tbody id="resultsTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- THẺ 3: ĐẢO ĐỀ HÀNG LOẠT & XUẤT WORD CHUẨN BỘ GD&ĐT / AZOTA            -->
+    <!-- ===================================================================== -->
+    <div id="card-shuffle" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+        <!-- Header -->
+        <div class="border-b border-slate-200 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="bg-amber-100 text-amber-950 text-xs font-extrabold px-2.5 py-1 rounded-md">THẺ ĐẢO ĐỀ CHUYÊN DỤNG • UPLOAD WORD CÓ SẴN HOẶC CHỌN TỪ KHO ĐỀ</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5 flex items-center gap-2">
+              <i class="fa-solid fa-shuffle text-teal-600"></i>Đảo Đề Hàng Loạt &amp; Xuất File Word / Bảng Đáp Án Chuẩn In Ấn
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Tải lên <b>file Word đề có sẵn (<code>.docx</code>)</b> hoặc chọn từ <b>Kho Đề</b>, điền tiêu đề đề thi, chọn số lượng mã đề cần đảo và tải trọn bộ đề + bảng đáp án Word / Excel.
+            </p>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 px-3.5 py-2 rounded-xl text-xs font-bold text-blue-900 shrink-0">
+            Đề gốc đang chọn: <span id="exportCurrentExamInfo" class="text-blue-700 underline">Chưa nạp</span>
+          </div>
+        </div>
+
+        <!-- BƯỚC 1: UPLOAD ĐỀ CÓ SẴN HOẶC CHỌN TỪ KHO ĐỀ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-indigo-50/70 p-4 rounded-2xl border border-indigo-200 items-stretch">
+          <div class="lg:col-span-5 bg-white rounded-xl p-4 border border-indigo-200 flex flex-col justify-between space-y-2.5">
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
+                <i class="fa-solid fa-file-arrow-up text-indigo-600"></i>Cách 1: Upload File Word Đề Có Sẵn (.docx)
+              </div>
+              <p class="text-[11px] text-slate-600">
+                Hỗ trợ file đề 4 phần (TN nhiều LC, Đúng/Sai, Trả lời ngắn, Tự luận), giữ nguyên <b>hình vẽ, công thức Toán, bảng biểu</b> và tự đọc Bảng đáp án cuối file hoặc chữ cái gạch chân.
+              </p>
+            </div>
+            <div class="space-y-2">
+              <label class="block cursor-pointer bg-indigo-700 hover:bg-indigo-600 text-white text-center font-extrabold text-xs py-2.5 px-4 rounded-xl shadow transition">
+                <i class="fa-solid fa-upload mr-1.5"></i>Tải Lên File Word Đề Có Sẵn (.docx)
+                <input type="file" id="batchShuffleDocxInput" accept=".docx" class="hidden" onchange="handleBatchShuffleDocxUpload(event)" />
+              </label>
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="chkSaveUploadedToBank" checked class="accent-indigo-600 rounded" />
+                <span>Tự động lưu đề vừa upload vào <b>Kho Đề</b></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-indigo-200 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-teal-950 flex items-center justify-between gap-2">
+                <span><i class="fa-solid fa-database text-teal-600 mr-1.5"></i>Cách 2: Chọn Nhanh Đề Từ Kho Đề Đã Lưu</span>
+                <button type="button" onclick="loadCurrentExamIntoBatchShuffler()" class="text-[11px] bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 font-bold px-2.5 py-1 rounded-lg">
+                  <i class="fa-solid fa-arrow-down-short-wide mr-1"></i>Lấy đề ở Phòng Thi
+                </button>
+              </div>
+              <select id="batchBankExamSelect" onchange="onSelectBankExamForShuffle(this.value)" class="w-full border-2 border-teal-600/60 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 bg-teal-50/30 outline-none">
+                <option value="">-- Chọn một đề trong Kho Đề của môn hiện tại --</option>
+              </select>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase text-slate-500">Đề gốc đang nạp để đảo:</span>
+                <span id="batchSourceBadge" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Sẵn sàng</span>
+              </div>
+              <div id="batchSourceSummaryTitle" class="font-extrabold text-sm text-slate-900">Đề mẫu hiện tại</div>
+              <div id="batchSourceBreakdown" class="text-xs text-slate-600 flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 2: CẤU HÌNH PHẦN ĐẦU TRANG & CHÂN TRANG ĐỀ THI (THAM KHẢO MẪU CHUẨN) -->
+        <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-heading text-emerald-700"></i>Bước 2: Cấu Hình Phần Đầu Trang &amp; Chân Trang Đề Thi (Điền tiêu đề trước khi đảo đề)
+            </div>
+            <div class="flex flex-wrap items-center gap-1 text-[10px]">
+              <span class="text-slate-500 font-semibold mr-1">Chọn nhanh:</span>
+              <button type="button" onclick="applyShuffleHeaderPreset('ĐỀ KIỂM TRA GIỮA HỌC KÌ I', 45)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Giữa HK I (45p)</button>
+              <button type="button" onclick="applyShuffleHeaderPreset('ĐỀ KIỂM TRA CUỐI HỌC KÌ I', 45)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Cuối HK I (45p)</button>
+              <button type="button" onclick="applyShuffleHeaderPreset('ĐỀ KIỂM TRA CUỐI HỌC KỲ 1', 90)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Cuối HK 1 (90p)</button>
+              <button type="button" onclick="applyShuffleHeaderPreset('ĐỀ KIỂM TRA GIỮA HỌC KÌ II', 45)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Giữa HK II (45p)</button>
+              <button type="button" onclick="applyShuffleHeaderPreset('ĐỀ KIỂM TRA CUỐI HỌC KÌ II', 45)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Cuối HK II (45p)</button>
+              <button type="button" onclick="applyShuffleHeaderPreset('KỲ THI THỬ TỐT NGHIỆP THPT', 50)" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold border border-emerald-300">Thi thử TN THPT (50p)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên Sở GD&amp;ĐT / Đơn vị chủ quản (Góc trái trên)</label>
+              <input type="text" id="batchDeptName" value="SỞ GD&ĐT LÀO CAI" oninput="refreshShuffleHeaderPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên Trường THPT (Góc trái dưới)</label>
+              <input type="text" id="batchSchoolName" value="TRƯỜNG THPT SỐ 2 BẢO THẮNG" oninput="refreshShuffleHeaderPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên Tiêu Đề Đề Thi / Kỳ Thi (Góc phải trên) <span class="text-rose-600">*</span></label>
+              <input type="text" id="batchExamTitleInput" value="ĐỀ KIỂM TRA CUỐI KỲ 1" oninput="refreshShuffleHeaderPreview()" placeholder="VD: ĐỀ KIỂM TRA GIỮA HỌC KÌ I" class="w-full border-2 border-emerald-500 rounded-lg px-3 py-2 text-xs font-extrabold uppercase bg-white outline-none focus:ring-2 focus:ring-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Môn &amp; Khối lớp (Góc phải dòng 2)</label>
+              <input type="text" id="batchSubjectGrade" value="MÔN: Toán - Khối lớp: 11" oninput="refreshShuffleHeaderPreview()" placeholder="VD: MÔN: Toán - Khối lớp: 11" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian làm bài (phút) &amp; Năm học</label>
+              <div class="flex gap-2">
+                <input type="number" id="batchDuration" value="90" min="5" max="240" oninput="refreshShuffleHeaderPreview()" class="w-24 border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white text-center outline-none focus:border-emerald-600" />
+                <input type="text" id="batchSchoolYear" value="2026 – 2027" oninput="refreshShuffleHeaderPreview()" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white outline-none focus:border-emerald-600" placeholder="Năm học" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên file xuất ra &amp; Số trang (Tùy chọn)</label>
+              <div class="flex gap-2">
+                <input type="text" id="batchFileNamePrefix" value="De_Kiem_Tra" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold bg-white outline-none focus:border-emerald-600" placeholder="Tiền tố tên file" />
+                <input type="text" id="batchPageCount" value="" maxlength="4" oninput="refreshShuffleHeaderPreview()" class="w-24 border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white text-center outline-none focus:border-emerald-600" placeholder="Số trang" title="Để trống = Word tự đếm số trang" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Khung Xem Trước Đầu Trang & Chân Trang File Word -->
+          <div class="bg-white border border-slate-300 rounded-xl p-4 shadow-2xs">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-2 flex items-center justify-between">
+              <span><i class="fa-regular fa-eye mr-1"></i>Xem trước phần Đầu trang &amp; Cuối trang file Word tải về</span>
+              <span class="text-slate-400 font-normal normal-case">Áp dụng cho cả Đề gốc &amp; Bộ đề đã đảo</span>
+            </div>
+            <div id="shuffleHeaderFooterPreview" class="font-serif text-slate-900 text-xs border border-dashed border-slate-300 rounded-lg p-3.5 bg-slate-50/40"></div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 3: HAI CHẾ ĐỘ XUẤT & ĐẢO ĐỀ (MẪU CHUẨN BỘ GD&ĐT & MẪU AZOTA) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left (8 cols): Mẫu chuẩn Bộ GD&ĐT (Xuất đề gốc & Trộn hàng loạt N mã đề) -->
+          <div class="lg:col-span-8 border-2 border-emerald-500/70 bg-emerald-50/35 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">MẪU CHUẨN BỘ GD&amp;ĐT</span>
+              <span class="text-xs font-semibold text-emerald-800"><i class="fa-solid fa-leaf mr-1"></i>Đáp án Word &amp; Excel dạng bảng theo từng cột mã đề</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Xuất Đề Gốc, Đảo Nhiều Mã Đề &amp; Bảng Đáp Án Chuẩn Bộ GD&amp;ĐT</h3>
+
+            <!-- Mục 1: Xuất Đề Gốc & Đáp Án Riêng -->
+            <div class="bg-white rounded-xl p-3.5 border border-emerald-200 space-y-2.5 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-tag text-emerald-600"></i>1. Xuất Đề Gốc &amp; Đáp Án Riêng (Điền mã đề trước):
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-slate-600">Mã đề:</span>
+                  <input type="text" id="batchSingleCodeInput" value="1001" oninput="refreshShuffleHeaderPreview()" maxlength="10" class="w-24 border-2 border-emerald-500 rounded-lg px-2.5 py-1 font-mono font-extrabold text-xs text-center uppercase text-emerald-950 bg-emerald-50/40 outline-none" />
+                </div>
+              </div>
+              <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+                <input type="checkbox" id="chkIncludeAnsInSingleExam" class="accent-emerald-600 rounded" />
+                <span>Kèm thêm bảng đáp án ở trang cuối file đề thi (bỏ tick để in phát trực tiếp cho học sinh)</span>
+              </label>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportSingleSourceExamDocx()" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-2.5 px-3.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-file-word"></i>Xuất Đề Gốc (.docx)
+                </button>
+                <button type="button" onclick="exportSingleSourceAnswerKeyDocx()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs py-2.5 px-3.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-table-list"></i>Tải Đáp Án Đề Này (.docx)
+                </button>
+              </div>
+            </div>
+
+            <!-- Mục 2: Đảo Hàng Loạt Nhiều Mã Đề -->
+            <div class="bg-amber-50/85 rounded-xl p-4 border border-amber-300 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <label class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-layer-group text-amber-600"></i>2. Đảo Hàng Loạt Nhiều Mã Đề Từ 1 Đề Gốc (Mặc định 8 đề):
+                </label>
+                <div class="flex flex-wrap items-center gap-1 text-[10px]">
+                  <button type="button" onclick="setBatchCodePresetV9('1-8')" class="px-2 py-0.5 rounded bg-amber-300 text-amber-950 font-extrabold">1-8 (8 đề)</button>
+                  <button type="button" onclick="setBatchCodePresetV9('101-108')" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-950 font-bold border border-amber-300">101-108</button>
+                  <button type="button" onclick="setBatchCodePresetV9('1001-1008')" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-950 font-bold border border-amber-300">1001-1008</button>
+                  <button type="button" onclick="setBatchCodePresetV9('5001-5008')" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-950 font-bold border border-amber-300">5001-5008</button>
+                  <button type="button" onclick="setBatchCodePresetV9('0501-0524')" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-950 font-bold border border-amber-300">0501-0524 (24 đề)</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                <div class="sm:col-span-8">
+                  <input type="text" id="batchCodesRangeInput" value="1-8" oninput="updateBatchCodesPreviewV9()" placeholder="Nhập dải mã (VD: 1-8, 1001-1008) hoặc danh sách cách nhau dấu phẩy..." class="w-full border-2 border-amber-400 rounded-xl px-3 py-2 font-mono font-bold text-xs text-slate-900 bg-white outline-none focus:border-amber-600" />
+                </div>
+                <div class="sm:col-span-4 flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-amber-950 whitespace-nowrap">Hoặc nhập số đề:</span>
+                  <input type="number" id="batchQuickCountInput" value="8" min="1" max="50" onchange="setBatchCodePresetV9('1-' + Math.min(50, Math.max(1, parseInt(this.value,10)||8)))" class="w-16 text-center border-2 border-amber-400 rounded-xl py-1.5 font-extrabold text-xs bg-white" />
+                </div>
+              </div>
+
+              <div id="batchCodesRangePreview" class="text-[11px] font-semibold text-amber-900">
+                Sẽ đảo <b>8 đề</b>: <span class="font-mono text-emerald-800">1, 2, 3, 4, 5, 6, 7, 8</span>
+              </div>
+
+              <!-- Tùy chọn đảo -->
+              <div class="flex flex-wrap items-center gap-4 pt-1 text-xs">
+                <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                  <input type="checkbox" id="chkShuffleP1" checked class="accent-teal-600 rounded" />
+                  <span>Đảo câu &amp; đáp án A, B, C, D (Phần I)</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                  <input type="checkbox" id="chkShuffleP2" checked class="accent-teal-600 rounded" />
+                  <span>Đảo câu &amp; 4 ý a, b, c, d (Phần II Đúng/Sai)</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                  <input type="checkbox" id="chkShuffleShort" checked class="accent-teal-600 rounded" />
+                  <span>Đảo câu Phần III (Trả lời ngắn)</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                  <input type="checkbox" id="chkUnderlineKeyInShuffled" class="accent-rose-600 rounded" />
+                  <span>Gạch chân đáp án đúng trong file đề (Bản GV)</span>
+                </label>
+              </div>
+
+              <button type="button" onclick="runBatchExamShuffle()" class="w-full bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-600 hover:to-emerald-500 text-white font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-shuffle text-amber-300"></i>Thực Hiện Đảo Đề Hàng Loạt &amp; Tạo Bảng Đáp Án
+              </button>
+            </div>
+          </div>
+
+          <!-- Right (4 cols): Mẫu chuẩn Upload Azota -->
+          <div class="lg:col-span-4 border-2 border-blue-500/60 bg-blue-50/30 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">MẪU CHUẨN AZOTA</span>
+                <span class="text-[11px] font-semibold text-blue-800"><i class="fa-solid fa-bolt mr-1"></i>Nhận diện 100%</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-900">Xuất Đề Chuẩn Upload Azota</h3>
+              <ul class="text-xs text-slate-600 space-y-1.5">
+                <li><i class="fa-solid fa-check text-blue-600 mr-1.5"></i>Giữ nguyên cú pháp chuẩn của Azota: <code>Câu 1.</code>, <code>A.</code>, <code>B.</code>, <code>C.</code>, <code>D.</code></li>
+                <li><i class="fa-solid fa-check text-blue-600 mr-1.5"></i>Tự động <b>gạch chân duy nhất chữ cái đầu phương án đúng</b> (<u>A.</u>, <u>a)</u>) giúp Azota nhận diện tự động không lỗi.</li>
+                <li><i class="fa-solid fa-check text-blue-600 mr-1.5"></i>Giữ nguyên toàn bộ hình ảnh minh họa, bảng số liệu và công thức Toán.</li>
+              </ul>
+            </div>
+
+            <div class="pt-3 border-t border-blue-200 flex flex-col gap-2.5">
+              <button type="button" onclick="exportToWord('AZOTA', false)" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-export"></i>Xuất Đề Gốc Chuẩn Azota
+              </button>
+              <button type="button" onclick="exportToWord('AZOTA', true)" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-shuffle"></i>Trộn Mã Mới &amp; Xuất Azota
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 4: KẾT QUẢ BỘ ĐỀ ĐÃ ĐẢO & TẢI FILE WORD / EXCEL / ZIP -->
+        <div id="batchShuffleOutputSection" class="hidden space-y-5 pt-4 border-t-2 border-emerald-200">
+          <!-- Thanh tải xuống tổng hợp -->
+          <div class="bg-gradient-to-r from-slate-900 to-teal-950 text-white rounded-2xl p-5 space-y-4 shadow-md">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <span class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded uppercase">Đã Đảo Xong <span id="batchDoneCountBadge">8</span> Mã Đề</span>
+                <h3 class="text-lg font-extrabold mt-1" id="batchOutputHeaderTitle">ĐỀ KIỂM TRA CUỐI KỲ 1</h3>
+                <p class="text-xs text-teal-200 mt-0.5">Bảng đáp án trình bày từng mã đề theo từng cột từ câu 1 tới hết; Phần II Đúng/Sai ghi dạng <b>ĐSSĐ</b>.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-word"></i>Tải Đáp Án Word (.docx)
+                </button>
+                <button type="button" onclick="downloadBatchAnswerKeyExcel()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-excel"></i>Tải Đáp Án Excel (.xlsx)
+                </button>
+                <button type="button" onclick="downloadAllBatchZip()" id="btnDownloadBatchZip" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-zipper"></i>Tải Trọn Bộ Đề + Đáp Án (.zip)
+                </button>
+                <button type="button" onclick="downloadBatchCombinedExamsDocx()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5">
+                  <i class="fa-solid fa-book-open"></i>Gộp Tất Cả Đề Vào 1 File Word
+                </button>
+              </div>
+            </div>
+
+            <!-- Danh sách nút tải lẻ từng mã đề -->
+            <div class="pt-3 border-t border-white/15 space-y-2">
+              <div class="text-[11px] font-bold text-amber-300 uppercase">Tải từng file Word mã đề riêng lẻ:</div>
+              <div id="batchIndividualDownloadButtons" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tabs xem trước: Bảng đáp án tổng hợp vs Xem từng mã đề -->
+          <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+            <button type="button" onclick="switchBatchPreviewTab('answers')" id="batchPrevBtn-answers" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white">
+              1. Bảng Đáp Án Tổng Hợp Các Mã Đề (Cột 1 → Hết)
+            </button>
+            <button type="button" onclick="switchBatchPreviewTab('exam_view')" id="batchPrevBtn-exam_view" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              2. Xem Nội Dung Chi Tiết Từng Mã Đề
+            </button>
+          </div>
+
+          <!-- Pane 1: Bảng đáp án tổng hợp -->
+          <div id="batchPrevPane-answers" class="overflow-x-auto border border-slate-300 rounded-xl p-4 bg-white"></div>
+
+          <!-- Pane 2: Xem từng mã đề -->
+          <div id="batchPrevPane-exam_view" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-slate-700">Chọn mã đề xem trước:</span>
+              <div id="batchPreviewCodePills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="batchSingleExamPreviewBox" class="border border-slate-300 rounded-xl p-5 bg-white space-y-4 text-xs"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -2153,19 +2257,27 @@
 
     function switchMainCard(cardName) {
       state.activeMainCard = cardName;
-      ["periodic", "practice"].forEach(c => {
+      ["periodic", "practice", "shuffle"].forEach(c => {
         const view = document.getElementById("card-" + c);
         const btn = document.getElementById("main-card-btn-" + c);
+        if (!view || !btn) return;
         if (c === cardName) {
           view.classList.remove("hidden");
-          btn.className = "main-card-tab-active flex-1 lg:flex-none px-4 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap";
+          btn.className = "main-card-tab-active flex-1 lg:flex-none px-3.5 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap";
         } else {
           view.classList.add("hidden");
-          btn.className = "main-card-tab-inactive flex-1 lg:flex-none px-4 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap";
+          btn.className = "main-card-tab-inactive flex-1 lg:flex-none px-3.5 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap";
         }
       });
       if (cardName === "practice" && state.activePracticeSubTab === "results" && state.firebaseConnected) {
         syncSubmissionsFromFirebase(false);
+      }
+      if (cardName === "shuffle") {
+        populateBatchBankExamSelect();
+        if (!batchShuffleState.sourceExam && state.currentExam) {
+          setBatchSourceExam(state.currentExam, state.currentExam.title);
+        }
+        refreshShuffleHeaderPreview();
       }
     }
 
@@ -2189,23 +2301,24 @@
     }
 
     function switchPracticeSubTab(subName) {
+      if (subName === "export") {
+        switchMainCard("shuffle");
+        return;
+      }
       state.activePracticeSubTab = subName;
-      ["exam", "bank", "export", "results"].forEach(t => {
+      ["exam", "bank", "results"].forEach(t => {
         const el = document.getElementById("prac-sub-" + t);
         const btn = document.getElementById("prac-sub-btn-" + t);
         if (t === subName) {
-          el.classList.remove("hidden");
+          if (el) el.classList.remove("hidden");
           if (btn) btn.className = "sub-tab-active px-3.5 py-2 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 transition";
         } else {
-          el.classList.add("hidden");
+          if (el) el.classList.add("hidden");
           if (btn) btn.className = "sub-tab-inactive px-3.5 py-2 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 transition";
         }
       });
       if (state.resultsPollInterval) { clearInterval(state.resultsPollInterval); state.resultsPollInterval = null; }
       if (subName === "bank") { renderExamBank(); if (state.firebaseConnected) syncBankFromFirebase(false); }
-      if (subName === "export" && state.currentExam) {
-        document.getElementById("exportCurrentExamInfo").textContent = `Mã ${state.currentExam.code} - ${state.currentExam.title}`;
-      }
       if (subName === "results") {
         renderResultsTable();
         if (state.firebaseConnected) {
@@ -3553,7 +3666,8 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           })
         };
 
-        log(`🎉 HOÀN TẤT! Đã sinh trọn bộ Ma trận, Đặc tả, Biên bản & 2 Đề gốc bằng model ${r1.model}.`);
+        autoSavePeriodicExamsToBank(periodicState.generatedPackage);
+        log(`🎉 HOÀN TẤT! Đã sinh trọn bộ Ma trận, Đặc tả, Biên bản & 2 Đề gốc bằng model ${r1.model} và tự động lưu vào Kho Đề.`);
         renderPeriodicPackagePreview();
       } catch (err) {
         log(`❌ LỖI: ${err.message}`);
@@ -3631,6 +3745,7 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
         exam1: makeMockExam(1),
         exam2: makeMockExam(2)
       };
+      autoSavePeriodicExamsToBank(periodicState.generatedPackage);
       renderPeriodicPackagePreview();
     }
 
@@ -3957,8 +4072,11 @@ Yêu cầu số lượng: part1 có đúng ${totals.mcq_total} câu; part2 có �
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
             <h4 class="font-extrabold text-teal-900 text-sm uppercase">${escapeHtml(ex.title)}</h4>
             <div class="flex gap-2">
+              <button type="button" onclick="saveOnePeriodicOriginToBank(${num})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>Lưu Kho Đề
+              </button>
               <button type="button" onclick="sendPeriodicOriginToBatchShuffler(${num})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-lg">
-                <i class="fa-solid fa-shuffle mr-1"></i>Đảo Nhiều Đề
+                <i class="fa-solid fa-shuffle mr-1"></i>Đảo Đề
               </button>
               <button type="button" onclick="pushPeriodicOriginToPracticeBank(${num})" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
                 <i class="fa-solid fa-share-from-square mr-1"></i>Đẩy sang Phòng Thi
@@ -5245,7 +5363,8 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         });
         fromMatrixState.generatedExams = exams;
         fromMatrixState.meta = meta;
-        log(`🎉 HOÀN TẤT! Đã sinh đồng thời ${exams.length} Đề gốc bám sát Ma trận & Đặc tả có sẵn.`);
+        autoSaveFromMatrixExamsToBank(exams, meta);
+        log(`🎉 HOÀN TẤT! Đã sinh đồng thời ${exams.length} Đề gốc bám sát Ma trận & Đặc tả có sẵn và tự động lưu vào Kho Đề.`);
         renderFromMatrixOutput();
       } catch (e) {
         log(`❌ LỖI: ${e.message}`);
@@ -5295,8 +5414,11 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
                 <div class="text-[11px] text-slate-500">Phần I: <b>${ex.part1.length} câu</b> • Phần II Đ/S: <b>${ex.part2.length} câu</b>${ex.partShort.length ? ` • Trả lời ngắn: <b>${ex.partShort.length} câu</b>` : ""}${ex.part3.length ? ` • Tự luận: <b>${ex.part3.length} câu</b>` : ""}</div>
               </div>
               <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="saveOneFromMatrixExamToBank(${eIdx})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i>Lưu Kho Đề
+                </button>
                 <button type="button" onclick="sendFromMatrixExamToBatchShuffler(${eIdx})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm">
-                  <i class="fa-solid fa-shuffle mr-1"></i>Đảo Nhiều Đề
+                  <i class="fa-solid fa-shuffle mr-1"></i>Đảo Đề
                 </button>
                 <button type="button" onclick="pushFromMatrixExamToPractice(${eIdx})" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
                   <i class="fa-solid fa-share-from-square mr-1"></i>Đẩy sang Phòng Thi
@@ -5416,8 +5538,81 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
     }
 
     // =========================================================================
-    // 10. KHO LƯU BIÊN BẢN (FIREBASE & LOCAL STORAGE)
+    // 10. KHO ĐỀ & HỒ SƠ ĐỀ KIỂM TRA (FIREBASE & LOCAL STORAGE)
     // =========================================================================
+    function buildBankExamFromPeriodicOrigin(pkg, originNum, customId = null) {
+      const src = originNum === 1 ? pkg.exam1 : pkg.exam2;
+      return {
+        id: customId || `per_${pkg.meta.subjectId}_goc${originNum}_${Date.now()}_${originNum}`,
+        subjectId: pkg.meta.subjectId,
+        grade: pkg.meta.grade,
+        code: `GOC${originNum}`,
+        duration: pkg.meta.duration || 45,
+        title: src.title,
+        schoolName: pkg.meta.schoolName,
+        teamName: pkg.meta.teamName,
+        schoolYear: pkg.meta.schoolYear,
+        subjectGradeLine: `MÔN: ${pkg.meta.subjectName} - Khối lớp: ${pkg.meta.grade}`,
+        source: "AI",
+        createdAt: new Date().toLocaleString("vi-VN"),
+        part1: JSON.parse(JSON.stringify(src.part1 || [])),
+        part2: JSON.parse(JSON.stringify(src.part2 || [])),
+        partShort: JSON.parse(JSON.stringify(src.partShort || [])),
+        part3: JSON.parse(JSON.stringify(src.part3 || []))
+      };
+    }
+
+    function autoSavePeriodicExamsToBank(pkg) {
+      if (!pkg) return;
+      const e1 = buildBankExamFromPeriodicOrigin(pkg, 1);
+      const e2 = buildBankExamFromPeriodicOrigin(pkg, 2);
+      saveExamObjectToBank(e1);
+      saveExamObjectToBank(e2);
+      renderMinutesBank();
+    }
+
+    function saveOnePeriodicOriginToBank(originNum) {
+      const pkg = periodicState.generatedPackage;
+      if (!pkg) return;
+      const obj = buildBankExamFromPeriodicOrigin(pkg, originNum);
+      saveExamObjectToBank(obj);
+      renderMinutesBank();
+      alert(`Đã lưu "${obj.title}" vào Kho Đề!`);
+    }
+
+    function autoSaveFromMatrixExamsToBank(exams, meta) {
+      if (!Array.isArray(exams) || !meta) return;
+      exams.forEach((src, idx) => {
+        const obj = {
+          id: `fm_${meta.subjectId}_${idx + 1}_${Date.now()}_${idx}`,
+          subjectId: meta.subjectId,
+          grade: meta.grade,
+          code: src.code || `GOC${idx + 1}`,
+          duration: meta.duration || 45,
+          title: src.title,
+          schoolName: meta.schoolName,
+          schoolYear: meta.schoolYear,
+          subjectGradeLine: `MÔN: ${meta.subjectName} - Khối lớp: ${meta.grade}`,
+          source: "AI",
+          createdAt: new Date().toLocaleString("vi-VN"),
+          part1: JSON.parse(JSON.stringify(src.part1 || [])),
+          part2: JSON.parse(JSON.stringify(src.part2 || [])),
+          partShort: JSON.parse(JSON.stringify(src.partShort || [])),
+          part3: JSON.parse(JSON.stringify(src.part3 || []))
+        };
+        saveExamObjectToBank(obj);
+      });
+      renderMinutesBank();
+    }
+
+    function saveOneFromMatrixExamToBank(eIdx) {
+      const src = fromMatrixState.generatedExams[eIdx];
+      const meta = fromMatrixState.meta;
+      if (!src || !meta) return;
+      autoSaveFromMatrixExamsToBank([src], meta);
+      alert(`Đã lưu "${src.title}" vào Kho Đề!`);
+    }
+
     function saveCurrentMinutesToBank() {
       const pkg = periodicState.generatedPackage;
       if (!pkg) return;
@@ -5438,7 +5633,8 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         savedAt: new Date().toLocaleString("vi-VN")
       };
       addMinutesObjectToBank(minObj);
-      alert("Đã lưu Biên bản vào Kho Lưu Biên Bản (đồng bộ Local & Firebase)!");
+      autoSavePeriodicExamsToBank(pkg);
+      alert("Đã lưu Đề & Biên bản vào Kho Đề (đồng bộ Local & Firebase)!");
     }
 
     function addMinutesObjectToBank(minObj) {
@@ -5475,9 +5671,9 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
           savedAt: new Date().toLocaleString("vi-VN")
         };
         addMinutesObjectToBank(minObj);
-        alert(`Đã lưu biên bản "${file.name}" vào Kho Lưu Biên Bản môn ${subj.name}!`);
+        alert(`Đã lưu hồ sơ "${file.name}" vào Kho Đề môn ${subj.name}!`);
       } catch (e) {
-        alert("Lỗi đọc file Word biên bản: " + e.message);
+        alert("Lỗi đọc file Word: " + e.message);
       } finally {
         event.target.value = "";
       }
@@ -5498,37 +5694,80 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
           safeSetStorage("ms_minutes_bank", JSON.stringify(state.minutesBank));
           renderMinutesBank();
         }
-        if (showAlert) alert("Đã đồng bộ Kho Biên Bản từ Firebase!");
+        if (showAlert) alert("Đã đồng bộ Kho Đề từ Firebase!");
       } catch (e) {
-        if (showAlert) alert("Lỗi đồng bộ Biên bản: " + e.message);
+        if (showAlert) alert("Lỗi đồng bộ Kho Đề: " + e.message);
       }
     }
 
     function renderMinutesBank() {
       const search = (document.getElementById("minutesSearchInput")?.value || "").toLowerCase();
-      const subjList = state.minutesBank.filter(m => m.subjectId === state.activeSubjectId);
-      const badge = document.getElementById("countMinutesBankBadge");
-      if (badge) badge.textContent = subjList.length;
+      const subjExams = state.examBank.filter(e => (e.subjectId || "toan") === state.activeSubjectId);
+      const subjMinutes = state.minutesBank.filter(m => m.subjectId === state.activeSubjectId);
 
-      const filtered = subjList.filter(m => {
+      const badge = document.getElementById("countMinutesBankBadge");
+      if (badge) badge.textContent = subjExams.length + subjMinutes.length;
+
+      const filteredExams = subjExams.filter(ex => {
+        if (!search) return true;
+        return `${ex.title} ${ex.code} ${ex.grade || ""}`.toLowerCase().includes(search);
+      });
+      const filteredMinutes = subjMinutes.filter(m => {
         if (!search) return true;
         return `${m.examTitle} ${m.authorName} ${m.reviewerName} ${m.grade}`.toLowerCase().includes(search);
       });
+
       const summary = document.getElementById("minutesCountSummary");
-      if (summary) summary.textContent = `${filtered.length} biên bản`;
+      if (summary) summary.textContent = `${filteredExams.length} đề thi • ${filteredMinutes.length} biên bản`;
 
       const grid = document.getElementById("minutesBankGrid");
       if (!grid) return;
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Chưa có biên bản nào được lưu cho môn ${escapeHtml(getSubjectById(state.activeSubjectId).name)}.</div>`;
+      if (filteredExams.length === 0 && filteredMinutes.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Chưa có đề thi hoặc hồ sơ nào được lưu cho môn ${escapeHtml(getSubjectById(state.activeSubjectId).name)}. Hãy sinh đề ở mục 1.1 / 1.2 hoặc tải lên file Word (.docx).</div>`;
         return;
       }
-      grid.innerHTML = filtered.map(m => `
+
+      const examCardsHtml = filteredExams.map(ex => {
+        const p1c = (ex.part1 || []).length;
+        const p2c = (ex.part2 || []).length;
+        const pSc = (ex.partShort || []).length;
+        const p3c = (ex.part3 || []).length;
+        return `
+          <div class="border-2 border-teal-500/40 rounded-2xl p-4 bg-teal-50/30 hover:bg-white hover:shadow-md transition flex flex-col justify-between space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="${ex.source === 'WORD' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-900'} text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                  ${ex.source === 'WORD' ? '<i class="fa-solid fa-file-word mr-1"></i>Đề Word Upload' : '<i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Đề Đã Sinh AI'}
+                </span>
+                <span class="font-mono text-[11px] font-extrabold bg-slate-800 text-amber-300 px-2 py-0.5 rounded">Mã ${escapeHtml(ex.code || "GOC")}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm line-clamp-2">${escapeHtml(ex.title)}</h4>
+              <div class="text-[11px] text-slate-600">
+                • Cấu trúc: <b>${p1c} TN</b>${p2c ? ` + <b>${p2c} Đ/S</b>` : ""}${pSc ? ` + <b>${pSc} TLN</b>` : ""}${p3c ? ` + <b>${p3c} TL</b>` : ""}<br>
+                • Thời gian: <b>${ex.duration || 45} phút</b> • Lưu lúc: ${escapeHtml(ex.createdAt || "")}
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-1.5">
+              <button onclick="sendBankExamToBatchShuffler('${ex.id}')" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs py-1.5 px-2.5 rounded-lg">
+                <i class="fa-solid fa-shuffle mr-1"></i>Đảo Đề
+              </button>
+              <button onclick="useExamFromBank('${ex.id}'); switchMainCard('practice');" class="bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs py-1.5 px-2.5 rounded-lg" title="Mở ở Phòng Thi">
+                Phòng Thi
+              </button>
+              <button onclick="deleteExamFromBank('${ex.id}'); renderMinutesBank();" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs py-1.5 px-2.5 rounded-lg" title="Xóa đề">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const minCardsHtml = filteredMinutes.map(m => `
         <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 hover:bg-white hover:shadow-md transition flex flex-col justify-between space-y-3">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="${m.source === 'WORD' ? 'bg-blue-100 text-blue-800' : 'bg-indigo-100 text-indigo-800'} text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-                ${m.source === 'WORD' ? 'Word Upload' : 'Sinh từ Hệ thống'}
+              <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-file-contract mr-1"></i>Biên Bản Phản Biện
               </span>
               <span class="text-[11px] font-bold bg-slate-800 text-amber-300 px-2 py-0.5 rounded">Lớp ${escapeHtml(m.grade || "12")}</span>
             </div>
@@ -5540,12 +5779,14 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
             </div>
           </div>
           <div class="pt-2 border-t border-slate-200 flex items-center gap-1.5">
-            <button onclick="viewMinutesDetail('${m.id}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-1.5 px-2.5 rounded-lg">Xem</button>
+            <button onclick="viewMinutesDetail('${m.id}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-1.5 px-2.5 rounded-lg">Xem Biên Bản</button>
             <button onclick="downloadSavedMinutes('${m.id}')" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-1.5 px-2.5 rounded-lg" title="Tải file Word"><i class="fa-solid fa-file-word"></i></button>
             <button onclick="deleteMinutesFromBank('${m.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs py-1.5 px-2.5 rounded-lg" title="Xóa"><i class="fa-solid fa-trash"></i></button>
           </div>
         </div>
       `).join("");
+
+      grid.innerHTML = examCardsHtml + minCardsHtml;
     }
 
     function viewMinutesDetail(id) {
@@ -5562,7 +5803,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
     }
 
     function deleteMinutesFromBank(id) {
-      if (!confirm("Xóa biên bản này khỏi Kho?")) return;
+      if (!confirm("Xóa hồ sơ này khỏi Kho Đề?")) return;
       state.minutesBank = state.minutesBank.filter(x => x.id !== id);
       safeSetStorage("ms_minutes_bank", JSON.stringify(state.minutesBank));
       if (state.firebaseConnected && state.firebaseDbUrl) {
@@ -6131,7 +6372,8 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
             </div>
           </div>
           <div class="pt-2.5 border-t border-slate-200 flex items-center gap-1.5">
-            <button onclick="useExamFromBank('${ex.id}')" class="flex-1 bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs py-2 px-2.5 rounded-lg">Nạp Thi</button>
+            <button onclick="sendBankExamToBatchShuffler('${ex.id}')" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs py-2 px-2.5 rounded-lg"><i class="fa-solid fa-shuffle mr-1"></i>Đảo Đề</button>
+            <button onclick="useExamFromBank('${ex.id}')" class="bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs py-2 px-2.5 rounded-lg">Nạp Thi</button>
             <button onclick="shareExamFromBank('${ex.id}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs py-2 px-2.5 rounded-lg" title="Copy link HS"><i class="fa-solid fa-share-nodes"></i></button>
             <button onclick="deleteExamFromBank('${ex.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs py-2 px-2.5 rounded-lg" title="Xóa"><i class="fa-solid fa-trash"></i></button>
           </div>
@@ -6317,7 +6559,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
     }
 
     // =========================================================================
-    // 14. ĐẢO ĐỀ HÀNG LOẠT (N MÃ ĐỀ) & XUẤT BẢNG ĐÁP ÁN EXCEL / WORD / ZIP
+    // 14. THẺ 3: ĐẢO ĐỀ HÀNG LOẠT & XUẤT WORD CHUẨN BỘ GD&ĐT / AZOTA
     // =========================================================================
     let batchShuffleState = {
       sourceExam: null,
@@ -6335,12 +6577,170 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         .slice(0, 50) || "De_Kiem_Tra";
     }
 
+    function populateBatchBankExamSelect() {
+      const sel = document.getElementById("batchBankExamSelect");
+      if (!sel) return;
+      const subjExams = state.examBank.filter(e => (e.subjectId || "toan") === state.activeSubjectId);
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">-- Chọn từ Kho Đề môn ${escapeHtml(getSubjectById(state.activeSubjectId).name)} (${subjExams.length} đề) --</option>` +
+        subjExams.map(ex => {
+          const p1 = (ex.part1 || []).length;
+          const p2 = (ex.part2 || []).length;
+          const pS = (ex.partShort || []).length;
+          const p3 = (ex.part3 || []).length;
+          return `<option value="${escapeHtml(ex.id)}">[Mã ${escapeHtml(ex.code || "GOC")}] ${escapeHtml(ex.title)} (${p1} TN${p2 ? ` + ${p2} Đ/S` : ""}${pS ? ` + ${pS} TLN` : ""}${p3 ? ` + ${p3} TL` : ""})</option>`;
+        }).join("");
+      if (prev && subjExams.some(x => x.id === prev)) sel.value = prev;
+    }
+
+    function onSelectBankExamForShuffle(examId) {
+      if (!examId) return;
+      const found = state.examBank.find(e => e.id === examId);
+      if (!found) return;
+      setBatchSourceExam(found, `[Kho Đề] ${found.title}`);
+      document.getElementById("batchShuffleOutputSection")?.classList.add("hidden");
+    }
+
+    function sendBankExamToBatchShuffler(examId) {
+      const found = state.examBank.find(e => e.id === examId);
+      if (!found) return;
+      switchMainCard("shuffle");
+      setBatchSourceExam(found, `[Kho Đề] ${found.title}`);
+      const sel = document.getElementById("batchBankExamSelect");
+      if (sel) sel.value = examId;
+      document.getElementById("batchShuffleOutputSection")?.classList.add("hidden");
+    }
+
+    function applyShuffleHeaderPreset(examHeader, durationMin) {
+      const subj = getSubjectById(state.activeSubjectId);
+      const gr = periodicState.grade || "11";
+      const hEl = document.getElementById("batchExamTitleInput");
+      const sEl = document.getElementById("batchSubjectGrade");
+      const dEl = document.getElementById("batchDuration");
+      const pEl = document.getElementById("batchFileNamePrefix");
+      if (hEl) hEl.value = examHeader;
+      if (sEl) sEl.value = `MÔN: ${subj.name} - Khối lớp: ${gr}`;
+      if (dEl) dEl.value = String(durationMin);
+      if (pEl) pEl.value = sanitizeFileSlug(examHeader);
+      refreshShuffleHeaderPreview();
+    }
+
+    function getShuffleHeaderMeta() {
+      const durRaw = parseInt(document.getElementById("batchDuration")?.value || "90", 10);
+      return {
+        deptName: (document.getElementById("batchDeptName")?.value || "SỞ GD&ĐT LÀO CAI").trim(),
+        schoolName: (document.getElementById("batchSchoolName")?.value || "TRƯỜNG THPT SỐ 2 BẢO THẮNG").trim(),
+        examHeader: (document.getElementById("batchExamTitleInput")?.value || "ĐỀ KIỂM TRA CUỐI KỲ 1").trim(),
+        subjectLine: (document.getElementById("batchSubjectGrade")?.value || "MÔN: Toán - Khối lớp: 11").trim(),
+        schoolYear: (document.getElementById("batchSchoolYear")?.value || "2026 – 2027").trim(),
+        durationMinutes: Number.isFinite(durRaw) && durRaw > 0 ? durRaw : 90,
+        pageCountText: (document.getElementById("batchPageCount")?.value || "").trim()
+      };
+    }
+
+    function refreshShuffleHeaderPreview() {
+      const box = document.getElementById("shuffleHeaderFooterPreview");
+      if (!box) return;
+      const meta = getShuffleHeaderMeta();
+      const previewCode = (document.getElementById("batchSingleCodeInput")?.value || "1001").trim().toUpperCase();
+      const pagesLabel = meta.pageCountText ? meta.pageCountText : "04";
+
+      box.innerHTML = `
+        <div class="grid grid-cols-12 gap-2 text-center leading-snug">
+          <div class="col-span-5 space-y-0.5">
+            <div class="uppercase">${escapeHtml(meta.deptName)}</div>
+            <div class="font-bold uppercase">${escapeHtml(meta.schoolName)}</div>
+            <div>(<i>Đề thi có ${escapeHtml(pagesLabel)} trang</i>)</div>
+          </div>
+          <div class="col-span-7 space-y-0.5">
+            <div class="font-bold uppercase">${escapeHtml(meta.examHeader)}</div>
+            <div class="font-bold">${escapeHtml(meta.subjectLine)}</div>
+            <div class="italic">Thời gian làm bài : ${meta.durationMinutes} phút</div>
+            <div class="italic">(không kể thời gian phát đề)</div>
+            <div class="italic tracking-tight">-------------------------</div>
+          </div>
+        </div>
+        <div class="mt-2.5 font-bold space-y-0.5 text-left">
+          <div>Họ tên thí sinh: .................................................................</div>
+          <div>Số báo danh: ......................................................................</div>
+          <div>Mã Đề: ${escapeHtml(previewCode)}</div>
+        </div>
+        <div class="my-2 text-center text-[11px] text-slate-400 italic">[ ... Nội dung câu hỏi các phần ... ]</div>
+        <div class="text-center font-bold">----HẾT---</div>
+        <div class="mt-2.5 pt-1 border-t border-slate-900 flex items-center justify-between text-[11px]">
+          <span>Mã đề ${escapeHtml(previewCode)}</span>
+          <span>Trang 1/${escapeHtml(pagesLabel)}</span>
+        </div>
+      `;
+    }
+
+    function parseBatchExamCodesV9(rawInput) {
+      const raw = String(rawInput || "").trim();
+      if (!raw) return [];
+      const tokens = raw.split(/[,;\n]+/).map(t => t.trim()).filter(Boolean);
+      const codes = [];
+      const addCode = (c) => {
+        const clean = String(c).trim().toUpperCase();
+        if (clean && !codes.includes(clean) && codes.length < 50) {
+          codes.push(clean);
+        }
+      };
+
+      for (const token of tokens) {
+        const rangeMatch = token.match(/^([A-Za-z]*)(\d+)\s*(?:-|–|—|\.\.|đến|to)\s*([A-Za-z]*)(\d+)$/i);
+        if (rangeMatch && rangeMatch[1].toUpperCase() === rangeMatch[3].toUpperCase()) {
+          const prefix = rangeMatch[1].toUpperCase();
+          const startStr = rangeMatch[2];
+          const endStr = rangeMatch[4];
+          const startNum = parseInt(startStr, 10);
+          const endNum = parseInt(endStr, 10);
+          const padLen = Math.max(startStr.length, endStr.length);
+          const step = startNum <= endNum ? 1 : -1;
+          const total = Math.min(50, Math.abs(endNum - startNum) + 1);
+          for (let k = 0; k < total; k++) {
+            const val = startNum + k * step;
+            addCode(prefix + String(val).padStart(padLen, "0"));
+          }
+        } else {
+          token.split(/\s+/).forEach(part => {
+            if (part) addCode(part);
+          });
+        }
+      }
+      return codes;
+    }
+
+    function setBatchCodePresetV9(presetStr) {
+      const inp = document.getElementById("batchCodesRangeInput");
+      if (inp) {
+        inp.value = presetStr;
+        updateBatchCodesPreviewV9();
+      }
+    }
+
+    function updateBatchCodesPreviewV9() {
+      const inp = document.getElementById("batchCodesRangeInput");
+      const preview = document.getElementById("batchCodesRangePreview");
+      const countInp = document.getElementById("batchQuickCountInput");
+      if (!inp || !preview) return;
+      const codes = parseBatchExamCodesV9(inp.value);
+      if (countInp && codes.length > 0) countInp.value = codes.length;
+      if (codes.length === 0) {
+        preview.innerHTML = `<span class="text-rose-600"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Vui lòng nhập dải mã hợp lệ (VD: 1-8, 1001-1008 hoặc 101, 102...).</span>`;
+      } else {
+        preview.innerHTML = `Sẽ đảo <b>${codes.length} đề</b>: <span class="font-mono text-emerald-800">${codes.map(c => escapeHtml(c)).join(", ")}</span>`;
+      }
+    }
+
     function setBatchSourceExam(examObj, label = "") {
       if (!examObj) return;
       const cloned = JSON.parse(JSON.stringify(examObj));
       normalizeExamQuestions(cloned);
       batchShuffleState.sourceExam = cloned;
       batchShuffleState.sourceLabel = label || cloned.title || "Đề gốc";
+
+      const infoEl = document.getElementById("exportCurrentExamInfo");
+      if (infoEl) infoEl.textContent = `${cloned.code ? `[Mã ${cloned.code}] ` : ""}${cloned.title}`;
 
       const subj = getSubjectById(cloned.subjectId || state.activeSubjectId);
       const cleanTitle = (cloned.title || `ĐỀ KIỂM TRA MÔN ${subj.name.toUpperCase()}`)
@@ -6359,14 +6759,11 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         subjGradeInp.value = cloned.subjectGradeLine;
       } else if (subjGradeInp) {
         const gr = cloned.grade || periodicState.grade || "11";
-        subjGradeInp.value = `MÔN ${subj.name.toUpperCase()} – Khối lớp ${gr}`;
+        subjGradeInp.value = `MÔN: ${subj.name} - Khối lớp: ${gr}`;
       }
 
       if (cloned.schoolName && document.getElementById("batchSchoolName")) {
         document.getElementById("batchSchoolName").value = cloned.schoolName;
-      }
-      if (cloned.teamName && document.getElementById("batchTeamName")) {
-        document.getElementById("batchTeamName").value = cloned.teamName;
       }
       if (cloned.schoolYear && document.getElementById("batchSchoolYear")) {
         document.getElementById("batchSchoolYear").value = cloned.schoolYear;
@@ -6376,6 +6773,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       }
 
       updateBatchSourceSummaryUI();
+      refreshShuffleHeaderPreview();
     }
 
     function updateBatchSourceSummaryUI() {
@@ -6408,20 +6806,10 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
     function sendPeriodicOriginToBatchShuffler(originNum) {
       const pkg = periodicState.generatedPackage;
       if (!pkg) return;
-      const src = originNum === 1 ? pkg.exam1 : pkg.exam2;
-      const enriched = {
-        ...JSON.parse(JSON.stringify(src)),
-        subjectId: pkg.meta.subjectId,
-        grade: pkg.meta.grade,
-        duration: pkg.meta.duration,
-        schoolName: pkg.meta.schoolName,
-        teamName: pkg.meta.teamName,
-        schoolYear: pkg.meta.schoolYear,
-        subjectGradeLine: `MÔN ${pkg.meta.subjectName.toUpperCase()} – Khối lớp ${pkg.meta.grade}`
-      };
-      switchMainCard("practice");
-      switchPracticeSubTab("export");
-      setBatchSourceExam(enriched, `[Đề gốc ${originNum} - Thẻ 1] ${src.title}`);
+      const enriched = buildBankExamFromPeriodicOrigin(pkg, originNum);
+      switchMainCard("shuffle");
+      setBatchSourceExam(enriched, `[Đề gốc ${originNum} - Thẻ 1] ${enriched.title}`);
+      document.getElementById("batchShuffleOutputSection")?.classList.add("hidden");
     }
 
     function sendFromMatrixExamToBatchShuffler(eIdx) {
@@ -6435,21 +6823,11 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         duration: m.duration,
         schoolName: m.schoolName,
         schoolYear: m.schoolYear,
-        subjectGradeLine: `MÔN ${m.subjectName.toUpperCase()} – Khối lớp ${m.grade}`
+        subjectGradeLine: `MÔN: ${m.subjectName} - Khối lớp: ${m.grade}`
       };
-      switchMainCard("practice");
-      switchPracticeSubTab("export");
+      switchMainCard("shuffle");
       setBatchSourceExam(enriched, `[Đề gốc ${eIdx + 1} - Ma trận có sẵn] ${src.title}`);
-    }
-
-    function onBatchCodeStyleChange() {
-      const st = document.getElementById("batchCodeStyle")?.value;
-      const inp = document.getElementById("batchCustomStartCode");
-      if (!inp) return;
-      if (st === "SEQ_1") inp.value = 1;
-      else if (st === "SEQ_101") inp.value = 101;
-      else if (st === "SEQ_1001") inp.value = 1001;
-      else if (st === "EVEN_1002") inp.value = 1002;
+      document.getElementById("batchShuffleOutputSection")?.classList.add("hidden");
     }
 
     // -------------------------------------------------------------------------
@@ -6548,7 +6926,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(docXmlStr, "application/xml");
 
-      // Load image relationships
       const mediaMap = {};
       const relsFile = zip.file("word/_rels/document.xml.rels");
       if (relsFile) {
@@ -6582,14 +6959,12 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
         const walkRun = (rNode) => {
           let isUnderlined = false;
-          let isBold = false;
           let vertAlign = "";
           const rPr = Array.from(rNode.childNodes).find(c => (c.localName || c.nodeName.split(":").pop()) === "rPr");
           if (rPr) {
             Array.from(rPr.childNodes).forEach(pr => {
               const pl = pr.localName || pr.nodeName.split(":").pop();
               if (pl === "u" && pr.getAttribute("w:val") !== "none" && pr.getAttribute("val") !== "none") isUnderlined = true;
-              if (pl === "b" && pr.getAttribute("w:val") !== "0" && pr.getAttribute("val") !== "false") isBold = true;
               if (pl === "vertAlign") vertAlign = pr.getAttribute("w:val") || pr.getAttribute("val") || "";
             });
           }
@@ -6646,7 +7021,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         return { text: text.trim(), underlinedTokens, images };
       };
 
-      const bodyNode = xmlDoc.getElementsByTagName("*")[0];
       let wBody = null;
       for (const el of Array.from(xmlDoc.getElementsByTagName("*"))) {
         if ((el.localName || el.nodeName.split(":").pop()) === "body") { wBody = el; break; }
@@ -6686,7 +7060,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         });
       }
 
-      // Extract metadata from top header table if present
       let schoolName = "", teamName = "", examTitle = "", schoolYear = "", subjectGradeLine = "", duration = 90;
       let startIdx = 0;
       if (blocks[0] && blocks[0].type === "tbl") {
@@ -6710,7 +7083,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const part1 = [], part2 = [], partShort = [], part3 = [];
       const ansKeyP1 = {}, ansKeyP2 = {}, ansKeyP3Short = {};
-      let currentSection = "P1"; // P1, P2, P3_SHORT, P4_ESSAY, ANSWER_SECTION
+      let currentSection = "P1";
       let curQ = null;
 
       const flushCurQ = () => {
@@ -6724,7 +7097,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const parseOptionsFromTextAndUnderlines = (txt, uTokens) => {
         const res = [];
-        // Split inline options like "A. foo   B. bar" or single "A. foo"
         const parts = txt.split(/(?=(?:^|\s|\t)[A-D]\.\s*)/g).map(s => s.trim()).filter(Boolean);
         parts.forEach(p => {
           const m = p.match(/^([A-D])\.\s*([\s\S]*)$/i);
@@ -6748,7 +7120,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
           }
 
           if (currentSection === "ANSWER_SECTION") {
-            // Check if solution has "Chọn B." or "Đáp số: 12"
             const qNumM = txt.match(/^Câu\s*(\d+)\s*[\.\:]/i);
             if (qNumM) curQ = { qNum: parseInt(qNumM[1], 10) };
             const chonM = txt.match(/^Chọn\s*([A-D])\.?/i);
@@ -6762,7 +7133,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
             continue;
           }
 
-          // Section headers
           if (/^PHẦN\s*I\b/i.test(txt)) { flushCurQ(); currentSection = "P1"; continue; }
           if (/^PHẦN\s*II\b/i.test(txt)) { flushCurQ(); currentSection = "P2"; continue; }
           if (/^PHẦN\s*III\b/i.test(txt)) {
@@ -6773,45 +7143,25 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
           if (/^PHẦN\s*IV\b/i.test(txt)) { flushCurQ(); currentSection = "P4_ESSAY"; continue; }
           if (/^[-–—=]{4,}\s*HẾT/i.test(txt)) { flushCurQ(); continue; }
 
-          // New Question "Câu X."
           const qm = txt.match(/^Câu\s*(\d+)\s*[\.\:]\s*([\s\S]*)$/i);
           if (qm) {
             flushCurQ();
             const qNum = parseInt(qm[1], 10);
             const qBody = qm[2].trim();
             if (currentSection === "P1") {
-              curQ = {
-                kind: "P1",
-                origNum: qNum,
-                data: { origNum: qNum, q: qBody, options: [], ans: 0, topic: "Toán học", images: [...blk.images], inlineTables: [] }
-              };
+              curQ = { kind: "P1", origNum: qNum, data: { origNum: qNum, q: qBody, options: [], ans: 0, topic: getSubjectById(state.activeSubjectId).name, images: [...blk.images], inlineTables: [] } };
             } else if (currentSection === "P2") {
-              curQ = {
-                kind: "P2",
-                origNum: qNum,
-                data: { id: part2.length + 1, origNum: qNum, group: "CHUNG", stem: qBody, topic: "Toán học", items: [], images: [...blk.images], inlineTables: [] }
-              };
+              curQ = { kind: "P2", origNum: qNum, data: { id: part2.length + 1, origNum: qNum, group: "CHUNG", stem: qBody, topic: getSubjectById(state.activeSubjectId).name, items: [], images: [...blk.images], inlineTables: [] } };
             } else if (currentSection === "P3_SHORT") {
-              curQ = {
-                kind: "P3_SHORT",
-                origNum: qNum,
-                data: { origNum: qNum, q: qBody, answer: "", topic: "Toán học", images: [...blk.images], inlineTables: [] }
-              };
+              curQ = { kind: "P3_SHORT", origNum: qNum, data: { origNum: qNum, q: qBody, answer: "", topic: getSubjectById(state.activeSubjectId).name, images: [...blk.images], inlineTables: [] } };
             } else {
-              curQ = {
-                kind: "P4_ESSAY",
-                origNum: qNum,
-                data: { origNum: qNum, q: qBody, answer: "", points: 1, topic: "Toán học", images: [...blk.images], inlineTables: [] }
-              };
+              curQ = { kind: "P4_ESSAY", origNum: qNum, data: { origNum: qNum, q: qBody, answer: "", points: 1, topic: getSubjectById(state.activeSubjectId).name, images: [...blk.images], inlineTables: [] } };
             }
             continue;
           }
 
-          // Inside an active question
           if (curQ) {
-            if (blk.images.length > 0) {
-              curQ.data.images.push(...blk.images);
-            }
+            if (blk.images.length > 0) curQ.data.images.push(...blk.images);
             if (curQ.kind === "P1") {
               const opts = parseOptionsFromTextAndUnderlines(txt, blk.underlinedTokens);
               if (opts.length > 0) {
@@ -6840,16 +7190,13 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
           const joined = allCells.map(c => c.text).join(" ");
 
           if (currentSection === "ANSWER_SECTION") {
-            // Check if this is BẢNG ĐÁP ÁN PHẦN I (row 0 has numbers, row 1 has A/B/C/D)
             if (blk.rows.length >= 2 && /^Câu/i.test(blk.rows[0][0]?.text || "") && /^Đáp\s*án/i.test(blk.rows[1][0]?.text || "")) {
               for (let c = 1; c < blk.rows[0].length; c++) {
                 const qn = parseInt(blk.rows[0][c]?.text || "", 10);
                 const ansL = (blk.rows[1][c]?.text || "").trim().toUpperCase();
                 if (qn && "ABCD".includes(ansL)) ansKeyP1[qn] = "ABCD".indexOf(ansL);
               }
-            }
-            // Check if this is BẢNG ĐÁP ÁN PHẦN II (header has Ý a) Ý b) Ý c) Ý d))
-            else if (blk.rows.length >= 2 && /Ý\s*a/i.test(blk.rows[0].map(c => c.text).join(" "))) {
+            } else if (blk.rows.length >= 2 && /Ý\s*a/i.test(blk.rows[0].map(c => c.text).join(" "))) {
               for (let r = 1; r < blk.rows.length; r++) {
                 const qm = (blk.rows[r][0]?.text || "").match(/(\d+)/);
                 if (qm) {
@@ -6862,9 +7209,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
                   ansKeyP2[qn] = arr;
                 }
               }
-            }
-            // Check if this is BẢNG ĐÁP ÁN PHẦN III (row 0 has Câu 15..., row 1 has Đáp số)
-            else if (blk.rows.length >= 2 && /^Câu/i.test(blk.rows[0][0]?.text || "") && /^Đáp\s*số/i.test(blk.rows[1][0]?.text || "")) {
+            } else if (blk.rows.length >= 2 && /^Câu/i.test(blk.rows[0][0]?.text || "") && /^Đáp\s*số/i.test(blk.rows[1][0]?.text || "")) {
               for (let c = 1; c < blk.rows[0].length; c++) {
                 const qm = (blk.rows[0][c]?.text || "").match(/(\d+)/);
                 const val = (blk.rows[1][c]?.text || "").trim();
@@ -6874,7 +7219,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
             continue;
           }
 
-          // Inside question: check if table contains A. B. C. D. options
           if (curQ && curQ.kind === "P1" && /(?:^|\s)A\.\s*/.test(joined) && /(?:^|\s)B\.\s*/.test(joined)) {
             allCells.forEach(cell => {
               const opts = parseOptionsFromTextAndUnderlines(cell.text, cell.underlinedTokens);
@@ -6884,14 +7228,12 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
               });
             });
           } else if (curQ) {
-            // Inline data table (e.g., frequency table in Statistics)
             curQ.data.inlineTables.push(blk.rows.map(r => r.map(c => c.text)));
           }
         }
       }
       flushCurQ();
 
-      // Apply parsed answer keys from answer tables
       part1.forEach((q, idx) => {
         const qn = q.origNum || (idx + 1);
         if (ansKeyP1[qn] !== undefined) q.ans = ansKeyP1[qn];
@@ -6911,7 +7253,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const baseTitle = examTitle || fileName.replace(/\.docx$/i, "").toUpperCase();
       return {
-        id: "batch_word_" + Date.now(),
+        id: "word_" + Date.now(),
         subjectId: state.activeSubjectId,
         code: "GOC",
         duration,
@@ -6921,6 +7263,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         schoolYear,
         subjectGradeLine,
         source: "WORD",
+        createdAt: new Date().toLocaleString("vi-VN"),
         part1,
         part2,
         partShort,
@@ -6938,8 +7281,15 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
           alert("Không tìm thấy câu hỏi trắc nghiệm (Phần I / Phần II / Phần III) trong file Word này!");
           return;
         }
+        if (document.getElementById("chkSaveUploadedToBank")?.checked) {
+          // Strip non-serializable Uint8Array when saving JSON to localStorage/Firebase while keeping dataUrl
+          const storable = JSON.parse(JSON.stringify(parsed));
+          saveExamObjectToBank(storable);
+          populateBatchBankExamSelect();
+          renderMinutesBank();
+        }
         setBatchSourceExam(parsed, `📄 ${file.name}`);
-        document.getElementById("batchShuffleOutputSection").classList.add("hidden");
+        document.getElementById("batchShuffleOutputSection")?.classList.add("hidden");
       } catch (e) {
         alert("Lỗi đọc file Word (.docx): " + e.message);
       } finally {
@@ -6959,17 +7309,75 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       return a;
     }
 
-    function generateBatchCodesList(count, style, customStart) {
-      const codes = [];
-      const startNum = Math.max(1, parseInt(customStart, 10) || 1);
-      for (let i = 0; i < count; i++) {
-        if (style === "SEQ_1") codes.push(String(i + 1));
-        else if (style === "SEQ_101") codes.push(String(101 + i));
-        else if (style === "SEQ_1001") codes.push(String(1001 + i));
-        else if (style === "EVEN_1002") codes.push(String(1002 + i * 2));
-        else codes.push(String(startNum + i));
+    function buildVersionObjectFromSource(src, code, doShuffleP1, doShuffleP2, doShuffleShort) {
+      const meta = getShuffleHeaderMeta();
+      const letters = ["A", "B", "C", "D"];
+
+      const p1Clone = (src.part1 || []).map(q => ({
+        ...q,
+        options: [...(q.options || [])],
+        images: [...(q.images || [])],
+        inlineTables: JSON.parse(JSON.stringify(q.inlineTables || []))
+      }));
+      const p2Clone = (src.part2 || []).map(q => ({
+        ...q,
+        items: (q.items || []).map(it => ({ ...it })),
+        images: [...(q.images || [])],
+        inlineTables: JSON.parse(JSON.stringify(q.inlineTables || []))
+      }));
+      const pShortClone = (src.partShort || []).map(q => ({
+        ...q,
+        images: [...(q.images || [])],
+        inlineTables: JSON.parse(JSON.stringify(q.inlineTables || []))
+      }));
+      const p3Clone = (src.part3 || []).map(q => ({
+        ...q,
+        images: [...(q.images || [])],
+        inlineTables: JSON.parse(JSON.stringify(q.inlineTables || []))
+      }));
+
+      const p1Final = doShuffleP1 ? shuffleArrayCopy(p1Clone) : p1Clone;
+      if (doShuffleP1) {
+        p1Final.forEach(q => {
+          const paired = (q.options || []).map((text, idx) => ({ text, ok: idx === q.ans }));
+          const sh = shuffleArrayCopy(paired);
+          q.options = sh.map(x => x.text);
+          q.ans = Math.max(0, sh.findIndex(x => x.ok));
+        });
       }
-      return codes;
+
+      const p2Final = doShuffleP2 ? shuffleArrayCopy(p2Clone) : p2Clone;
+      if (doShuffleP2) {
+        p2Final.forEach(q => {
+          q.items = shuffleArrayCopy(q.items || []);
+        });
+      }
+
+      const pShortFinal = doShuffleShort ? shuffleArrayCopy(pShortClone) : pShortClone;
+
+      const flatAnswers = [];
+      p1Final.forEach(q => flatAnswers.push(letters[q.ans] || "A"));
+      p2Final.forEach(q => {
+        const dsCode = (q.items || []).slice(0, 4).map(it => (it.ans ? "Đ" : "S")).join("");
+        flatAnswers.push(dsCode);
+      });
+      pShortFinal.forEach(q => flatAnswers.push(String(q.answer || "").trim()));
+
+      return {
+        code: String(code),
+        deptName: meta.deptName.toUpperCase(),
+        schoolName: meta.schoolName.toUpperCase(),
+        examTitle: meta.examHeader.toUpperCase(),
+        subjectGradeLine: meta.subjectLine,
+        schoolYear: meta.schoolYear,
+        duration: meta.durationMinutes,
+        pageCountText: meta.pageCountText,
+        part1: p1Final,
+        part2: p2Final,
+        partShort: pShortFinal,
+        part3: p3Clone,
+        flatAnswers
+      };
     }
 
     function runBatchExamShuffle() {
@@ -6982,99 +7390,20 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         return;
       }
 
-      const count = Math.min(50, Math.max(1, parseInt(document.getElementById("batchNumVersions").value, 10) || 8));
-      const codeStyle = document.getElementById("batchCodeStyle").value;
-      const customStart = document.getElementById("batchCustomStartCode").value;
-      const codes = generateBatchCodesList(count, codeStyle, customStart);
+      const codes = parseBatchExamCodesV9(document.getElementById("batchCodesRangeInput")?.value || "1-8");
+      if (codes.length === 0) {
+        alert("Vui lòng nhập dải mã đề hợp lệ (VD: 1-8, 1001-1008)!");
+        return;
+      }
 
       const doP1 = document.getElementById("chkShuffleP1").checked;
       const doP2 = document.getElementById("chkShuffleP2").checked;
       const doShort = document.getElementById("chkShuffleShort").checked;
 
-      const examTitle = (document.getElementById("batchExamTitleInput").value || "ĐỀ KIỂM TRA").trim().toUpperCase();
-      const schoolName = (document.getElementById("batchSchoolName").value || "TRƯỜNG THPT SỐ 2 BẢO THẮNG").trim().toUpperCase();
-      const teamName = (document.getElementById("batchTeamName").value || "TỔ CHUYÊN MÔN").trim().toUpperCase();
-      const schoolYear = (document.getElementById("batchSchoolYear").value || "2026 – 2027").trim();
-      const subjectGradeLine = (document.getElementById("batchSubjectGrade").value || "").trim();
-      const duration = parseInt(document.getElementById("batchDuration").value, 10) || 90;
-
-      const letters = ["A", "B", "C", "D"];
-      const versions = [];
-
-      for (let v = 0; v < count; v++) {
-        const code = codes[v];
-        // Clone preserving Uint8Array binary images
-        const p1Clone = (src.part1 || []).map(q => ({
-          ...q,
-          options: [...(q.options || [])],
-          images: [...(q.images || [])],
-          inlineTables: JSON.parse(JSON.stringify(q.inlineTables || []))
-        }));
-        const p2Clone = (src.part2 || []).map(q => ({
-          ...q,
-          items: (q.items || []).map(it => ({ ...it })),
-          images: [...(q.images || [])],
-          inlineTables: JSON.parse(JSON.stringify(q.inlineTables || []))
-        }));
-        const pShortClone = (src.partShort || []).map(q => ({
-          ...q,
-          images: [...(q.images || [])],
-          inlineTables: JSON.parse(JSON.stringify(q.inlineTables || []))
-        }));
-        const p3Clone = (src.part3 || []).map(q => ({
-          ...q,
-          images: [...(q.images || [])],
-          inlineTables: JSON.parse(JSON.stringify(q.inlineTables || []))
-        }));
-
-        const p1Final = doP1 ? shuffleArrayCopy(p1Clone) : p1Clone;
-        if (doP1) {
-          p1Final.forEach(q => {
-            const paired = (q.options || []).map((text, idx) => ({ text, ok: idx === q.ans }));
-            const sh = shuffleArrayCopy(paired);
-            q.options = sh.map(x => x.text);
-            q.ans = Math.max(0, sh.findIndex(x => x.ok));
-          });
-        }
-
-        const p2Final = doP2 ? shuffleArrayCopy(p2Clone) : p2Clone;
-        if (doP2) {
-          p2Final.forEach(q => {
-            q.items = shuffleArrayCopy(q.items || []);
-          });
-        }
-
-        const pShortFinal = doShort ? shuffleArrayCopy(pShortClone) : pShortClone;
-
-        // Build flat answer array from Câu 1 to end of objective questions
-        const flatAnswers = [];
-        p1Final.forEach(q => {
-          flatAnswers.push(letters[q.ans] || "A");
-        });
-        p2Final.forEach(q => {
-          const dsCode = (q.items || []).slice(0, 4).map(it => (it.ans ? "Đ" : "S")).join("");
-          flatAnswers.push(dsCode);
-        });
-        pShortFinal.forEach(q => {
-          flatAnswers.push(String(q.answer || "").trim());
-        });
-
-        versions.push({
-          index: v + 1,
-          code,
-          examTitle,
-          schoolName,
-          teamName,
-          schoolYear,
-          subjectGradeLine,
-          duration,
-          part1: p1Final,
-          part2: p2Final,
-          partShort: pShortFinal,
-          part3: p3Clone,
-          flatAnswers
-        });
-      }
+      const versions = codes.map((code, idx) => ({
+        index: idx + 1,
+        ...buildVersionObjectFromSource(src, code, doP1, doP2, doShort)
+      }));
 
       batchShuffleState.versions = versions;
       batchShuffleState.activePreviewIdx = 0;
@@ -7101,14 +7430,12 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       document.getElementById("batchOutputHeaderTitle").textContent =
         `${versions[0].examTitle} (${versions[0].subjectGradeLine || ""})`;
 
-      // 1. Individual download buttons
       document.getElementById("batchIndividualDownloadButtons").innerHTML = versions.map((v, idx) => `
         <button type="button" onclick="downloadSingleBatchExamDocx(${idx})" class="bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-white border border-white/25 font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
           <i class="fa-solid fa-file-word"></i>Mã ${escapeHtml(v.code)}
         </button>
       `).join("");
 
-      // 2. Multi-column Answer Key Preview Table (matching DapAn__goc2.docx_24_10_2026.xlsx)
       const totalQ = versions[0].flatAnswers.length;
       const p1Len = versions[0].part1.length;
       const p2Len = versions[0].part2.length;
@@ -7149,7 +7476,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         </table>
       `;
 
-      // 3. Code selector pills for Single Exam Preview
       renderBatchExamPreviewSelector();
       renderSingleBatchExamPreview(0);
       sec.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -7193,13 +7519,12 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       let html = `
         <div class="flex flex-wrap justify-between gap-4 border-b border-slate-300 pb-3 text-center">
           <div>
-            <div class="font-bold uppercase">${escapeHtml(v.schoolName)}</div>
-            <div class="font-extrabold uppercase">${escapeHtml(v.teamName)}</div>
+            <div class="uppercase">${escapeHtml(v.deptName)}</div>
+            <div class="font-extrabold uppercase">${escapeHtml(v.schoolName)}</div>
             <div class="inline-block border border-slate-800 px-3 py-0.5 font-extrabold mt-1">MÃ ĐỀ: ${escapeHtml(v.code)}</div>
           </div>
           <div>
             <div class="font-extrabold uppercase">${escapeHtml(v.examTitle)}</div>
-            <div class="font-bold">NĂM HỌC ${escapeHtml(v.schoolYear)}</div>
             <div class="font-bold">${escapeHtml(v.subjectGradeLine)}</div>
             <div class="italic text-slate-600">Thời gian làm bài: ${v.duration} phút</div>
           </div>
@@ -7275,7 +7600,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
     }
 
     // -------------------------------------------------------------------------
-    // XUẤT FILE WORD CHO TỪNG MÃ ĐỀ ĐẢO (GIỮ NGUYÊN HÌNH ẢNH, BẢNG BIỂU & TIÊU ĐỀ)
+    // XUẤT FILE WORD CHO TỪNG MÃ ĐỀ ĐẢO & GỘP NHIỀU ĐỀ VÀO 1 FILE WORD
     // -------------------------------------------------------------------------
     function pushQuestionMediaAndTablesToDocx(children, q, sizeHalfPt = 22) {
       const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, ImageRun } = window.docx;
@@ -7318,15 +7643,32 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       });
     }
 
-    async function buildBatchVersionDocxBlob(ver, underlineAnswers = false) {
+    function createBatchVersionDocxSection(ver, underlineAnswers = false, includeAnswerTableAtEnd = false, isMultiSectionDoc = false) {
       const {
-        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-        WidthType, AlignmentType, BorderStyle, UnderlineType, Footer, PageNumber
+        Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, BorderStyle, UnderlineType, Footer, PageNumber, PageBreak, SectionType
       } = window.docx;
 
       const noBorders = getNoBorders(BorderStyle);
-      const boxBorder = { style: BorderStyle.SINGLE, size: 6, color: "000000" };
+      const thinBorders = getThinBlackBorders(BorderStyle);
       const subs = ["a", "b", "c", "d"];
+      const totalPagesField = (isMultiSectionDoc && PageNumber.TOTAL_PAGES_IN_SECTION)
+        ? PageNumber.TOTAL_PAGES_IN_SECTION
+        : PageNumber.TOTAL_PAGES;
+
+      const pageCountRuns = ver.pageCountText
+        ? [
+            new TextRun({ text: "(", font: DOCX_FONT, size: 22 }),
+            new TextRun({ text: `Đề thi có ${ver.pageCountText} trang`, italics: true, font: DOCX_FONT, size: 22 }),
+            new TextRun({ text: ")", font: DOCX_FONT, size: 22 })
+          ]
+        : [
+            new TextRun({ text: "(", font: DOCX_FONT, size: 22 }),
+            new TextRun({ text: "Đề thi có ", italics: true, font: DOCX_FONT, size: 22 }),
+            new TextRun({ children: [totalPagesField], italics: true, font: DOCX_FONT, size: 22 }),
+            new TextRun({ text: " trang", italics: true, font: DOCX_FONT, size: 22 }),
+            new TextRun({ text: ")", font: DOCX_FONT, size: 22 })
+          ];
 
       const headerTbl = new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
@@ -7335,32 +7677,21 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
           cantSplit: true,
           children: [
             new TableCell({
-              width: { size: 44, type: WidthType.PERCENTAGE },
-              margins: { top: 20, bottom: 20, left: 20, right: 60 },
+              width: { size: 38, type: WidthType.PERCENTAGE },
               children: [
-                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: ver.schoolName, font: DOCX_FONT, size: 22 })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 25 }, children: [new TextRun({ text: ver.teamName, bold: true, font: DOCX_FONT, size: 22 })] }),
-                new Table({
-                  width: { size: 46, type: WidthType.PERCENTAGE },
-                  alignment: AlignmentType.CENTER,
-                  borders: { top: boxBorder, bottom: boxBorder, left: boxBorder, right: boxBorder, insideHorizontal: boxBorder, insideVertical: boxBorder },
-                  rows: [new TableRow({
-                    children: [new TableCell({
-                      margins: { top: 25, bottom: 25, left: 60, right: 60 },
-                      children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `MÃ ĐỀ: ${ver.code}`, bold: true, font: DOCX_FONT, size: 22 })] })]
-                    })]
-                  })]
-                })
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: ver.deptName || "SỞ GD&ĐT LÀO CAI", font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: ver.schoolName || "TRƯỜNG THPT SỐ 2 BẢO THẮNG", bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: pageCountRuns })
               ]
             }),
             new TableCell({
-              width: { size: 56, type: WidthType.PERCENTAGE },
-              margins: { top: 20, bottom: 20, left: 60, right: 20 },
+              width: { size: 62, type: WidthType.PERCENTAGE },
               children: [
                 new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: ver.examTitle, bold: true, font: DOCX_FONT, size: 22 })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: `NĂM HỌC ${ver.schoolYear}`, bold: true, font: DOCX_FONT, size: 22 })] }),
                 new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 15 }, children: [new TextRun({ text: ver.subjectGradeLine, bold: true, font: DOCX_FONT, size: 22 })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Thời gian làm bài: ${ver.duration} phút, không kể thời gian phát đề`, italics: true, font: DOCX_FONT, size: 20 })] })
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 5 }, children: [new TextRun({ text: `Thời gian làm bài : ${ver.duration} phút`, italics: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 5 }, children: [new TextRun({ text: "(không kể thời gian phát đề)", italics: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "-------------------------", italics: true, font: DOCX_FONT, size: 20 })] })
               ]
             })
           ]
@@ -7369,15 +7700,13 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const children = [
         headerTbl,
-        new Paragraph({
-          spacing: { before: 80, after: 80 },
-          children: [new TextRun({ text: "Họ và tên thí sinh: ..................................................................... Lớp: ................... Số báo danh: ...................", bold: true, font: DOCX_FONT, size: 22 })]
-        })
+        new Paragraph({ spacing: { before: 70, after: 20 }, children: [new TextRun({ text: "Họ tên thí sinh: .................................................................", bold: true, font: DOCX_FONT, size: 22 })] }),
+        new Paragraph({ spacing: { before: 0, after: 20 }, children: [new TextRun({ text: "Số báo danh: ......................................................................", bold: true, font: DOCX_FONT, size: 22 })] }),
+        new Paragraph({ spacing: { before: 0, after: 70 }, children: [new TextRun({ text: `Mã Đề: ${ver.code}`, bold: true, font: DOCX_FONT, size: 22 })] })
       ];
 
       let qCounter = 0;
 
-      // PHẦN I
       if (ver.part1.length > 0) {
         children.push(new Paragraph({
           spacing: { before: 60, after: 40, line: 240 },
@@ -7411,7 +7740,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         });
       }
 
-      // PHẦN II
       if (ver.part2.length > 0) {
         const start2 = qCounter + 1;
         const end2 = qCounter + ver.part2.length;
@@ -7453,7 +7781,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         });
       }
 
-      // PHẦN III (TRẢ LỜI NGẮN)
       if (ver.partShort.length > 0) {
         const start3 = qCounter + 1;
         const end3 = qCounter + ver.partShort.length;
@@ -7488,7 +7815,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         });
       }
 
-      // PHẦN IV (TỰ LUẬN)
       if (ver.part3.length > 0) {
         const start4 = qCounter + 1;
         const end4 = qCounter + ver.part3.length;
@@ -7527,30 +7853,111 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       children.push(new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: { before: 120, after: 40 },
-        children: [new TextRun({ text: "------ HẾT ------", bold: true, font: DOCX_FONT, size: 22 })]
+        children: [new TextRun({ text: "----HẾT---", bold: true, font: DOCX_FONT, size: 22 })]
       }));
 
+      if (includeAnswerTableAtEnd && (ver.flatAnswers || []).length > 0) {
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+        children.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 80 },
+          children: [new TextRun({ text: `ĐÁP ÁN – ${ver.examTitle} – MÃ ĐỀ ${ver.code}`, bold: true, font: DOCX_FONT, size: 23 })]
+        }));
+        const ansRows = [
+          new TableRow({
+            tableHeader: true, cantSplit: true,
+            children: [
+              new TableCell({ shading: { fill: "F1F5F9" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Câu hỏi", bold: true, font: DOCX_FONT, size: 20 })] })] }),
+              new TableCell({ shading: { fill: "F1F5F9" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Mã đề ${ver.code}`, bold: true, font: DOCX_FONT, size: 20 })] })] })
+            ]
+          })
+        ];
+        ver.flatAnswers.forEach((ansVal, idx) => {
+          ansRows.push(new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), font: DOCX_FONT, size: 20 })] })] }),
+              new TableCell({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(ansVal), bold: true, font: DOCX_FONT, size: 20 })] })] })
+            ]
+          }));
+        });
+        children.push(new Table({ width: { size: 45, type: WidthType.PERCENTAGE }, alignment: AlignmentType.CENTER, borders: thinBorders, rows: ansRows }));
+      }
+
+      const pageProps = { margin: { top: 680, right: 680, bottom: 680, left: 851, footer: 227 } };
+      if (isMultiSectionDoc) pageProps.pageNumbers = { start: 1 };
+      const secProps = { page: pageProps };
+      if (isMultiSectionDoc && SectionType) secProps.type = SectionType.NEXT_PAGE;
+
+      return {
+        properties: secProps,
+        footers: {
+          default: new Footer({
+            children: [
+              new Table({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                borders: { top: { style: BorderStyle.SINGLE, size: 6, color: "000000" }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE } },
+                rows: [new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 50, type: WidthType.PERCENTAGE },
+                      children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: `Mã đề ${ver.code}`, font: DOCX_FONT, size: 21 })] })]
+                    }),
+                    new TableCell({
+                      width: { size: 50, type: WidthType.PERCENTAGE },
+                      children: [new Paragraph({
+                        alignment: AlignmentType.RIGHT,
+                        children: [
+                          new TextRun({ text: "Trang ", font: DOCX_FONT, size: 21 }),
+                          new TextRun({ children: [PageNumber.CURRENT], font: DOCX_FONT, size: 21 }),
+                          new TextRun({ text: "/", font: DOCX_FONT, size: 21 }),
+                          new TextRun({ children: [totalPagesField], font: DOCX_FONT, size: 21 })
+                        ]
+                      })]
+                    })
+                  ]
+                })]
+              })
+            ]
+          })
+        },
+        children
+      };
+    }
+
+    async function buildBatchVersionDocxBlob(ver, underlineAnswers = false, includeAnswerTableAtEnd = false) {
+      const { Document, Packer } = window.docx;
       const doc = new Document({
-        sections: [{
-          properties: { page: { margin: { top: 680, right: 680, bottom: 680, left: 680 } } },
-          footers: {
-            default: new Footer({
-              children: [new Paragraph({
-                alignment: AlignmentType.RIGHT,
-                children: [
-                  new TextRun({ text: "Trang ", italics: true, font: DOCX_FONT, size: 19 }),
-                  new TextRun({ children: [PageNumber.CURRENT], italics: true, font: DOCX_FONT, size: 19 }),
-                  new TextRun({ text: " / ", italics: true, font: DOCX_FONT, size: 19 }),
-                  new TextRun({ children: [PageNumber.TOTAL_PAGES], italics: true, font: DOCX_FONT, size: 19 }),
-                  new TextRun({ text: ` – Mã đề ${ver.code}`, italics: true, font: DOCX_FONT, size: 19 })
-                ]
-              })]
-            })
-          },
-          children
-        }]
+        sections: [createBatchVersionDocxSection(ver, underlineAnswers, includeAnswerTableAtEnd, false)]
       });
       return await Packer.toBlob(doc);
+    }
+
+    async function exportSingleSourceExamDocx() {
+      if (!batchShuffleState.sourceExam && state.currentExam) {
+        setBatchSourceExam(state.currentExam, state.currentExam.title);
+      }
+      const src = batchShuffleState.sourceExam;
+      if (!src) { alert("Vui lòng nạp 1 Đề gốc trước!"); return; }
+      const code = (document.getElementById("batchSingleCodeInput")?.value || "1001").trim().toUpperCase();
+      const includeAns = !!document.getElementById("chkIncludeAnsInSingleExam")?.checked;
+      const ver = buildVersionObjectFromSource(src, code, false, false, false);
+      const prefix = sanitizeFileSlug(document.getElementById("batchFileNamePrefix")?.value || "De_Kiem_Tra");
+      const blob = await buildBatchVersionDocxBlob(ver, false, includeAns);
+      saveAs(blob, `${prefix}_Goc_Ma_${code}.docx`);
+    }
+
+    async function exportSingleSourceAnswerKeyDocx() {
+      if (!batchShuffleState.sourceExam && state.currentExam) {
+        setBatchSourceExam(state.currentExam, state.currentExam.title);
+      }
+      const src = batchShuffleState.sourceExam;
+      if (!src) { alert("Vui lòng nạp 1 Đề gốc trước!"); return; }
+      const code = (document.getElementById("batchSingleCodeInput")?.value || "1001").trim().toUpperCase();
+      const ver = buildVersionObjectFromSource(src, code, false, false, false);
+      const blob = await buildBatchAnswerKeyDocxBlob([ver]);
+      const prefix = sanitizeFileSlug(document.getElementById("batchFileNamePrefix")?.value || "De_Kiem_Tra");
+      saveAs(blob, `Dap_An_${prefix}_Ma_${code}.docx`);
     }
 
     async function downloadSingleBatchExamDocx(idx) {
@@ -7558,8 +7965,20 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       if (!ver) return;
       const prefix = sanitizeFileSlug(document.getElementById("batchFileNamePrefix")?.value || "De_Kiem_Tra");
       const underline = !!document.getElementById("chkUnderlineKeyInShuffled")?.checked;
-      const blob = await buildBatchVersionDocxBlob(ver, underline);
+      const blob = await buildBatchVersionDocxBlob(ver, underline, false);
       saveAs(blob, `${prefix}_Ma_${ver.code}.docx`);
+    }
+
+    async function downloadBatchCombinedExamsDocx() {
+      const versions = batchShuffleState.versions;
+      if (!versions.length) return;
+      const { Document, Packer } = window.docx;
+      const underline = !!document.getElementById("chkUnderlineKeyInShuffled")?.checked;
+      const doc = new Document({
+        sections: versions.map(v => createBatchVersionDocxSection(v, underline, false, true))
+      });
+      const prefix = sanitizeFileSlug(document.getElementById("batchFileNamePrefix")?.value || "De_Kiem_Tra");
+      saveAs(await Packer.toBlob(doc), `Gop_${versions.length}_De_Dao_${prefix}.docx`);
     }
 
     // -------------------------------------------------------------------------
@@ -7571,23 +7990,19 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const totalQ = versions[0].flatAnswers.length;
       const aoa = [];
-      // Row 1: ["Câu hỏi", "Mã đề thi", null, null, ...]
       aoa.push(["Câu hỏi", "Mã đề thi", ...Array(Math.max(0, versions.length - 1)).fill(null)]);
-      // Row 2: [null, code1, code2, ...]
       aoa.push([null, ...versions.map(v => String(v.code))]);
-      // Rows 3..end: [qNum, ans1, ans2, ...]
       for (let qIdx = 0; qIdx < totalQ; qIdx++) {
         aoa.push([qIdx + 1, ...versions.map(v => String(v.flatAnswers[qIdx] || ""))]);
       }
 
       const ws = XLSX.utils.aoa_to_sheet(aoa);
       ws["!merges"] = [
-        { s: { r: 0, c: 0 }, e: { r: 1, c: 0 } }, // A1:A2 ("Câu hỏi")
-        ...(versions.length > 1 ? [{ s: { r: 0, c: 1 }, e: { r: 0, c: versions.length } }] : []) // B1:<last>1 ("Mã đề thi")
+        { s: { r: 0, c: 0 }, e: { r: 1, c: 0 } },
+        ...(versions.length > 1 ? [{ s: { r: 0, c: 1 }, e: { r: 0, c: versions.length } }] : [])
       ];
       ws["!cols"] = [{ wch: 11 }, ...versions.map(() => ({ wch: 11 }))];
 
-      // Force text format on answer cells so Excel preserves strings cleanly
       for (let r = 1; r < aoa.length; r++) {
         for (let c = 1; c <= versions.length; c++) {
           const ref = XLSX.utils.encode_cell({ r, c });
@@ -7608,24 +8023,25 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       saveAs(blob, `Dap_An_${prefix}.xlsx`);
     }
 
-    async function buildBatchAnswerKeyDocxBlob() {
-      const versions = batchShuffleState.versions;
+    async function buildBatchAnswerKeyDocxBlob(customVersionsList = null) {
+      const versions = customVersionsList || batchShuffleState.versions;
       const {
         Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
         WidthType, AlignmentType, VerticalAlign, BorderStyle, PageOrientation
       } = window.docx;
 
       const thinBorders = getThinBlackBorders(BorderStyle);
+      const noBorders = getNoBorders(BorderStyle);
       const totalQ = versions[0].flatAnswers.length;
-      const isManyCols = versions.length > 10;
+      const isManyCols = versions.length > 8;
 
       const makeCell = (txt, opts = {}) => {
         const cfg = {
           verticalAlign: VerticalAlign.CENTER,
-          margins: { top: 40, bottom: 40, left: 40, right: 40 },
+          margins: { top: 35, bottom: 35, left: 35, right: 35 },
           children: [new Paragraph({
             alignment: AlignmentType.CENTER,
-            children: [new TextRun({ text: String(txt ?? ""), bold: !!opts.bold, font: DOCX_FONT, size: opts.size || 21 })]
+            children: [new TextRun({ text: String(txt ?? ""), bold: !!opts.bold, font: DOCX_FONT, size: opts.size || 20 })]
           })]
         };
         if (opts.rowSpan && opts.rowSpan > 1) cfg.rowSpan = opts.rowSpan;
@@ -7657,25 +8073,41 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         }));
       }
 
+      const topBanner = new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: noBorders,
+        rows: [new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 42, type: WidthType.PERCENTAGE },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: versions[0].deptName || "SỞ GD&ĐT LÀO CAI", bold: true, font: DOCX_FONT, size: 21 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: versions[0].schoolName || "TRƯỜNG THPT SỐ 2 BẢO THẮNG", bold: true, font: DOCX_FONT, size: 20 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ĐÁP ÁN CHÍNH THỨC", bold: true, font: DOCX_FONT, size: 20 })] })
+              ]
+            }),
+            new TableCell({
+              width: { size: 58, type: WidthType.PERCENTAGE },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: versions[0].examTitle, bold: true, font: DOCX_FONT, size: 22 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: versions[0].subjectGradeLine, bold: true, font: DOCX_FONT, size: 21 })] })
+              ]
+            })
+          ]
+        })]
+      });
+
       const doc = new Document({
         sections: [{
           properties: {
             page: {
               size: isManyCols ? { orientation: PageOrientation.LANDSCAPE } : undefined,
-              margin: { top: 850, right: 720, bottom: 850, left: 720 }
+              margin: { top: 650, right: 650, bottom: 650, left: 650 }
             }
           },
           children: [
-            new Paragraph({
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 40 },
-              children: [new TextRun({ text: `BẢNG ĐÁP ÁN – ${versions[0].examTitle}`, bold: true, font: DOCX_FONT, size: 26 })]
-            }),
-            new Paragraph({
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 120 },
-              children: [new TextRun({ text: `${versions[0].subjectGradeLine} • NĂM HỌC ${versions[0].schoolYear}`, bold: true, font: DOCX_FONT, size: 22 })]
-            }),
+            topBanner,
+            new Paragraph({ spacing: { before: 80, after: 40 }, children: [] }),
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
               borders: thinBorders,
@@ -7706,11 +8138,16 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
         const zip = new JSZip();
         const prefix = sanitizeFileSlug(document.getElementById("batchFileNamePrefix")?.value || "De_Kiem_Tra");
         const underline = !!document.getElementById("chkUnderlineKeyInShuffled")?.checked;
+        const examFolder = zip.folder("De_Thi");
+        const ansFolder = zip.folder("Dap_An_Tung_De");
 
         for (let i = 0; i < versions.length; i++) {
           const v = versions[i];
-          const docBlob = await buildBatchVersionDocxBlob(v, underline);
-          zip.file(`${prefix}_Ma_${v.code}.docx`, docBlob);
+          const docBlob = await buildBatchVersionDocxBlob(v, underline, false);
+          examFolder.file(`${prefix}_Ma_${v.code}.docx`, docBlob);
+
+          const singleAnsBlob = await buildBatchAnswerKeyDocxBlob([v]);
+          ansFolder.file(`Dap_An_${prefix}_Ma_${v.code}.docx`, singleAnsBlob);
         }
 
         const xlsxAb = buildBatchAnswerKeyArrayBuffer();
@@ -7727,7 +8164,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
       }
     }
 
-    // Legacy single-exam helpers kept intact for "Tải File Word Mẫu"
     function createShuffledExam(exam) {
       const c = JSON.parse(JSON.stringify(exam));
       c.code = String(Math.floor(100 + Math.random() * 900)).padStart(4, "0");
@@ -7743,23 +8179,16 @@ CHỈ TRẢ VỀ JSON HỢP LỆ.`;
     }
 
     async function exportToWord(templateType, shouldShuffle = false, customFileName = null) {
-      const exam = shouldShuffle ? createShuffledExam(state.currentExam) : state.currentExam;
+      if (!batchShuffleState.sourceExam && state.currentExam) {
+        setBatchSourceExam(state.currentExam, state.currentExam.title);
+      }
+      const baseSrc = batchShuffleState.sourceExam || state.currentExam;
+      const exam = shouldShuffle ? createShuffledExam(baseSrc) : baseSrc;
       const subj = getSubjectById(exam.subjectId || state.activeSubjectId);
-      const ver = {
-        code: exam.code || "0101",
-        examTitle: (document.getElementById("batchExamTitleInput")?.value || exam.title || "ĐỀ KIỂM TRA").toUpperCase(),
-        schoolName: (document.getElementById("batchSchoolName")?.value || "TRƯỜNG THPT SỐ 2 BẢO THẮNG").toUpperCase(),
-        teamName: (document.getElementById("batchTeamName")?.value || subj.defaultTeam).toUpperCase(),
-        schoolYear: document.getElementById("batchSchoolYear")?.value || "2026 – 2027",
-        subjectGradeLine: `MÔN ${subj.name.toUpperCase()}`,
-        duration: exam.duration || 45,
-        part1: exam.part1 || [],
-        part2: exam.part2 || [],
-        partShort: exam.partShort || [],
-        part3: exam.part3 || []
-      };
-      const blob = await buildBatchVersionDocxBlob(ver, templateType === "AZOTA");
-      saveAs(blob, customFileName || `De_${subj.id}_${templateType}_Ma_${ver.code}.docx`);
+      const ver = buildVersionObjectFromSource(exam, exam.code || "1001", false, false, false);
+      const prefix = sanitizeFileSlug(document.getElementById("batchFileNamePrefix")?.value || `De_${subj.id}`);
+      const blob = await buildBatchVersionDocxBlob(ver, templateType === "AZOTA", false);
+      saveAs(blob, customFileName || `${prefix}_${templateType}_Ma_${ver.code}.docx`);
     }
 
     // =========================================================================
